@@ -13,80 +13,81 @@ set_option verso.exampleProject "../examples"
 set_option verso.exampleModule "Examples.Intro"
 
 
-#doc (Manual) "Types" =>
+#doc (Manual) "الأنواع" =>
 %%%
 tag := "getting-to-know-types"
+file := "getting-to-know-types"
 %%%
 
-Types classify programs based on the values that they can
-compute. Types serve a number of roles in a program:
+تصنّف {term "type"}[الأنواع] {term "program"}[البرامج] بحسب {term "value"}[القيم] التي يمكنها
+حسابها. وتؤدّي {term "type"}[الأنواع] أدوارًا عدّة في {term "program"}[البرنامج]:
 
- 1. They allow the compiler to make decisions about the in-memory representation of a value.
+ 1. فهي تتيح {term "compiler"}[للمترجم] أن يتّخذ قرارات بشأن {term "representation"}[تمثيل] {term "value"}[القيمة] في {term "memory"}[الذاكرة].
 
- 2. They help programmers to communicate their intent to others, serving as a lightweight specification for the inputs and outputs of a function.
-    The compiler ensures that the program adheres to this specification.
+ 2. وتساعد المبرمجين على إيصال مقاصدهم إلى غيرهم، إذ تكون بمثابة {term "specification"}[توصيف] خفيف لمدخلات {term "function"}[الدالة] ومخرجاتها.
+    ويضمن {term "compiler"}[المترجم] أن يلتزم {term "program"}[البرنامج] بهذا {term "specification"}[التوصيف].
 
- 3. They prevent various potential mistakes, such as adding a number to a string, and thus reduce the number of tests that are necessary for a program.
+ 3. وتمنع أخطاء محتملة متنوّعة، مثل جمع عدد إلى {term "string"}[سلسلة نصية]، فتقلّل بذلك عدد {term "testing"}[الاختبارات] التي يحتاج إليها {term "program"}[البرنامج].
 
- 4. They help the Lean compiler automate the production of auxiliary code that can save boilerplate.
+ 4. وتساعد {term "compiler"}[مترجم] Lean على أتمتة إنتاج {term "auxiliary code"}[شفرة مساعدة] تُغني عن كتابة {term "boilerplate"}[الشفرة المتكرّرة].
 
-Lean's type system is unusually expressive.
-Types can encode strong specifications like “this sorting function returns a permutation of its input” and flexible specifications like “this function has different return types, depending on the value of its argument”.
-The type system can even be used as a full-blown logic for proving mathematical theorems.
-This cutting-edge expressive power doesn't make simpler types unnecessary, however, and understanding these simpler types is a prerequisite for using the more advanced features.
+{term "type system"}[نظام الأنواع] في Lean غنيّ التعبير على نحو غير مألوف.
+إذ يمكن {term "type"}[للأنواع] أن ترمّز {term "specification"}[توصيفات] قوية مثل «دالة {term "sorting"}[الفرز] هذه تُعيد {term "permutation"}[تبديلًا] لمدخلها»، و{term "specification"}[توصيفات] مرنة مثل «لهذه الدالة {term "return type"}[أنواع إرجاع] مختلفة بحسب قيمة {term "argument"}[وسيطها]».
+بل يمكن استعمال {term "type system"}[نظام الأنواع] {term "logic"}[منطقًا] كاملًا لإثبات {term "theorem"}[المبرهنات] الرياضية.
+غير أن هذه القدرة التعبيرية المتقدّمة لا تجعل {term "type"}[الأنواع] الأبسط غير ضرورية، وفهم هذه {term "type"}[الأنواع] الأبسط شرط مسبق لاستعمال الميزات الأكثر تقدّمًا.
 
 :::paragraph
-Every program in Lean must have a type. In particular, every
-expression must have a type before it can be evaluated. In the
-examples so far, Lean has been able to discover a type on its own, but
-it is sometimes necessary to provide one. This is done using the colon
-operator inside parentheses:
+يجب أن يكون لكل {term "program"}[برنامج] في Lean {term "type"}[نوع]. وعلى وجه الخصوص، يجب أن يكون لكل
+{term "expression"}[تعبير] {term "type"}[نوع] قبل أن يمكن {term "evaluation"}[تقييمه]. في
+الأمثلة السابقة، استطاع Lean أن يكتشف {term "type"}[النوع] بنفسه، لكن
+من الضروري أحيانًا تحديده. ويكون ذلك باستعمال {term "operator"}[مؤثّر]
+{term "colon"}[النقطتين] داخل {term "parentheses"}[قوسين]:
 
 ```anchor onePlusTwoEval
 #eval (1 + 2 : Nat)
 ```
 
 
-Here, {anchorName onePlusTwoEval}`Nat` is the type of _natural numbers_, which are arbitrary-precision unsigned integers.
-In Lean, {anchorName onePlusTwoEval}`Nat` is the default type for non-negative integer literals.
-This default type is not always the best choice.
-In C, unsigned integers underflow to the largest representable numbers when subtraction would otherwise yield a result less than zero.
-{anchorName onePlusTwoEval}`Nat`, however, can represent arbitrarily-large unsigned numbers, so there is no largest number to underflow to.
-Thus, subtraction on {anchorName onePlusTwoEval}`Nat` returns {anchorName Nat}`zero` when the answer would have otherwise been negative.
-For instance,
+هنا، {anchorName onePlusTwoEval}`Nat` هو {term "type"}[نوع] _{term "natural numbers"}[الأعداد الطبيعية]_ ، وهي {term "unsigned integer"}[أعداد صحيحة غير مؤشَّرة] ذات {term "arbitrary precision"}[دقة اعتباطية].
+في Lean، {anchorName onePlusTwoEval}`Nat` هو {term "type"}[النوع] الافتراضي {term "literal"}[للقيم الحرفية] الصحيحة غير السالبة.
+وهذا {term "type"}[النوع] الافتراضي ليس دائمًا الخيار الأفضل.
+ففي C، تعاني {term "unsigned integer"}[الأعداد الصحيحة غير المؤشَّرة] من {term "underflow"}[طفح سفلي] فتصير أكبر الأعداد القابلة للتمثيل حين يكون ناتج {term "subtraction"}[الطرح] أصغر من الصفر.
+أما {anchorName onePlusTwoEval}`Nat` فيمكنه تمثيل أعداد غير مؤشَّرة كبيرة كبرًا اعتباطيًا، فلا يوجد عدد أكبر يمكن الطفح إليه.
+ولذلك يُعيد {term "subtraction"}[الطرح] على {anchorName onePlusTwoEval}`Nat` القيمة {anchorName Nat}`zero` حين يكون الجواب سالبًا لولا ذلك.
+فمثلًا،
 
 ```anchor oneMinusTwoEval
 #eval (1 - 2 : Nat)
 ```
 
-evaluates to {anchorInfo oneMinusTwoEval}`0` rather than {lit}`-1`.
-To use a type that can represent the negative integers, provide it directly:
+تُقيَّم إلى {anchorInfo oneMinusTwoEval}`0` وليس إلى {lit}`-1`.
+لاستعمال {term "type"}[نوع] يستطيع تمثيل {term "negative integer"}[الأعداد الصحيحة السالبة]، حدّده مباشرةً:
 
 ```anchor oneMinusTwoIntEval
 #eval (1 - 2 : Int)
 ```
 
-With this type, the result is {anchorInfo oneMinusTwoIntEval}`-1`, as expected.
+مع هذا {term "type"}[النوع]، تكون النتيجة {anchorInfo oneMinusTwoIntEval}`-1`، كما هو متوقّع.
 :::
 
 :::paragraph
-To check the type of an expression without evaluating it, use {kw}`#check` instead of {kw}`#eval`. For instance:
+للتحقّق من {term "type"}[نوع] {term "expression"}[تعبير] دون {term "evaluation"}[تقييمه]، استعمل {kw}`#check` بدلًا من {kw}`#eval`. فمثلًا:
 
 ```anchor oneMinusTwoIntType
 #check (1 - 2 : Int)
 ```
 
-reports {anchorInfo oneMinusTwoIntType}`1 - 2 : Int` without actually performing the subtraction.
+يُبلغ عن {anchorInfo oneMinusTwoIntType}`1 - 2 : Int` دون إجراء {term "subtraction"}[الطرح] فعلًا.
 :::
 
 :::paragraph
-When a program can't be given a type, an error is returned from both {kw}`#check` and {kw}`#eval`. For instance:
+حين يتعذّر إعطاء {term "program"}[برنامج] {term "type"}[نوعًا]، يُعيد كلٌّ من {kw}`#check` و {kw}`#eval` {term "error"}[خطأً]. فمثلًا:
 
 ```anchor stringAppendList
 #check String.append ["hello", " "] "world"
 ```
 
-outputs
+يُخرج
 
 ```anchorError stringAppendList
 Application type mismatch: The argument
@@ -99,5 +100,5 @@ in the application
   String.append ["hello", " "]
 ```
 
-because the first argument to {anchorName stringAppendList}`String.append` is expected to be a string, but a list of strings was provided instead.
+لأن {term "argument"}[الوسيط] الأول لـ {anchorName stringAppendList}`String.append` يُتوقَّع أن يكون {term "string"}[سلسلة نصية]، لكن أُعطيت بدلًا منه {term "list"}[قائمة] من {term "string"}[السلاسل النصية].
 :::

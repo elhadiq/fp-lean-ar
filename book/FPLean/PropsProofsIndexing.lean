@@ -13,22 +13,23 @@ set_option verso.exampleModule "Examples.Props"
 
 set_option pp.rawOnError true
 
-#doc (Manual) "Interlude: Propositions, Proofs, and Indexing" =>
+#doc (Manual) "فاصل: القضايا والبراهين والفهرسة" =>
 %%%
 tag := "props-proofs-indexing"
+file := "props-proofs-indexing"
 number := false
 htmlSplit := .never
 %%%
 
-Like many languages, Lean uses square brackets for indexing into arrays and lists.
-For instance, if {moduleTerm}`woodlandCritters` is defined as follows:
+كغيرها من لغات كثيرة، تستعمل Lean {term "square brackets"}[الأقواس المربّعة] {term "indexing"}[للفهرسة] في {term "array"}[المصفوفات] و{term "list"}[القوائم].
+فمثلًا، إذا عُرِّفت {moduleTerm}`woodlandCritters` هكذا:
 
 ```anchor woodlandCritters
 def woodlandCritters : List String :=
   ["hedgehog", "deer", "snail"]
 ```
 
-then the individual components can be extracted:
+فيمكن استخراج مكوّناتها كلٍّ على حدة:
 
 ```anchor animals
 def hedgehog := woodlandCritters[0]
@@ -36,7 +37,7 @@ def deer := woodlandCritters[1]
 def snail := woodlandCritters[2]
 ```
 
-However, attempting to extract the fourth element results in a compile-time error, rather than a run-time error:
+غير أن محاولة استخراج {term "element"}[العنصر] الرابع تؤدّي إلى {term "error"}[خطأ] في {term "compile time"}[وقت الترجمة]، لا إلى {term "error"}[خطأ] في {term "runtime"}[وقت التنفيذ]:
 
 ```anchor outOfBounds
 def oops := woodlandCritters[3]
@@ -51,63 +52,64 @@ failed to prove index is valid, possible solutions:
 ⊢ 3 < woodlandCritters.length
 ```
 
-This error message is saying Lean tried to automatically mathematically prove that {moduleTerm}`3 < woodlandCritters.length` (i.e. {moduleTerm}`3 < List.length woodlandCritters`), which would mean that the lookup was safe, but that it could not do so.
-Out-of-bounds errors are a common class of bugs, and Lean uses its dual nature as a programming language and a theorem prover to rule out as many as possible.
+تقول {term "error message"}[رسالة الخطأ] هذه إن Lean حاول أن {term "proof"}[يبرهن] رياضيًا وتلقائيًا أن {moduleTerm}`3 < woodlandCritters.length` (أي {moduleTerm}`3 < List.length woodlandCritters`)، وهو ما يعني أن {term "lookup"}[البحث] آمن، لكنه لم يستطع ذلك.
+{term "error"}[وأخطاء] {term "out of bounds"}[الخروج عن الحدود] صنف شائع من {term "bug"}[الأخطاء البرمجية]، ويستعمل Lean طبيعته المزدوجة {term "programming language"}[لغةَ برمجة] و{term "theorem prover"}[مُثبِتًا للمبرهنات] ليستبعد منها أكبر قدر ممكن.
 
-Understanding how this works requires an understanding of three key ideas: propositions, proofs, and tactics.
+وفهم كيفية عمل ذلك يتطلّب فهم ثلاث أفكار أساسية: {term "proposition"}[القضايا]، و{term "proof"}[البراهين]، و{term "tactic"}[التكتيكات].
 
-# Propositions and Proofs
+# القضايا والبراهين
 %%%
 tag := "propositions-and-proofs"
+file := "propositions-and-proofs"
 %%%
 
-A _proposition_ is a statement that can be true or false.
-All of the following English sentences are propositions:
+_{term "proposition"}[القضية]_ (proposition) عبارة يمكن أن تكون صادقة أو كاذبة.
+وكل الجمل الآتية {term "proposition"}[قضايا]:
 
  * $`1 + 1 = 2`
- * Addition is commutative.
- * There are infinitely many prime numbers.
+ * {term "addition"}[الجمع] {term "commutativity"}[تبديلي].
+ * توجد {term "prime number"}[أعداد أولية] لا نهاية لها.
  * $`1 + 1 = 15`
- * Paris is the capital of France.
- * Buenos Aires is the capital of South Korea.
- * All birds can fly.
+ * باريس عاصمة فرنسا.
+ * بوينس آيرس عاصمة كوريا الجنوبية.
+ * كل الطيور تستطيع الطيران.
 
-On the other hand, nonsense statements are not propositions.
-Despite being grammatical, none of the following are propositions:
+في المقابل، العبارات التي لا معنى لها ليست {term "proposition"}[قضايا].
+فمع أنها سليمة نحويًا، ليست أيٌّ من العبارات الآتية {term "proposition"}[قضية]:
 
- * 1 + green = ice cream
- * All capital cities are prime numbers.
- * At least one gorg is a fleep.
+ * 1 + أخضر = مثلّجات
+ * كل العواصم {term "prime number"}[أعداد أولية].
+ * غورغ واحد على الأقل هو فليب.
 
-Propositions come in two varieties: those that are purely mathematical, relying only on our definitions of concepts, and those that are facts about the world.
-Theorem provers like Lean are concerned with the former category, and have nothing to say about the flight capabilities of penguins or the legal status of cities.
+{term "proposition"}[والقضايا] نوعان: قضايا رياضية بحتة، لا تعتمد إلا على {term "definition"}[تعريفاتنا] للمفاهيم، وقضايا هي حقائق عن العالم.
+{term "theorem prover"}[ومُثبِتات المبرهنات] مثل Lean معنيّة بالصنف الأول، وليس لديها ما تقوله عن قدرة البطاريق على الطيران أو عن الوضع القانوني للمدن.
 
-A _proof_ is a convincing argument that a proposition is true.
-For mathematical propositions, these arguments make use of the definitions of the concepts that are involved as well as the rules of logical argumentation.
-Most proofs are written for people to understand, and leave out many tedious details.
-Computer-aided theorem provers like Lean are designed to allow mathematicians to write proofs while omitting many details, and it is the software's responsibility to fill in the missing explicit steps.
-These steps can be mechanically checked.
-This decreases the likelihood of oversights or mistakes.
+_{term "proof"}[البرهان]_ (proof) حجّة مقنعة على أن {term "proposition"}[قضية] ما صادقة.
+وفي {term "proposition"}[القضايا] الرياضية، تستعين هذه الحجج {term "definition"}[بتعريفات] المفاهيم المعنيّة وبقواعد الاستدلال المنطقي.
+ومعظم {term "proof"}[البراهين] تُكتب ليفهمها الناس، فتُغفل كثيرًا من التفاصيل المملّة.
+{term "theorem prover"}[ومُثبِتات المبرهنات] بمساعدة الحاسوب مثل Lean مصمَّمة لتتيح لعلماء الرياضيات كتابة {term "proof"}[البراهين] مع إغفال كثير من التفاصيل، وعلى البرمجية أن تملأ الخطوات الصريحة الناقصة.
+ويمكن التحقّق من هذه الخطوات آليًا.
+وهذا يقلّل احتمال السهو أو الخطأ.
 
-In Lean, a program's type describes the ways it can be interacted with.
-For instance, a program of type {moduleTerm}`Nat → List String` is a function that takes a {moduleTerm}`Nat` argument and produces a list of strings.
-In other words, each type specifies what counts as a program with that type.
+في Lean، يصف {term "type"}[نوع] {term "program"}[البرنامج] الطرق التي يمكن التفاعل بها معه.
+فمثلًا، {term "program"}[البرنامج] ذو {term "type"}[النوع] {moduleTerm}`Nat → List String` {term "function"}[دالة] تأخذ {term "argument"}[وسيطًا] من {term "type"}[النوع] {moduleTerm}`Nat` وتُنتج {term "list"}[قائمة] من {term "string"}[السلاسل النصية].
+بعبارة أخرى، يحدّد كل {term "type"}[نوع] ما يُعَدّ {term "program"}[برنامجًا] من ذلك {term "type"}[النوع].
 
-In Lean, propositions are in fact types.
-They specify what counts as evidence that the statement is true.
-The proposition is proved by providing this evidence, which is checked by Lean.
-On the other hand, if the proposition is false, then it will be impossible to construct this evidence.
+وفي Lean، {term "proposition"}[القضايا] هي في الحقيقة {term "type"}[أنواع].
+فهي تحدّد ما يُعَدّ {term "evidence"}[دليلًا] على صدق العبارة.
+وتُبرهَن {term "proposition"}[القضية] بتقديم هذا {term "evidence"}[الدليل]، الذي يتحقّق منه Lean.
+أما إذا كانت {term "proposition"}[القضية] كاذبة، فسيستحيل بناء هذا {term "evidence"}[الدليل].
 
-For example, the proposition $`1 + 1 = 2` can be written directly in Lean.
-The evidence for this proposition is the constructor {moduleTerm}`rfl`, which is short for _reflexivity_.
-In mathematics, a relation is _reflexive_ if every element is related to itself; this is a basic requirement in order to have a sensible notion of equality.
-Because {moduleTerm}`1 + 1` computes to {moduleTerm}`2`, they are really the same thing:
+فمثلًا، يمكن كتابة {term "proposition"}[القضية] $`1 + 1 = 2` في Lean مباشرةً.
+{term "evidence"}[والدليل] على هذه {term "proposition"}[القضية] هو {term "constructor"}[المُنشئ] {moduleTerm}`rfl`، وهو اختصار _{term "reflexivity"}[الانعكاسية]_ (reflexivity).
+في الرياضيات، تكون {term "relation"}[العلاقة] _{term "reflexivity"}[انعكاسية]_ إذا كان كل {term "element"}[عنصر] مرتبطًا بنفسه؛ وهذا شرط أساسي ليكون لمفهوم {term "equality"}[المساواة] معنى معقول.
+ولأن {moduleTerm}`1 + 1` يُحسب إلى {moduleTerm}`2`، فهما في الحقيقة الشيء نفسه:
 
 ```anchor onePlusOneIsTwo
 def onePlusOneIsTwo : 1 + 1 = 2 := rfl
 ```
 
-On the other hand, {moduleTerm}`rfl` does not prove the false proposition $`1 + 1 = 15`:
+في المقابل، لا {term "proof"}[يبرهن] {moduleTerm}`rfl` {term "proposition"}[القضية] الكاذبة $`1 + 1 = 15`:
 
 ```anchor onePlusOneIsFifteen
 def onePlusOneIsFifteen : 1 + 1 = 15 := rfl
@@ -122,18 +124,18 @@ but is expected to have type
   1 + 1 = 15
 ```
 
-This error message indicates that {moduleTerm}`rfl` can prove that two expressions are equal when both sides of the equality statement are already the same number.
-Because {moduleTerm}`1 + 1` evaluates directly to {moduleTerm}`2`, they are considered to be the same, which allows {moduleTerm}`onePlusOneIsTwo` to be accepted.
-Just as {moduleTerm}`Type` describes types such as {moduleTerm}`Nat`, {moduleTerm}`String`, and {moduleTerm}`List (Nat × String × (Int → Float))` that represent data structures and functions, {moduleTerm}`Prop` describes propositions.
+تشير {term "error message"}[رسالة الخطأ] هذه إلى أن {moduleTerm}`rfl` يستطيع أن {term "proof"}[يبرهن] تساوي {term "expression"}[تعبيرين] حين يكون طرفا عبارة {term "equality"}[المساواة] العددَ نفسه أصلًا.
+ولأن {moduleTerm}`1 + 1` يُقيَّم مباشرةً إلى {moduleTerm}`2`، فإنهما يُعَدّان الشيء نفسه، وهذا ما يتيح قبول {moduleTerm}`onePlusOneIsTwo`.
+وكما يصف {moduleTerm}`Type` {term "type"}[أنواعًا] مثل {moduleTerm}`Nat` و {moduleTerm}`String` و {moduleTerm}`List (Nat × String × (Int → Float))` تمثّل {term "data structure"}[بنى بيانات] و{term "function"}[دوال]، يصف {moduleTerm}`Prop` {term "proposition"}[القضايا].
 
-When a proposition has been proven, it is called a _theorem_.
-In Lean, it is conventional to declare theorems with the {kw}`theorem` keyword instead of {kw}`def`.
-This helps readers see which declarations are intended to be read as mathematical proofs, and which are definitions.
-Generally speaking, with a proof, what matters is that there is evidence that a proposition is true, but it's not particularly important _which_ evidence was provided.
-With definitions, on the other hand, it matters very much which particular value is selected—after all, a definition of addition that always returns {anchorTerm SomeNats}`0` is clearly wrong.
-Because the details of a proof don't matter for later proofs, using the {kw}`theorem` keyword enables greater parallelism in the Lean compiler.
+وحين تُبرهَن {term "proposition"}[قضية]، تُسمّى _{term "theorem"}[مبرهنة]_ (theorem).
+وجرى العرف في Lean على {term "declaration"}[التصريح] {term "theorem"}[بالمبرهنات] باستعمال {term "keyword"}[الكلمة المفتاحية] {kw}`theorem` بدلًا من {kw}`def`.
+وهذا يساعد القرّاء على تمييز {term "declaration"}[التصريحات] المقصود قراءتها {term "proof"}[براهينَ] رياضية من تلك التي هي {term "definition"}[تعريفات].
+وعمومًا، المهم في {term "proof"}[البرهان] أن يوجد {term "evidence"}[دليل] على صدق {term "proposition"}[القضية]، وليس مهمًا على وجه الخصوص _أيّ_ {term "evidence"}[دليل] قُدِّم.
+أما في {term "definition"}[التعريفات]، فمن المهم جدًا أيّ {term "value"}[قيمة] بعينها تُختار؛ فتعريفٌ {term "addition"}[للجمع] يُرجع {anchorTerm SomeNats}`0` دائمًا خاطئ بوضوح.
+ولأن تفاصيل {term "proof"}[البرهان] لا تهمّ {term "proof"}[البراهين] اللاحقة، فإن استعمال {term "keyword"}[الكلمة المفتاحية] {kw}`theorem` يتيح قدرًا أكبر من {term "parallelism"}[التوازي] في {term "compiler"}[مترجم] Lean.
 
-The prior example could be rewritten as follows:
+ويمكن إعادة كتابة المثال السابق هكذا:
 
 ```anchor onePlusOneIsTwoProp
 def OnePlusOneIsTwo : Prop := 1 + 1 = 2
@@ -142,66 +144,68 @@ theorem onePlusOneIsTwo : OnePlusOneIsTwo := rfl
 ```
 
 
-# Tactics
+# التكتيكات
 %%%
 tag := "tactics"
+file := "tactics"
 %%%
 
-Proofs are normally written using _tactics_, rather than by providing evidence directly.
-Tactics are small programs that construct evidence for a proposition.
-These programs run in a _proof state_ that tracks the statement that is to be proved (called the _goal_) along with the assumptions that are available to prove it.
-Running a tactic on a goal results in a new proof state that contains new goals.
-The proof is complete when all goals have been proven.
+تُكتب {term "proof"}[البراهين] عادةً باستعمال _{term "tactic"}[التكتيكات]_ (tactics)، لا بتقديم {term "evidence"}[الدليل] مباشرةً.
+{term "tactic"}[والتكتيكات] {term "program"}[برامج] صغيرة تبني {term "evidence"}[دليلًا] على {term "proposition"}[قضية].
+وتعمل هذه {term "program"}[البرامج] في _{term "proof state"}[حالة برهان]_ تتتبّع العبارة المطلوب {term "proof"}[برهانها] (وتُسمّى _{term "goal"}[الهدف]_) مع {term "hypothesis"}[الفرضيات] المتاحة {term "proof"}[لبرهانها].
+وتنفيذ {term "tactic"}[تكتيك] على {term "goal"}[هدف] يؤدّي إلى {term "proof state"}[حالة برهان] جديدة تحتوي على {term "goal"}[أهداف] جديدة.
+ويكتمل {term "proof"}[البرهان] حين تُبرهَن كل {term "goal"}[الأهداف].
 
-To write a proof with tactics, begin the definition with {kw}`by`.
-Writing {kw}`by` puts Lean into tactic mode until the end of the next indented block.
-While in tactic mode, Lean provides ongoing feedback about the current proof state.
-Written with tactics, {anchorTerm onePlusOneIsTwoTactics}`onePlusOneIsTwo` is still quite short:
+لكتابة {term "proof"}[برهان] {term "tactic"}[بالتكتيكات]، ابدأ {term "definition"}[التعريف] بـ {kw}`by`.
+فكتابة {kw}`by` تضع Lean في {term "tactic mode"}[نمط التكتيكات] حتى نهاية الكتلة {term "indentation"}[المُزاحة] التالية.
+وفي {term "tactic mode"}[نمط التكتيكات]، يقدّم Lean {term "feedback"}[تغذية راجعة] مستمرة عن {term "proof state"}[حالة البرهان] الحالية.
+وإذا كُتبت {anchorTerm onePlusOneIsTwoTactics}`onePlusOneIsTwo` {term "tactic"}[بالتكتيكات]، فإنها تبقى قصيرة جدًا:
 
 ```anchor onePlusOneIsTwoTactics
 theorem onePlusOneIsTwo : 1 + 1 = 2 := by
   decide
 ```
 
-The {tactic}`decide` tactic invokes a _decision procedure_, which is a program that can check whether a statement is true or false, returning a suitable proof in either case.
-It is primarily used when working with concrete values like {anchorTerm SomeNats}`1` and {anchorTerm SomeNats}`2`.
-The other important tactics in this book are {tactic}`simp`, short for “simplify,” and {tactic}`grind`, which can automatically prove many theorems.
+{term "tactic"}[فالتكتيك] {tactic}`decide` يستدعي _{term "decision procedure"}[إجراء بتّ]_ (decision procedure)، وهو {term "program"}[برنامج] يستطيع التحقّق من صدق عبارة أو كذبها، ويُرجع {term "proof"}[برهانًا] مناسبًا في الحالتين.
+ويُستعمل أساسًا عند العمل مع {term "value"}[قيم] محدّدة مثل {anchorTerm SomeNats}`1` و {anchorTerm SomeNats}`2`.
+{term "tactic"}[والتكتيكان] المهمّان الآخران في هذا الكتاب هما {tactic}`simp`، اختصار «{term "simplification"}[بسّط]» (simplify)، و {tactic}`grind`، وهما يستطيعان {term "proof"}[برهنة] كثير من {term "theorem"}[المبرهنات] تلقائيًا.
 
-Tactics are useful for a number of reasons:
- 1. Many proofs are complicated and tedious when written out down to the smallest detail, and tactics can automate these uninteresting parts.
- 2. Proofs written with tactics are easier to maintain over time, because flexible automation can paper over small changes to definitions.
- 3. Because a single tactic can prove many different theorems, Lean can use tactics behind the scenes to free users from writing proofs by hand. For instance, an array lookup requires a proof that the index is in bounds, and a tactic can typically construct that proof without the user needing to worry about it.
+{term "tactic"}[والتكتيكات] مفيدة لأسباب عدّة:
+ 1. كثير من {term "proof"}[البراهين] معقّد وممل حين يُكتب بأدقّ تفاصيله، ويمكن {term "tactic"}[للتكتيكات] أتمتة هذه الأجزاء غير الممتعة.
+ 2. {term "proof"}[والبراهين] المكتوبة {term "tactic"}[بالتكتيكات] أسهل صيانةً مع مرور الوقت، لأن {term "automation"}[الأتمتة] المرنة تستطيع استيعاب التغييرات الصغيرة في {term "definition"}[التعريفات].
+ 3. ولأن {term "tactic"}[تكتيكًا] واحدًا يستطيع {term "proof"}[برهنة] {term "theorem"}[مبرهنات] كثيرة مختلفة، يستطيع Lean استعمال {term "tactic"}[التكتيكات] خلف الكواليس ليعفي المستخدمين من كتابة {term "proof"}[البراهين] يدويًا. فمثلًا، {term "lookup"}[البحث] في {term "array"}[مصفوفة] يتطلّب {term "proof"}[برهانًا] على أن {term "index"}[الفهرس] ضمن الحدود، ويستطيع {term "tactic"}[تكتيك] عادةً بناء هذا {term "proof"}[البرهان] دون أن يقلق المستخدم بشأنه.
 
-Behind the scenes, indexing notation uses a tactic to prove that the user's lookup operation is safe.
-This tactic takes many facts about arithmetic into account, combining them with any locally-known facts to attempt to prove that the index is in bounds.
+فخلف الكواليس، يستعمل {term "notation"}[ترميز] {term "indexing"}[الفهرسة] {term "tactic"}[تكتيكًا] {term "proof"}[ليبرهن] أن عملية {term "lookup"}[البحث] التي يجريها المستخدم آمنة.
+ويأخذ هذا {term "tactic"}[التكتيك] في الحسبان حقائق كثيرة عن {term "arithmetic"}[الحساب]، ويجمعها مع أي حقائق معروفة محليًا محاولًا أن {term "proof"}[يبرهن] أن {term "index"}[الفهرس] ضمن الحدود.
 
-The {tactic}`simp` tactic is a workhorse of Lean proofs.
-It rewrites the goal to as simple a form as possible.
-In many cases, this rewriting simplifies the statement so much that it can be automatically proved.
-Behind the scenes, a detailed formal proof is constructed, but using {tactic}`simp` hides this complexity.
+{term "tactic"}[والتكتيك] {tactic}`simp` حصان العمل في {term "proof"}[براهين] Lean.
+فهو يعيد كتابة {term "goal"}[الهدف] في أبسط صورة ممكنة.
+وفي حالات كثيرة، {term "rewriting"}[فإعادة الكتابة] هذه تبسّط العبارة إلى حدّ يمكن معه {term "proof"}[برهانها] تلقائيًا.
+وخلف الكواليس، يُبنى {term "formal proof"}[برهان صوري] مفصّل، لكن استعمال {tactic}`simp` يخفي هذا التعقيد.
 
-Like {tactic}`decide`, the {tactic}`grind` tactic is used to finish proofs.
-It uses a collection of techniques from SMT solvers that can prove a wide variety of theorems.
-Unlike {tactic}`simp`, {tactic}`grind` can never make progress towards a proof without completing it entirely; it either succeeds fully or fails.
-The {tactic}`grind` tactic is very powerful, customizable, and extensible; due to this power and flexibility, its output when it fails to prove a theorem contains a lot of information that can help trained Lean users diagnose the reason for the failure.
-This can be overwhelming in the beginning, so this chapter uses only {tactic}`decide` and {tactic}`simp`.
+وكما {tactic}`decide`، يُستعمل {term "tactic"}[التكتيك] {tactic}`grind` لإتمام {term "proof"}[البراهين].
+وهو يستعمل مجموعة من التقنيات المأخوذة من {term "SMT solver"}[حالّات SMT] تستطيع {term "proof"}[برهنة] طيف واسع من {term "theorem"}[المبرهنات].
+وعلى خلاف {tactic}`simp`، لا يستطيع {tactic}`grind` أبدًا أن يتقدّم نحو {term "proof"}[برهان] دون أن يُتمّه كله؛ فإما أن ينجح تمامًا وإما أن يفشل.
+{term "tactic"}[والتكتيك] {tactic}`grind` قوي جدًا، وقابل للتخصيص {term "extensible"}[وللتوسيع]؛ وبسبب هذه القوة والمرونة، فإن ما يُخرجه حين يفشل في {term "proof"}[برهنة] {term "theorem"}[مبرهنة] يحتوي على معلومات كثيرة تساعد مستخدمي Lean المتمرّسين على {term "diagnostics"}[تشخيص] سبب الفشل.
+وقد يكون هذا مربكًا في البداية، ولذلك لا يستعمل هذا الفصل إلا {tactic}`decide` و {tactic}`simp`.
 
-# Connectives
+# الروابط
 %%%
 tag := "connectives"
+file := "connectives"
 %%%
 
-The basic building blocks of logic, such as “and”, “or”, “true”, “false”, and “not”, are called {deftech}_logical connectives_.
-Each connective defines what counts as evidence of its truth.
-For example, to prove a statement “_A_ and _B_”, one must prove both _A_ and _B_.
-This means that evidence for “_A_ and _B_” is a pair that contains both evidence for _A_ and evidence for _B_.
-Similarly, evidence for “_A_ or _B_” consists of either evidence for _A_ or evidence for _B_.
+تُسمّى اللبنات الأساسية في {term "logic"}[المنطق]، مثل «و» و«أو» و«صادق» و«كاذب» و«ليس»، {deftech}_الروابط المنطقية_.
+ويحدّد كل {term "logical connective"}[رابط] ما يُعَدّ {term "evidence"}[دليلًا] على صدقه.
+فمثلًا، {term "proof"}[لبرهنة] عبارة «_A_ و _B_»، يجب {term "proof"}[برهنة] _A_ و _B_ كليهما.
+وهذا يعني أن {term "evidence"}[الدليل] على «_A_ و _B_» {term "pair"}[زوج] يحتوي على {term "evidence"}[دليل] على _A_ و{term "evidence"}[دليل] على _B_ معًا.
+وبالمثل، يتكوّن {term "evidence"}[الدليل] على «_A_ أو _B_» من {term "evidence"}[دليل] على _A_ أو {term "evidence"}[دليل] على _B_.
 
-In particular, most of these connectives are defined like datatypes, and they have constructors.
-If {anchorTerm AndProp}`A` and {anchorTerm AndProp}`B` are propositions, then “{anchorTerm AndProp}`A` and {anchorTerm AndProp}`B`” (written {anchorTerm AndProp}`A ∧ B`) is a proposition.
-Evidence for {anchorTerm AndProp}`A ∧ B` consists of the constructor {anchorTerm AndIntro}`And.intro`, which has the type {anchorTerm AndIntro}`A → B → A ∧ B`.
-Replacing {anchorTerm AndIntro}`A` and {anchorTerm AndIntro}`B` with concrete propositions, it is possible to prove {anchorTerm AndIntroEx}`1 + 1 = 2 ∧ "Str".append "ing" = "String"` with {anchorTerm AndIntroEx}`And.intro rfl rfl`.
-Of course, {tactic}`decide` is also powerful enough to find this proof:
+وعلى وجه الخصوص، تُعرَّف معظم هذه {term "logical connective"}[الروابط] كما تُعرَّف {term "datatype"}[أنواع البيانات]، ولها {term "constructor"}[مُنشئات].
+فإذا كانت {anchorTerm AndProp}`A` و {anchorTerm AndProp}`B` {term "proposition"}[قضيتين]، فإن «{anchorTerm AndProp}`A` و {anchorTerm AndProp}`B`» (وتُكتب {anchorTerm AndProp}`A ∧ B`) {term "proposition"}[قضية].
+ويتكوّن {term "evidence"}[الدليل] على {anchorTerm AndProp}`A ∧ B` من {term "constructor"}[المُنشئ] {anchorTerm AndIntro}`And.intro`، الذي {term "type"}[نوعه] {anchorTerm AndIntro}`A → B → A ∧ B`.
+وباستبدال {term "proposition"}[قضايا] محدّدة بـ {anchorTerm AndIntro}`A` و {anchorTerm AndIntro}`B`، يمكن {term "proof"}[برهنة] {anchorTerm AndIntroEx}`1 + 1 = 2 ∧ "Str".append "ing" = "String"` بـ {anchorTerm AndIntroEx}`And.intro rfl rfl`.
+وبالطبع، {tactic}`decide` قوي بما يكفي ليجد هذا {term "proof"}[البرهان] أيضًا:
 
 ```anchor AndIntroExTac
 theorem addAndAppend : 1 + 1 = 2 ∧ "Str".append "ing" = "String" := by
@@ -209,15 +213,15 @@ theorem addAndAppend : 1 + 1 = 2 ∧ "Str".append "ing" = "String" := by
 ```
 
 
-Similarly, “{anchorTerm OrProp}`A` or {anchorTerm OrProp}`B`” (written {anchorTerm OrProp}`A ∨ B`) has two constructors, because a proof of “{anchorTerm OrProp}`A` or {anchorTerm OrProp}`B`” requires only that one of the two underlying propositions be true.
-There are two constructors: {anchorTerm OrIntro1}`Or.inl`, with type {anchorTerm OrIntro1}`A → A ∨ B`, and {anchorTerm OrIntro2}`Or.inr`, with type {anchorTerm OrIntro2}`B → A ∨ B`.
+وبالمثل، لـ «{anchorTerm OrProp}`A` أو {anchorTerm OrProp}`B`» (وتُكتب {anchorTerm OrProp}`A ∨ B`) {term "constructor"}[مُنشئان]، لأن {term "proof"}[برهان] «{anchorTerm OrProp}`A` أو {anchorTerm OrProp}`B`» لا يتطلّب إلا صدق إحدى {term "proposition"}[القضيتين] المكوِّنتين.
+وهما {term "constructor"}[مُنشئان]: {anchorTerm OrIntro1}`Or.inl` ذو {term "type"}[النوع] {anchorTerm OrIntro1}`A → A ∨ B`، و {anchorTerm OrIntro2}`Or.inr` ذو {term "type"}[النوع] {anchorTerm OrIntro2}`B → A ∨ B`.
 
-Implication (if {anchorTerm impliesDef}`A` then {anchorTerm impliesDef}`B`) is represented using functions.
-In particular, a function that transforms evidence for {anchorTerm impliesDef}`A` into evidence for {anchorTerm impliesDef}`B` is itself evidence that {anchorTerm impliesDef}`A` implies {anchorTerm impliesDef}`B`.
-This is different from the usual description of implication, in which {anchorTerm impliesDef}`A → B` is shorthand for {anchorTerm impliesDef}`¬A ∨ B`, but the two formulations are equivalent.
+ويُمثَّل {term "implication"}[الاستلزام] (إذا كانت {anchorTerm impliesDef}`A` فإن {anchorTerm impliesDef}`B`) باستعمال {term "function"}[الدوال].
+وعلى وجه الخصوص، {term "function"}[فالدالة] التي تحوّل {term "evidence"}[دليلًا] على {anchorTerm impliesDef}`A` إلى {term "evidence"}[دليل] على {anchorTerm impliesDef}`B` هي نفسها {term "evidence"}[دليل] على أن {anchorTerm impliesDef}`A` تستلزم {anchorTerm impliesDef}`B`.
+وهذا يختلف عن الوصف المعتاد {term "implication"}[للاستلزام]، الذي تكون فيه {anchorTerm impliesDef}`A → B` اختصارًا لـ {anchorTerm impliesDef}`¬A ∨ B`، لكن الصيغتين متكافئتان.
 
-Because evidence for an “and” is a constructor, it can be used with pattern matching.
-For instance, a proof that {anchorTerm andImpliesOr}`A` and {anchorTerm andImpliesOr}`B` implies {anchorTerm andImpliesOr}`A` or {anchorTerm andImpliesOr}`B` is a function that pulls the evidence of {anchorTerm andImpliesOr}`A` (or of {anchorTerm andImpliesOr}`B`) out of the evidence for {anchorTerm andImpliesOr}`A` and {anchorTerm andImpliesOr}`B`, and then uses this evidence to produce evidence of {anchorTerm andImpliesOr}`A` or {anchorTerm andImpliesOr}`B`:
+ولأن {term "evidence"}[الدليل] على «و» {term "constructor"}[مُنشئ]، يمكن استعماله مع {term "pattern matching"}[مطابقة الأنماط].
+فمثلًا، {term "proof"}[برهان] أن {anchorTerm andImpliesOr}`A` و {anchorTerm andImpliesOr}`B` تستلزم {anchorTerm andImpliesOr}`A` أو {anchorTerm andImpliesOr}`B` هو {term "function"}[دالة] تستخرج {term "evidence"}[الدليل] على {anchorTerm andImpliesOr}`A` (أو على {anchorTerm andImpliesOr}`B`) من {term "evidence"}[الدليل] على {anchorTerm andImpliesOr}`A` و {anchorTerm andImpliesOr}`B`، ثم تستعمل هذا {term "evidence"}[الدليل] لإنتاج {term "evidence"}[دليل] على {anchorTerm andImpliesOr}`A` أو {anchorTerm andImpliesOr}`B`:
 
 ```anchor andImpliesOr
 theorem andImpliesOr : A ∧ B → A ∨ B :=
@@ -229,44 +233,44 @@ theorem andImpliesOr : A ∧ B → A ∨ B :=
 
 :::table +header
 *
-  - Connective
-  - Lean Syntax
-  - Evidence
+  - الرابط
+  - الصياغة في Lean
+  - الدليل
 *
- -  True
+ -  صادق
  -  {anchorName connectiveTable}`True`
  -  {anchorTerm connectiveTable}`True.intro : True`
 
 *
- -  False
+ -  كاذب
  -  {anchorName connectiveTable}`False`
- -  No evidence
+ -  لا دليل
 
 *
- -  {anchorName connectiveTable}`A` and {anchorName connectiveTable}`B`
+ -  {anchorName connectiveTable}`A` و {anchorName connectiveTable}`B`
  -  {anchorTerm connectiveTable}`A ∧ B`
  -  {anchorTerm connectiveTable}`And.intro : A → B → A ∧ B`
 
 *
- -  {anchorName connectiveTable}`A` or {anchorName connectiveTable}`B`
+ -  {anchorName connectiveTable}`A` أو {anchorName connectiveTable}`B`
  -  {anchorTerm connectiveTable}`A ∨ B`
- -  Either {anchorTerm connectiveTable}`Or.inl : A → A ∨ B` or {anchorTerm connectiveTable}`Or.inr : B → A ∨ B`
+ -  إما {anchorTerm connectiveTable}`Or.inl : A → A ∨ B` وإما {anchorTerm connectiveTable}`Or.inr : B → A ∨ B`
 
 *
- -  {anchorName connectiveTable}`A` implies {anchorName connectiveTable}`B`
+ -  {anchorName connectiveTable}`A` تستلزم {anchorName connectiveTable}`B`
  -  {anchorTerm connectiveTable}`A → B`
- -  A function that transforms evidence of {anchorName connectiveTable}`A` into evidence of {anchorName connectiveTable}`B`
+ -  دالة تحوّل دليلًا على {anchorName connectiveTable}`A` إلى دليل على {anchorName connectiveTable}`B`
 
 *
- -  not {anchorName connectiveTable}`A`
+ -  ليس {anchorName connectiveTable}`A`
  -  {anchorTerm connectiveTable}`¬A`
- -  A function that would transform evidence of {anchorName connectiveTable}`A` into evidence of {anchorName connectiveTable}`False`
+ -  دالة من شأنها أن تحوّل دليلًا على {anchorName connectiveTable}`A` إلى دليل على {anchorName connectiveTable}`False`
 
 
 :::
 
-The {tactic}`decide` tactic can prove theorems that use these connectives.
-For example:
+ويستطيع {term "tactic"}[التكتيك] {tactic}`decide` {term "proof"}[برهنة] {term "theorem"}[مبرهنات] تستعمل هذه {term "logical connective"}[الروابط].
+فمثلًا:
 
 ```anchor connectivesD
 theorem onePlusOneOrLessThan : 1 + 1 = 2 ∨ 3 < 5 := by decide
@@ -277,15 +281,16 @@ theorem falseImpliesTrue : False → True := by decide
 ```
 
 
-# Evidence as Arguments
+# الأدلّة وسائطَ
 %%%
 tag := "evidence-passing"
+file := "evidence-passing"
 %%%
 
-In some cases, safely indexing into a list requires that the list have some minimum size, but the list itself is a variable rather than a concrete value.
-For this lookup to be safe, there must be some evidence that the list is long enough.
-One of the easiest ways to make indexing safe is to have the function that performs a lookup into a data structure take the required evidence of safety as an argument.
-For instance, a function that returns the third entry in a list is not generally safe because lists might contain zero, one, or two entries:
+في بعض الحالات، تتطلّب {term "indexing"}[الفهرسة] الآمنة في {term "list"}[قائمة] أن يكون للقائمة حجم أدنى ما، لكن {term "list"}[القائمة] نفسها {term "variable"}[متغيّر] لا {term "value"}[قيمة] محدّدة.
+ولكي يكون هذا {term "lookup"}[البحث] آمنًا، يجب أن يوجد {term "evidence"}[دليل] ما على أن {term "list"}[القائمة] طويلة بما يكفي.
+ومن أسهل طرق جعل {term "indexing"}[الفهرسة] آمنة أن تأخذ {term "function"}[الدالة] التي تجري {term "lookup"}[البحث] في {term "data structure"}[بنية البيانات] {term "evidence"}[الدليل] المطلوب على الأمان {term "argument"}[وسيطًا].
+فمثلًا، {term "function"}[الدالة] التي تُرجع المُدخلة الثالثة في {term "list"}[قائمة] ليست آمنة عمومًا، لأن {term "list"}[القوائم] قد تحتوي على صفر أو واحدة أو اثنتين من المُدخلات:
 
 ```anchor thirdErr
 def third (xs : List α) : α := xs[2]
@@ -302,17 +307,17 @@ xs : List α
 ⊢ 2 < xs.length
 ```
 
-However, the obligation to show that the list has at least three entries can be imposed on the caller by adding an argument that consists of evidence that the indexing operation is safe:
+غير أنه يمكن إلزام {term "caller"}[المستدعي] بإثبات أن {term "list"}[للقائمة] ثلاث مُدخلات على الأقل، وذلك بإضافة {term "argument"}[وسيط] يتكوّن من {term "evidence"}[دليل] على أن عملية {term "indexing"}[الفهرسة] آمنة:
 
 ```anchor third
 def third (xs : List α) (ok : xs.length > 2) : α := xs[2]
 ```
 
-In this example, {anchorTerm third}`xs.length > 2` is not a program that checks _whether_ {anchorTerm third}`xs` has more than 2 entries.
-It is a proposition that could be true or false, and the argument {anchorTerm third}`ok` must be evidence that it is true.
+في هذا المثال، ليس {anchorTerm third}`xs.length > 2` {term "program"}[برنامجًا] يتحقّق _مما إذا كان_ لـ {anchorTerm third}`xs` أكثر من مُدخلتين.
+بل هو {term "proposition"}[قضية] قد تكون صادقة أو كاذبة، ويجب أن يكون {term "argument"}[الوسيط] {anchorTerm third}`ok` {term "evidence"}[دليلًا] على صدقها.
 
-When the function is called on a concrete list, its length is known.
-In these cases, {anchorTerm thirdCritters}`by decide` can construct the evidence automatically:
+وحين {term "call"}[تُستدعى] {term "function"}[الدالة] على {term "list"}[قائمة] محدّدة، يكون طولها معروفًا.
+وفي هذه الحالات، يستطيع {anchorTerm thirdCritters}`by decide` بناء {term "evidence"}[الدليل] تلقائيًا:
 
 ```anchor thirdCritters
 #eval third woodlandCritters (by decide)
@@ -323,14 +328,15 @@ In these cases, {anchorTerm thirdCritters}`by decide` can construct the evidence
 ```
 
 
-# Indexing Without Evidence
+# الفهرسة دون دليل
 %%%
 tag := "indexing-without-evidence"
+file := "indexing-without-evidence"
 %%%
 
-In cases where it's not practical to prove that an indexing operation is in bounds, there are other alternatives.
-Adding a question mark results in an {anchorName thirdOption}`Option`, where the result is {anchorName OptionNames}`some` if the index is in bounds, and {anchorName OptionNames}`none` otherwise.
-For example:
+في الحالات التي لا يكون فيها عمليًا {term "proof"}[برهنة] أن عملية {term "indexing"}[الفهرسة] ضمن الحدود، توجد بدائل أخرى.
+فإضافة علامة استفهام تُنتج {anchorName thirdOption}`Option`، تكون النتيجة فيه {anchorName OptionNames}`some` إذا كان {term "index"}[الفهرس] ضمن الحدود، و {anchorName OptionNames}`none` في غير ذلك.
+فمثلًا:
 
 
 ```anchor thirdOption
@@ -354,7 +360,7 @@ none
 ```
 
 :::paragraph
-There is also a version that crashes the program when the index is out of bounds, rather than returning an {moduleTerm}`Option`:
+وتوجد أيضًا نسخة {term "crash"}[تُوقف] {term "program"}[البرنامج] قسرًا حين يكون {term "index"}[الفهرس] {term "out of bounds"}[خارج الحدود]، بدلًا من إرجاع {moduleTerm}`Option`:
 
 ```anchor crittersBang
 #eval woodlandCritters[1]!
@@ -366,12 +372,13 @@ There is also a version that crashes the program when the index is out of bounds
 :::
 
 
-# Messages You May Meet
+# رسائل قد تصادفها
 %%%
 tag := "props-proofs-indexing-messages"
+file := "props-proofs-indexing-messages"
 %%%
-In addition to proving that a statement is true, the {anchorTerm thirdRabbitErr}`decide` tactic can also prove that it is false.
-When asked to prove that a one-element list has more than two elements, it returns an error that indicates that the statement is indeed false:
+إضافةً إلى {term "proof"}[برهنة] صدق عبارة ما، يستطيع {term "tactic"}[التكتيك] {anchorTerm thirdRabbitErr}`decide` أيضًا {term "proof"}[برهنة] كذبها.
+فحين يُطلب منه {term "proof"}[برهنة] أن {term "list"}[لقائمة] ذات {term "element"}[عنصر] واحد أكثر من {term "element"}[عنصرين]، يُرجع {term "error"}[خطأً] يشير إلى أن العبارة كاذبة فعلًا:
 
 ```anchor thirdRabbitErr
 #eval third ["rabbit"] (by decide)
@@ -385,26 +392,26 @@ is false
 ```
 
 
-The {tactic}`simp` and {tactic}`decide` tactics do not automatically unfold definitions with {kw}`def`.
-Attempting to prove {anchorTerm onePlusOneIsStillTwo}`OnePlusOneIsTwo` using {anchorTerm onePlusOneIsStillTwo}`simp` fails:
+لا يبسط {term "tactic"}[التكتيكان] {tactic}`simp` و {tactic}`decide` تلقائيًا {term "definition"}[التعريفات] المكتوبة بـ {kw}`def`.
+فمحاولة {term "proof"}[برهنة] {anchorTerm onePlusOneIsStillTwo}`OnePlusOneIsTwo` باستعمال {anchorTerm onePlusOneIsStillTwo}`simp` تفشل:
 
 ```anchor onePlusOneIsStillTwo
 theorem onePlusOneIsStillTwo : OnePlusOneIsTwo := by simp
 ```
 
-The error messages simply states that it could do nothing, because without unfolding {anchorTerm onePlusOneIsStillTwo}`OnePlusOneIsTwo`, no progress can be made:
+وتقول {term "error message"}[رسالة الخطأ] ببساطة إنه لم يستطع فعل شيء، لأنه دون {term "unfolding"}[بسط] {anchorTerm onePlusOneIsStillTwo}`OnePlusOneIsTwo` لا يمكن إحراز أي تقدّم:
 
 ```anchorError onePlusOneIsStillTwo
 `simp` made no progress
 ```
 
-Using {anchorTerm onePlusOneIsStillTwo2}`decide` also fails:
+واستعمال {anchorTerm onePlusOneIsStillTwo2}`decide` يفشل أيضًا:
 
 ```anchor onePlusOneIsStillTwo2
 theorem onePlusOneIsStillTwo : OnePlusOneIsTwo := by decide
 ```
 
-This is also due to it not unfolding {anchorName onePlusOneIsStillTwo2}`OnePlusOneIsTwo`:
+وهذا أيضًا لأنه لا يبسط {anchorName onePlusOneIsStillTwo2}`OnePlusOneIsTwo`:
 
 ```anchorError onePlusOneIsStillTwo2
 failed to synthesize
@@ -413,9 +420,9 @@ failed to synthesize
 Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
 ```
 
-Defining {anchorName onePlusOneIsStillTwo}`OnePlusOneIsTwo` with {ref "abbrev-vs-def"}[{kw}`abbrev` fixes the problem] by marking the definition for unfolding.
+وتعريف {anchorName onePlusOneIsStillTwo}`OnePlusOneIsTwo` {ref "abbrev-vs-def"}[باستعمال {kw}`abbrev` يحلّ المشكلة]، إذ يُعلِّم {term "definition"}[التعريف] {term "unfolding"}[للبسط].
 
-In addition to the error that occurs when Lean is unable to find compile-time evidence that an indexing operation is safe, polymorphic functions that use unsafe indexing may produce the following message:
+وإضافةً إلى {term "error"}[الخطأ] الذي يقع حين يعجز Lean عن إيجاد {term "evidence"}[دليل] في {term "compile time"}[وقت الترجمة] على أن عملية {term "indexing"}[فهرسة] آمنة، قد تُنتج {term "polymorphic function"}[الدوال متعدّدة الأشكال] التي تستعمل {term "indexing"}[فهرسة] غير آمنة الرسالة الآتية:
 
 ```anchor unsafeThird
 def unsafeThird (xs : List α) : α := xs[2]!
@@ -429,17 +436,17 @@ failed to synthesize instance of type class
 Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
 ```
 
-This is due to a technical restriction that is part of keeping Lean usable as both a logic for proving theorems and a programming language.
-In particular, only programs whose types contain at least one value are allowed to crash.
-This is because a proposition in Lean is a kind of type that classifies evidence of its truth.
-False propositions have no such evidence.
-If a program with an empty type could crash, then that crashing program could be used as a kind of fake evidence for a false proposition.
+ويرجع هذا إلى قيد تقني هو جزء من الحفاظ على صلاحية Lean للاستعمال {term "logic"}[منطقًا] {term "proof"}[لبرهنة] {term "theorem"}[المبرهنات] {term "programming language"}[ولغةَ برمجة] معًا.
+وعلى وجه الخصوص، لا يُسمح {term "crash"}[بالتوقّف القسري] إلا {term "program"}[للبرامج] التي تحتوي {term "type"}[أنواعها] على {term "value"}[قيمة] واحدة على الأقل.
+ذلك لأن {term "proposition"}[القضية] في Lean ضرب من {term "type"}[الأنواع] يصنّف {term "evidence"}[الأدلّة] على صدقها.
+{term "proposition"}[والقضايا] الكاذبة ليس لها مثل هذا {term "evidence"}[الدليل].
+فلو أمكن {term "program"}[لبرنامج] ذي {term "empty type"}[نوع فارغ] أن {term "crash"}[يتوقّف قسرًا]، لأمكن استعمال ذلك {term "program"}[البرنامج] {term "evidence"}[دليلًا] زائفًا على {term "proposition"}[قضية] كاذبة.
 
-Internally, Lean contains a table of types that are known to have at least one value.
-This error is saying that some arbitrary type {anchorTerm unsafeThird}`α` is not necessarily in that table.
-The next chapter describes how to add to this table, and how to successfully write functions like {anchorTerm unsafeThird}`unsafeThird`.
+وداخليًا، يحتوي Lean على جدول {term "type"}[بالأنواع] المعروف أن لها {term "value"}[قيمة] واحدة على الأقل.
+ويقول هذا {term "error"}[الخطأ] إن {term "type"}[نوعًا] اعتباطيًا ما {anchorTerm unsafeThird}`α` ليس بالضرورة في ذلك الجدول.
+ويشرح الفصل التالي كيفية الإضافة إلى هذا الجدول، وكيفية كتابة {term "function"}[دوال] مثل {anchorTerm unsafeThird}`unsafeThird` بنجاح.
 
-Adding whitespace between a list and the brackets used for lookup can cause another message:
+وإضافة {term "whitespace"}[فاصل] بين {term "list"}[القائمة] {term "square brackets"}[والقوسين] المستعملين {term "lookup"}[للبحث] قد تسبّب رسالة أخرى:
 
 ```anchor extraSpace
 #eval woodlandCritters [1]
@@ -456,14 +463,15 @@ Note: Expected a function because this term is being applied to the argument
   [1]
 ```
 
-Adding a space causes Lean to treat the expression as a function application, and the index as a list that contains a single number.
-This error message results from having Lean attempt to treat {anchorTerm woodlandCritters}`woodlandCritters` as a function.
+فإضافة مسافة تجعل Lean يعامل {term "expression"}[التعبير] {term "function application"}[تطبيقَ دالة]، و{term "index"}[الفهرس] {term "list"}[قائمةً] تحتوي على عدد واحد.
+وتنتج {term "error message"}[رسالة الخطأ] هذه عن محاولة Lean معاملة {anchorTerm woodlandCritters}`woodlandCritters` {term "function"}[دالةً].
 
-## Exercises
+## تمارين
 %%%
 tag := "props-proofs-indexing-exercises"
+file := "props-proofs-indexing-exercises"
 %%%
 
-* Prove the following theorems using {anchorTerm exercises}`rfl`: {anchorTerm exercises}`2 + 3 = 5`, {anchorTerm exercises}`15 - 8 = 7`, {anchorTerm exercises}`"Hello, ".append "world" = "Hello, world"`. What happens if {anchorTerm exercises}`rfl` is used to prove {anchorTerm exercises}`5 < 18`? Why?
-* Prove the following theorems using {anchorTerm exercises}`by decide`: {anchorTerm exercises}`2 + 3 = 5`, {anchorTerm exercises}`15 - 8 = 7`, {anchorTerm exercises}`"Hello, ".append "world" = "Hello, world"`, {anchorTerm exercises}`5 < 18`.
-* Write a function that looks up the fifth entry in a list. Pass the evidence that this lookup is safe as an argument to the function.
+* برهن {term "theorem"}[المبرهنات] الآتية باستعمال {anchorTerm exercises}`rfl`: {anchorTerm exercises}`2 + 3 = 5`، {anchorTerm exercises}`15 - 8 = 7`، {anchorTerm exercises}`"Hello, ".append "world" = "Hello, world"`. ماذا يحدث إذا استُعمل {anchorTerm exercises}`rfl` {term "proof"}[لبرهنة] {anchorTerm exercises}`5 < 18`؟ ولماذا؟
+* برهن {term "theorem"}[المبرهنات] الآتية باستعمال {anchorTerm exercises}`by decide`: {anchorTerm exercises}`2 + 3 = 5`، {anchorTerm exercises}`15 - 8 = 7`، {anchorTerm exercises}`"Hello, ".append "world" = "Hello, world"`، {anchorTerm exercises}`5 < 18`.
+* اكتب {term "function"}[دالة] تبحث عن المُدخلة الخامسة في {term "list"}[قائمة]. ومرّر {term "evidence"}[الدليل] على أن هذا {term "lookup"}[البحث] آمن {term "argument"}[وسيطًا] إلى {term "function"}[الدالة].

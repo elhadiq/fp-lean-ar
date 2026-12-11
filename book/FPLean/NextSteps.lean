@@ -7,9 +7,10 @@ open Verso.Code.External
 
 open FPLean
 
-#doc (Manual) "Next Steps" =>
+#doc (Manual) "الخطوات التالية" =>
 %%%
 tag := "next-steps"
+file := "next-steps"
 htmlSplit := .never
 %%%
 

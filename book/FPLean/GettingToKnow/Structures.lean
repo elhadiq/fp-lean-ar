@@ -12,22 +12,23 @@ example_module Examples.Intro
 set_option verso.exampleProject "../examples"
 set_option verso.exampleModule "Examples.Intro"
 
-#doc (Manual) "Structures" =>
+#doc (Manual) "البنى" =>
 %%%
 tag := "structures"
+file := "structures"
 %%%
 
-The first step in writing a program is usually to identify the problem domain's concepts, and then find suitable representations for them in code.
-Sometimes, a domain concept is a collection of other, simpler, concepts.
-In that case, it can be convenient to group these simpler components together into a single “package”, which can then be given a meaningful name.
-In Lean, this is done using _structures_, which are analogous to {c}`struct`s in C or Rust and {CSharp}`record`s in C#.
+الخطوة الأولى في كتابة {term "program"}[برنامج] هي عادةً تحديد مفاهيم {term "domain"}[مجال] المسألة، ثم إيجاد {term "representation"}[تمثيلات] مناسبة لها في الشفرة.
+وأحيانًا يكون مفهوم من مفاهيم {term "domain"}[المجال] مجموعةً من مفاهيم أخرى أبسط.
+وفي هذه الحالة، قد يكون من المناسب جمع هذه المكوّنات الأبسط معًا في «حزمة» واحدة، يمكن بعد ذلك إعطاؤها اسمًا ذا معنى.
+في Lean، يكون ذلك باستعمال _{term "structure"}[البنى]_ (structures)، وهي نظيرة {c}`struct` في C أو Rust و {CSharp}`record` في C#.
 
-Defining a structure introduces a completely new type to Lean that can't be reduced to any other type.
-This is useful because multiple structures might represent different concepts that nonetheless contain the same data.
-For instance, a point might be represented using either Cartesian or polar coordinates, each being a pair of floating-point numbers.
-Defining separate structures prevents API clients from confusing one for another.
+تعريف {term "structure"}[بنية] يُدخل إلى Lean {term "type"}[نوعًا] جديدًا كليًا لا يمكن اختزاله إلى أي {term "type"}[نوع] آخر.
+وهذا مفيد لأن عدّة {term "structure"}[بنى] قد تمثّل مفاهيم مختلفة تحتوي مع ذلك على البيانات نفسها.
+فمثلًا، يمكن تمثيل نقطة {term "Cartesian coordinates"}[بإحداثيات ديكارتية] أو {term "polar coordinates"}[بإحداثيات قطبية]، وكلٌّ منهما {term "pair"}[زوج] من {term "floating-point number"}[الأعداد بفاصلة عائمة].
+وتعريف {term "structure"}[بنى] منفصلة يمنع مستخدمي {term "API"}[واجهة برمجة التطبيقات] من الخلط بين إحداهما والأخرى.
 
-Lean's floating-point number type is called {anchorName zeroFloat}`Float`, and floating-point numbers are written in the usual notation.
+يُسمّى {term "type"}[نوع] {term "floating-point number"}[الأعداد بفاصلة عائمة] في Lean {anchorName zeroFloat}`Float`، وتُكتب {term "floating-point number"}[الأعداد بفاصلة عائمة] {term "notation"}[بالترميز] المعتاد.
 
 ```anchorTerm onePointTwo
 #check 1.2
@@ -58,7 +59,7 @@ Lean's floating-point number type is called {anchorName zeroFloat}`Float`, and f
 0.0 : Float
 ```
 
-When floating point numbers are written with the decimal point, Lean will infer the type {anchorName zeroFloat}`Float`. If they are written without it, then a type annotation may be necessary.
+حين تُكتب {term "floating-point number"}[الأعداد بفاصلة عائمة] بالفاصلة العشرية، {term "type inference"}[يستنتج] Lean {term "type"}[النوع] {anchorName zeroFloat}`Float`. وإن كُتبت من دونها، فقد يلزم {term "type annotation"}[التصريح بالنوع].
 
 ```anchorTerm zeroNat
 #check 0
@@ -82,8 +83,8 @@ When floating point numbers are written with the decimal point, Lean will infer 
 
 
 
-A Cartesian point is a structure with two {anchorName zeroFloat}`Float` fields, called {anchorName Point}`x` and {anchorName Point}`y`.
-This is declared using the {kw}`structure` keyword.
+النقطة الديكارتية {term "structure"}[بنية] ذات {term "field"}[حقلين] من {term "type"}[النوع] {anchorName zeroFloat}`Float`، يُسمّيان {anchorName Point}`x` و {anchorName Point}`y`.
+{term "declaration"}[ويُصرَّح] بها باستعمال {term "keyword"}[الكلمة المفتاحية] {kw}`structure`.
 
 
 ```anchor Point
@@ -92,23 +93,23 @@ structure Point where
   y : Float
 ```
 
-After this declaration, {anchorName Point}`Point` is a new structure type.
-The typical way to create a value of a structure type is to provide values for all of its fields inside of curly braces.
-The origin of a Cartesian plane is where {anchorName Point}`x` and {anchorName Point}`y` are both zero:
+بعد هذا {term "declaration"}[التصريح]، يصبح {anchorName Point}`Point` {term "type"}[نوع] {term "structure"}[بنية] جديدًا.
+والطريقة المعتادة لإنشاء {term "value"}[قيمة] من {term "type"}[نوع] {term "structure"}[بنية] هي إعطاء {term "value"}[قيم] لكل {term "field"}[حقولها] داخل {term "curly braces"}[أقواس معقوصة].
+ونقطة الأصل في المستوى الديكارتي هي حيث يساوي كلٌّ من {anchorName Point}`x` و {anchorName Point}`y` صفرًا:
 
 ```anchor origin
 def origin : Point := { x := 0.0, y := 0.0 }
 ```
 
-The result of {anchorTerm originEval}`#eval origin` looks very much like the definition of {anchorName origin}`origin`.
+تشبه نتيجة {anchorTerm originEval}`#eval origin` كثيرًا {term "definition"}[تعريف] {anchorName origin}`origin`.
 
 ```anchorInfo originEval
 { x := 0.000000, y := 0.000000 }
 ```
 
 
-Because structures exist to “bundle up” a collection of data, naming it and treating it as a single unit, it is also important to be able to extract the individual fields of a structure.
-This is done using dot notation, as in C, Python, Rust, or JavaScript.
+ولأن {term "structure"}[البنى] موجودة «لتحزيم» مجموعة من البيانات وتسميتها ومعاملتها وحدةً واحدة، فمن المهم أيضًا أن نستطيع استخراج {term "field"}[حقول] {term "structure"}[البنية] كلٍّ على حدة.
+ويكون ذلك باستعمال {term "dot notation"}[التدوين النقطي]، كما في C و Python و Rust و JavaScript.
 
 ```anchorTerm originx
 #eval origin.x
@@ -128,23 +129,23 @@ This is done using dot notation, as in C, Python, Rust, or JavaScript.
 ```
 
 :::paragraph
-This can be used to define functions that take structures as arguments.
-For instance, addition of points is performed by adding the underlying coordinate values.
-It should be the case that
+ويمكن استعمال هذا لتعريف {term "function"}[دوال] تأخذ {term "structure"}[بنى] {term "argument"}[وسائط].
+فمثلًا، يُجرى {term "addition"}[جمع] النقاط بجمع {term "value"}[قيم] الإحداثيات المكوِّنة لها.
+وينبغي أن يكون
 
 ```anchorTerm addPointsEx
 #eval addPoints { x := 1.5, y := 32 } { x := -8, y := 0.2 }
 ```
 
-yields
+يعطي
 
 ```anchorInfo addPointsEx
 { x := -6.500000, y := 32.200000 }
 ```
 :::
 
-The function itself takes two {anchorName Point}`Point`s as arguments, called {anchorName addPoints}`p1` and {anchorName addPoints}`p2`.
-The resulting point is based on the {anchorName addPoints}`x` and {anchorName addPoints}`y` fields of both {anchorName addPoints}`p1` and {anchorName addPoints}`p2`:
+{term "function"}[فالدالة] نفسها تأخذ {term "argument"}[وسيطين] من {term "type"}[النوع] {anchorName Point}`Point`، يُسمّيان {anchorName addPoints}`p1` و {anchorName addPoints}`p2`.
+وتُبنى النقطة الناتجة على {term "field"}[الحقلين] {anchorName addPoints}`x` و {anchorName addPoints}`y` لكلٍّ من {anchorName addPoints}`p1` و {anchorName addPoints}`p2`:
 
 ```anchor addPoints
 def addPoints (p1 : Point) (p2 : Point) : Point :=
@@ -152,14 +153,14 @@ def addPoints (p1 : Point) (p2 : Point) : Point :=
 ```
 
 
-Similarly, the distance between two points, which is the square root of the sum of the squares of the differences in their {anchorName Point}`x` and {anchorName Point}`y` components, can be written:
+وبالمثل، يمكن كتابة {term "distance"}[المسافة] بين نقطتين، وهي {term "square root"}[الجذر التربيعي] لمجموع مربّعات الفروق بين مركّبتيهما {anchorName Point}`x` و {anchorName Point}`y`، هكذا:
 
 ```anchor distance
 def distance (p1 : Point) (p2 : Point) : Float :=
   Float.sqrt (((p2.x - p1.x) ^ 2.0) + ((p2.y - p1.y) ^ 2.0))
 ```
 
-For example, the distance between $`(1, 2)` and $`(5, -1)` is $`5`:
+فمثلًا، {term "distance"}[المسافة] بين $`(1, 2)` و $`(5, -1)` هي $`5`:
 
 ```anchorTerm evalDistance
 #eval distance { x := 1.0, y := 2.0 } { x := 5.0, y := -1.0 }
@@ -171,8 +172,8 @@ For example, the distance between $`(1, 2)` and $`(5, -1)` is $`5`:
 
 
 
-Multiple structures may have fields with the same names.
-A three-dimensional point datatype may share the fields {anchorName Point3D}`x` and {anchorName Point3D}`y`, and be instantiated with the same field names:
+قد يكون لعدّة {term "structure"}[بنى] {term "field"}[حقول] بالأسماء نفسها.
+فقد يشترك {term "datatype"}[نوع بيانات] النقطة الثلاثية الأبعاد في {term "field"}[الحقلين] {anchorName Point3D}`x` و {anchorName Point3D}`y`، ويُنشأ منه مثيل بأسماء {term "field"}[الحقول] نفسها:
 
 ```anchor Point3D
 structure Point3D where
@@ -185,22 +186,22 @@ structure Point3D where
 def origin3D : Point3D := { x := 0.0, y := 0.0, z := 0.0 }
 ```
 
-This means that the structure's expected type must be known in order to use the curly-brace syntax.
-If the type is not known, Lean will not be able to instantiate the structure.
-For example,
+وهذا يعني أنه يجب معرفة {term "type"}[النوع] المتوقَّع {term "structure"}[للبنية] لكي تُستعمل {term "syntax"}[صياغة] {term "curly braces"}[الأقواس المعقوصة].
+فإن لم يكن {term "type"}[النوع] معروفًا، فلن يستطيع Lean إنشاء {term "structure"}[البنية].
+فمثلًا،
 
 ```anchorTerm originNoType
 #check { x := 0.0, y := 0.0 }
 ```
 
-leads to the error
+يؤدّي إلى {term "error"}[الخطأ]
 
 ```anchorError originNoType
 invalid {...} notation, expected type is not known
 ```
 
 
-As usual, the situation can be remedied by providing a type annotation.
+وكالعادة، يمكن معالجة الموقف {term "type annotation"}[بالتصريح بالنوع].
 
 ```anchorTerm originWithAnnot
 #check ({ x := 0.0, y := 0.0 } : Point)
@@ -212,7 +213,7 @@ As usual, the situation can be remedied by providing a type annotation.
 ```
 
 
-To make programs more concise, Lean also allows the structure type annotation inside the curly braces.
+ولجعل {term "program"}[البرامج] أوجز، يسمح Lean أيضًا {term "type annotation"}[بالتصريح بنوع] {term "structure"}[البنية] داخل {term "curly braces"}[الأقواس المعقوصة].
 
 ```anchorTerm originWithAnnot2
 #check { x := 0.0, y := 0.0 : Point}
@@ -224,46 +225,47 @@ To make programs more concise, Lean also allows the structure type annotation in
 ```
 
 
-# Updating Structures
+# تحديث البنى
 %%%
 tag := "updating-structures"
+file := "updating-structures"
 %%%
 
-Imagine a function {anchorName zeroXBad}`zeroX` that replaces the {anchorName zeroXBad}`x` field of a {anchorName zeroXBad}`Point` with {anchorTerm zeroX}`0`.
-In most programming language communities, this sentence would mean that the memory location pointed to by {anchorName Point}`x` was to be overwritten with a new value.
-However, Lean is a functional programming language.
-In functional programming communities, what is almost always meant by this kind of statement is that a fresh {anchorName Point}`Point` is allocated with the {anchorName Point}`x` field pointing to the new value, and all other fields pointing to the original values from the input.
-One way to write {anchorName zeroXBad}`zeroX` is to follow this description literally, filling out the new value for {anchorName Point}`x` and manually transferring {anchorName Point}`y`:
+تخيّل {term "function"}[دالة] {anchorName zeroXBad}`zeroX` تستبدل {anchorTerm zeroX}`0` {term "field"}[بالحقل] {anchorName zeroXBad}`x` من {anchorName zeroXBad}`Point`.
+في معظم مجتمعات {term "programming language"}[لغات البرمجة]، تعني هذه الجملة أن {term "memory location"}[موقع الذاكرة] الذي يشير إليه {anchorName Point}`x` ستُكتب فوقه {term "value"}[قيمة] جديدة.
+غير أن Lean لغة {term "functional programming"}[برمجة دالية].
+وفي مجتمعات {term "functional programming"}[البرمجة الدالية]، يُقصد بهذا النوع من العبارات دائمًا تقريبًا أن {anchorName Point}`Point` جديدًا {term "memory allocation"}[يُحجَز] {term "field"}[حقله] {anchorName Point}`x` يشير إلى {term "value"}[القيمة] الجديدة، وكل {term "field"}[الحقول] الأخرى تشير إلى {term "value"}[القيم] الأصلية من {term "input"}[المُدخَل].
+وإحدى طرق كتابة {anchorName zeroXBad}`zeroX` هي اتّباع هذا الوصف حرفيًا، بملء {term "value"}[القيمة] الجديدة لـ {anchorName Point}`x` ونقل {anchorName Point}`y` يدويًا:
 
 ```anchor zeroXBad
 def zeroX (p : Point) : Point :=
   { x := 0, y := p.y }
 ```
 
-This style of programming has drawbacks, however.
-First off, if a new field is added to a structure, then every site that updates any field at all must be updated, causing maintenance difficulties.
-Secondly, if the structure contains multiple fields with the same type, then there is a real risk of copy-paste coding leading to field contents being duplicated or switched.
-Finally, the program becomes long and bureaucratic.
+غير أن لهذا الأسلوب في البرمجة عيوبًا.
+فأولًا، إذا أُضيف {term "field"}[حقل] جديد إلى {term "structure"}[بنية]، فيجب تحديث كل موضع يحدّث أي {term "field"}[حقل] على الإطلاق، مما يسبّب صعوبات في الصيانة.
+وثانيًا، إذا احتوت {term "structure"}[البنية] على عدّة {term "field"}[حقول] من {term "type"}[النوع] نفسه، فثمة خطر حقيقي من أن تؤدّي كتابة الشفرة بالنسخ واللصق إلى تكرار محتويات {term "field"}[الحقول] أو تبديلها.
+وأخيرًا، يصبح {term "program"}[البرنامج] طويلًا ومثقلًا بالإجراءات الشكلية.
 
-Lean provides a convenient syntax for replacing some fields in a structure while leaving the others alone.
-This is done by using the {kw}`with` keyword in a structure initialization.
-The source of unchanged fields occurs before the {kw}`with`, and the new fields occur after.
-For example, {anchorName zeroX}`zeroX` can be written with only the new {anchorName Point}`x` value:
+يوفّر Lean {term "syntax"}[صياغة] مريحة لاستبدال بعض {term "field"}[حقول] {term "structure"}[البنية] مع ترك البقية على حالها.
+ويكون ذلك باستعمال {term "keyword"}[الكلمة المفتاحية] {kw}`with` في {term "initialization"}[تمهيد] {term "structure"}[البنية].
+يأتي مصدر {term "field"}[الحقول] غير المتغيّرة قبل {kw}`with`، وتأتي {term "field"}[الحقول] الجديدة بعدها.
+فمثلًا، يمكن كتابة {anchorName zeroX}`zeroX` بذكر {term "value"}[قيمة] {anchorName Point}`x` الجديدة فقط:
 
 ```anchor zeroX
 def zeroX (p : Point) : Point :=
   { p with x := 0 }
 ```
 
-Remember that this structure update syntax does not modify existing values—it creates new values that share some fields with old values.
-Given the point {anchorName fourAndThree}`fourAndThree`:
+وتذكّر أن {term "syntax"}[صياغة] {term "structure update"}[تحديث البنية] هذه لا تعدّل {term "value"}[القيم] الموجودة، بل تُنشئ {term "value"}[قيمًا] جديدة تشترك في بعض {term "field"}[الحقول] مع {term "value"}[القيم] القديمة.
+فإذا أُعطيت النقطة {anchorName fourAndThree}`fourAndThree`:
 
 ```anchor fourAndThree
 def fourAndThree : Point :=
   { x := 4.3, y := 3.4 }
 ```
 
-evaluating it, then evaluating an update of it using {anchorName zeroX}`zeroX`, then evaluating it again yields the original value:
+فإن {term "evaluation"}[تقييمها]، ثم {term "evaluation"}[تقييم] تحديثٍ لها باستعمال {anchorName zeroX}`zeroX`، ثم {term "evaluation"}[تقييمها] مرة أخرى يعطي {term "value"}[القيمة] الأصلية:
 
 ```anchorTerm fourAndThreeEval
 #eval fourAndThree
@@ -295,42 +297,43 @@ evaluating it, then evaluating an update of it using {anchorName zeroX}`zeroX`, 
 ```
 
 
-One consequence of the fact that structure updates do not modify the original structure is that it becomes easier to reason about cases where the new value is computed from the old one.
-All references to the old structure continue to refer to the same field values in all of the new values provided.
+ومن نتائج كون {term "structure update"}[تحديثات البنى] لا تعدّل {term "structure"}[البنية] الأصلية أن الاستدلال على الحالات التي تُحسب فيها {term "value"}[القيمة] الجديدة من القديمة يصبح أسهل.
+فكل {term "reference"}[المراجع] إلى {term "structure"}[البنية] القديمة تظل تشير إلى {term "value"}[قيم] {term "field"}[الحقول] نفسها في كل {term "value"}[القيم] الجديدة المعطاة.
 
 
 
 
-# Behind the Scenes
+# خلف الكواليس
 %%%
 tag := "behind-the-scenes"
+file := "behind-the-scenes"
 %%%
 
-Every structure has a _constructor_.
-Here, the term “constructor” may be a source of confusion.
-Unlike constructors in languages such as Java or Python, constructors in Lean are not arbitrary code to be run when a datatype is initialized.
-Instead, constructors simply gather the data to be stored in the newly-allocated data structure.
-It is not possible to provide a custom constructor that pre-processes data or rejects invalid arguments.
-This is really a case of the word “constructor” having different, but related, meanings in the two contexts.
+لكل {term "structure"}[بنية] _{term "constructor"}[مُنشئ]_ (constructor).
+وقد يكون مصطلح «{term "constructor"}[المُنشئ]» هنا مصدرًا للالتباس.
+فعلى خلاف {term "constructor"}[المُنشئات] في لغات مثل Java أو Python، ليست {term "constructor"}[المُنشئات] في Lean شفرةً اعتباطية تُنفَّذ حين {term "initialization"}[يُمهَّد] {term "datatype"}[نوع بيانات].
+بل تجمع {term "constructor"}[المُنشئات] ببساطة البيانات التي ستُخزَّن في {term "data structure"}[بنية البيانات] المحجوزة حديثًا.
+ولا يمكن تقديم {term "constructor"}[مُنشئ] مخصّص يعالج البيانات مسبقًا أو يرفض {term "argument"}[الوسائط] غير الصالحة.
+فالأمر في الحقيقة أن لكلمة «{term "constructor"}[مُنشئ]» معنيين مختلفين، لكنهما مترابطان، في السياقين.
 
 
-By default, the constructor for a structure named {lit}`S` is named {lit}`S.mk`.
-Here, {lit}`S` is a namespace qualifier, and {lit}`mk` is the name of the constructor itself.
-Instead of using curly-brace initialization syntax, the constructor can also be applied directly.
+افتراضيًا، يُسمّى {term "constructor"}[مُنشئ] {term "structure"}[البنية] المسمّاة {lit}`S` بالاسم {lit}`S.mk`.
+هنا، {lit}`S` مؤهِّل {term "namespace"}[فضاء أسماء]، و {lit}`mk` هو اسم {term "constructor"}[المُنشئ] نفسه.
+وبدلًا من استعمال {term "syntax"}[صياغة] {term "initialization"}[التمهيد] {term "curly braces"}[بالأقواس المعقوصة]، يمكن أيضًا تطبيق {term "constructor"}[المُنشئ] مباشرةً.
 
 ```anchorTerm checkPointMk
 #check Point.mk 1.5 2.8
 ```
 
-However, this is not generally considered to be good Lean style, and Lean even returns its feedback using the standard structure initializer syntax.
+غير أن هذا لا يُعَدّ عمومًا أسلوبًا جيدًا في Lean، بل إن Lean نفسه يعرض {term "feedback"}[تغذيته الراجعة] باستعمال {term "syntax"}[الصياغة] القياسية {term "initialization"}[لتمهيد] {term "structure"}[البنى].
 
 ```anchorInfo checkPointMk
 { x := 1.5, y := 2.8 } : Point
 ```
 
 
-Constructors have function types, which means they can be used anywhere that a function is expected.
-For instance, {anchorName Pointmk}`Point.mk` is a function that accepts two {anchorName Point}`Float`s (respectively {anchorName Point}`x` and {anchorName Point}`y`) and returns a new {anchorName Point}`Point`.
+{term "constructor"}[وللمُنشئات] {term "function type"}[أنواع دوال]، أي إنه يمكن استعمالها في أي موضع تُتوقَّع فيه {term "function"}[دالة].
+فمثلًا، {anchorName Pointmk}`Point.mk` {term "function"}[دالة] تقبل قيمتين من {anchorName Point}`Float` (هما {anchorName Point}`x` و {anchorName Point}`y` على الترتيب) وتُرجع {anchorName Point}`Point` جديدًا.
 
 ```anchorTerm Pointmk
 #check (Point.mk)
@@ -340,8 +343,8 @@ For instance, {anchorName Pointmk}`Point.mk` is a function that accepts two {anc
 Point.mk : Float → Float → Point
 ```
 
-To override a structure's constructor name, write it with two colons at the beginning.
-For instance, to use {anchorName PointCtorNameName}`Point.point` instead of {anchorName Pointmk}`Point.mk`, write:
+{term "override"}[ولتجاوز] اسم {term "constructor"}[مُنشئ] {term "structure"}[البنية]، اكتبه في بدايتها متبوعًا بنقطتين مزدوجتين.
+فمثلًا، لاستعمال {anchorName PointCtorNameName}`Point.point` بدلًا من {anchorName Pointmk}`Point.mk`، اكتب:
 
 ```anchor PointCtorName
 structure Point where
@@ -350,9 +353,9 @@ structure Point where
   y : Float
 ```
 
-In addition to the constructor, an accessor function is defined for each field of a structure.
-These have the same name as the field, in the structure's namespace.
-For {anchorName Point}`Point`, accessor functions {anchorName Pointx}`Point.x` and {anchorName Pointy}`Point.y` are generated.
+وإضافةً إلى {term "constructor"}[المُنشئ]، تُعرَّف {term "accessor function"}[دالة وصول] لكل {term "field"}[حقل] من {term "field"}[حقول] {term "structure"}[البنية].
+ولهذه الدوال اسم {term "field"}[الحقل] نفسه، في {term "namespace"}[فضاء أسماء] {term "structure"}[البنية].
+ففي {anchorName Point}`Point`، تُولَّد {term "accessor function"}[دالتا الوصول] {anchorName Pointx}`Point.x` و {anchorName Pointy}`Point.y`.
 
 ```anchorTerm Pointx
 #check (Point.x)
@@ -371,20 +374,20 @@ Point.y : Point → Float
 ```
 
 
-In fact, just as the curly-braced structure construction syntax is converted to a call to the structure's constructor behind the scenes, the syntax {anchorName addPoints}`x` in the prior definition of {anchorName addPoints}`addPoints` is converted into a call to the {anchorName addPoints}`x` accessor.
-That is, {anchorTerm originx}`#eval origin.x` and {anchorTerm originx1}`#eval Point.x origin` both yield
+وفي الحقيقة، كما تُحوَّل {term "syntax"}[صياغة] إنشاء {term "structure"}[البنى] {term "curly braces"}[بالأقواس المعقوصة] خلف الكواليس إلى {term "call"}[استدعاء] {term "constructor"}[لمُنشئ] {term "structure"}[البنية]، تُحوَّل {term "syntax"}[الصياغة] {anchorName addPoints}`x` في {term "definition"}[تعريف] {anchorName addPoints}`addPoints` السابق إلى {term "call"}[استدعاء] {term "accessor function"}[لدالة الوصول] {anchorName addPoints}`x`.
+أي إن {anchorTerm originx}`#eval origin.x` و {anchorTerm originx1}`#eval Point.x origin` كليهما يعطيان
 
 ```anchorInfo originx1
 0.000000
 ```
 
 
-Accessor dot notation is usable with more than just structure fields.
-It can also be used for functions that take any number of arguments.
-More generally, accessor notation has the form {lit}`TARGET.f ARG1 ARG2 ...`.
-If {lit}`TARGET` has type {lit}`T`, the function named {lit}`T.f` is called.
-{lit}`TARGET` becomes its leftmost argument of type {lit}`T`, which is often but not always the first one, and {lit}`ARG1 ARG2 ...` are provided in order as the remaining arguments.
-For instance, {anchorName stringAppend}`String.append` can be invoked from a string with accessor notation, even though {anchorName Inline}`String` is not a structure with an {anchorName stringAppendDot}`append` field.
+ويمكن استعمال {term "dot notation"}[تدوين] الوصول {term "dot notation"}[النقطي] مع أشياء غير {term "field"}[حقول] {term "structure"}[البنى].
+إذ يمكن استعماله أيضًا مع {term "function"}[دوال] تأخذ أي عدد من {term "argument"}[الوسائط].
+وبصورة أعمّ، يأخذ {term "notation"}[ترميز] الوصول الشكل {lit}`TARGET.f ARG1 ARG2 ...`.
+فإذا كان {term "type"}[نوع] {lit}`TARGET` هو {lit}`T`، {term "call"}[تُستدعى] {term "function"}[الدالة] المسمّاة {lit}`T.f`.
+ويصبح {lit}`TARGET` أقصى {term "argument"}[وسائطها] يسارًا من {term "type"}[النوع] {lit}`T`، وهو في الغالب {term "argument"}[الوسيط] الأول لكن ليس دائمًا، وتُعطى {lit}`ARG1 ARG2 ...` بالترتيب {term "argument"}[وسائطَ] باقية.
+فمثلًا، يمكن {term "call"}[استدعاء] {anchorName stringAppend}`String.append` من {term "string"}[سلسلة نصية] {term "notation"}[بترميز] الوصول، مع أن {anchorName Inline}`String` ليست {term "structure"}[بنية] ذات {term "field"}[حقل] {anchorName stringAppendDot}`append`.
 
 ```anchorTerm stringAppendDot
 #eval "one string".append " and another"
@@ -394,16 +397,16 @@ For instance, {anchorName stringAppend}`String.append` can be invoked from a str
 "one string and another"
 ```
 
-In that example, {lit}`TARGET` represents {anchorTerm stringAppendDot}`"one string"` and {lit}`ARG1` represents {anchorTerm stringAppendDot}`" and another"`.
+في ذلك المثال، يمثّل {lit}`TARGET` القيمة {anchorTerm stringAppendDot}`"one string"` ويمثّل {lit}`ARG1` القيمة {anchorTerm stringAppendDot}`" and another"`.
 
-The function {anchorName modifyBoth}`Point.modifyBoth` (that is, {anchorName modifyBothTest}`modifyBoth` defined in the {lit}`Point` namespace) applies a function to both fields in a {anchorName Point}`Point`:
+{term "function"}[الدالة] {anchorName modifyBoth}`Point.modifyBoth` (أي {anchorName modifyBothTest}`modifyBoth` المعرَّفة في {term "namespace"}[فضاء الأسماء] {lit}`Point`) تطبّق {term "function"}[دالة] على {term "field"}[حقلي] {anchorName Point}`Point` كليهما:
 
 ```anchor modifyBoth
 def Point.modifyBoth (f : Float → Float) (p : Point) : Point :=
   { x := f p.x, y := f p.y }
 ```
 
-Even though the {anchorName Point}`Point` argument comes after the function argument, it can be used with dot notation as well:
+ومع أن {term "argument"}[الوسيط] {anchorName Point}`Point` يأتي بعد {term "argument"}[وسيط] {term "function"}[الدالة]، يمكن استعماله {term "dot notation"}[بالتدوين النقطي] أيضًا:
 
 ```anchorTerm modifyBothTest
 #eval fourAndThree.modifyBoth Float.floor
@@ -413,19 +416,20 @@ Even though the {anchorName Point}`Point` argument comes after the function argu
 { x := 4.000000, y := 3.000000 }
 ```
 
-In this case, {lit}`TARGET` represents {anchorName fourAndThree}`fourAndThree`, while {lit}`ARG1` is {anchorName modifyBothTest}`Float.floor`.
-This is because the target of the accessor notation is used as the first argument in which the type matches, not necessarily the first argument.
+في هذه الحالة، يمثّل {lit}`TARGET` القيمة {anchorName fourAndThree}`fourAndThree`، بينما {lit}`ARG1` هو {anchorName modifyBothTest}`Float.floor`.
+ذلك لأن هدف {term "notation"}[ترميز] الوصول يُستعمل {term "argument"}[وسيطًا] أول يطابق {term "type"}[نوعه]، لا {term "argument"}[الوسيط] الأول بالضرورة.
 
-# Exercises
+# تمارين
 %%%
 tag := "structure-exercises"
+file := "structure-exercises"
 %%%
 
- * Define a structure named {anchorName RectangularPrism}`RectangularPrism` that contains the height, width, and depth of a rectangular prism, each as a {anchorName RectangularPrism}`Float`.
- * Define a function named {anchorTerm RectangularPrism}`volume : RectangularPrism → Float` that computes the volume of a rectangular prism.
- * Define a structure named {anchorName RectangularPrism}`Segment` that represents a line segment by its endpoints, and define a function {lit}`length : Segment → Float` that computes the length of a line segment. {anchorName RectangularPrism}`Segment` should have at most two fields.
- * Which names are introduced by the declaration of {anchorName RectangularPrism}`RectangularPrism`?
- * Which names are introduced by the following declarations of {anchorName Hamster}`Hamster` and {anchorName Book}`Book`? What are their types?
+ * عرّف {term "structure"}[بنية] اسمها {anchorName RectangularPrism}`RectangularPrism` تحتوي على ارتفاع متوازي المستطيلات وعرضه وعمقه، كلٌّ منها من {term "type"}[النوع] {anchorName RectangularPrism}`Float`.
+ * عرّف {term "function"}[دالة] اسمها {anchorTerm RectangularPrism}`volume : RectangularPrism → Float` تحسب حجم متوازي المستطيلات.
+ * عرّف {term "structure"}[بنية] اسمها {anchorName RectangularPrism}`Segment` تمثّل قطعة مستقيمة بطرفيها، وعرّف {term "function"}[دالة] {lit}`length : Segment → Float` تحسب طول القطعة المستقيمة. يجب ألّا يكون لـ {anchorName RectangularPrism}`Segment` أكثر من {term "field"}[حقلين].
+ * ما الأسماء التي يُدخلها {term "declaration"}[التصريح] عن {anchorName RectangularPrism}`RectangularPrism`؟
+ * ما الأسماء التي تُدخلها {term "declaration"}[التصريحات] الآتية عن {anchorName Hamster}`Hamster` و {anchorName Book}`Book`؟ وما {term "type"}[أنواعها]؟
 
     ```anchor Hamster
     structure Hamster where

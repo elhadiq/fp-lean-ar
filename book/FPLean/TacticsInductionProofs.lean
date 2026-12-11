@@ -10,9 +10,10 @@ open FPLean
 set_option verso.exampleProject "../examples"
 set_option verso.exampleModule "Examples.Induction"
 
-#doc (Manual) "Interlude: Tactics, Induction, and Proofs" =>
+#doc (Manual) "فاصل: التكتيكات والاستقراء والبراهين" =>
 %%%
 tag := "tactics-induction-proofs"
+file := "tactics-induction-proofs"
 number := false
 htmlSplit := .never
 %%%

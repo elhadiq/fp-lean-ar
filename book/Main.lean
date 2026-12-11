@@ -78,6 +78,22 @@ def darkMode := html%{
             if (s) { s.setAttribute('placeholder', 'ابحث…'); s.setAttribute('aria-label', 'بحث'); }
           }, 0);
         });
+        // Arabic labels for the interface text that Verso writes in English
+        document.addEventListener('DOMContentLoaded', function () {
+          var labels = {
+            'Contents': 'المحتويات',
+            'Table of Contents': 'جدول المحتويات',
+            'Source Code': 'شفرة المصدر',
+            'Report Issues': 'الإبلاغ عن المشكلات'
+          };
+          document.querySelectorAll('h2, .toggle-split-toc + span, nav span, #meta-links a').forEach(function (e) {
+            var t = e.textContent.trim();
+            if (e.children.length === 0 && labels.hasOwnProperty(t)) e.textContent = labels[t];
+          });
+          document.querySelectorAll('[title="Permalink"]').forEach(function (e) {
+            e.setAttribute('title', 'رابط دائم');
+          });
+        });
       })();
     "#}</script>
   }
