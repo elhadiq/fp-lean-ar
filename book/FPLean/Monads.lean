@@ -18,20 +18,21 @@ open FPLean
 set_option verso.exampleProject "../examples"
 set_option verso.exampleModule "Examples.Monads"
 
-#doc (Manual) "Monads" =>
+#doc (Manual) "المونادات" =>
 %%%
 tag := "monads"
+file := "monads"
 %%%
 
-In C# and Kotlin, the {CSharp}`?.` operator is a way to look up a property or call a method on a potentially-null value.
-If the receiver is {CSharp}`null`, the whole expression is null.
-Otherwise, the underlying non-{CSharp}`null` value receives the call.
-Uses of {CSharp}`?.` can be chained, in which case the first {Kotlin}`null` result terminates the chain of lookups.
-Chaining null-checks like this is much more convenient than writing and maintaining deeply nested {kw}`if`s.
+في C# و Kotlin، {term "operator"}[المؤثِّر] {CSharp}`?.` طريقة للبحث عن {term "property"}[خاصية] أو لاستدعاء {term "method"}[طريقة] على {term "value"}[قيمة] قد تكون فارغة (null).
+فإذا كان المُستقبِل {CSharp}`null`، كان {term "expression"}[التعبير] كله فارغًا.
+وإلا فإن {term "value"}[القيمة] الأصلية غير الفارغة (non-{CSharp}`null`) هي التي تتلقّى الاستدعاء.
+ويمكن تسلسل استعمالات {CSharp}`?.`، وفي هذه الحالة تُنهي أول نتيجة {Kotlin}`null` سلسلةَ عمليات البحث.
+وتسلسل فحوص القيمة الفارغة على هذا النحو أيسر بكثير من كتابة جمل {kw}`if` متداخلة تداخلًا عميقًا وصيانتها.
 
-Similarly, exceptions are significantly more convenient than manually checking and propagating error codes.
-At the same time, logging is easiest to accomplish by having a dedicated logging framework, rather than having each function return both its log results and its return value.
-Chained null checks and exceptions typically require language designers to anticipate this use case, while logging frameworks typically make use of side effects to decouple code that logs from the accumulation of the logs.
+وبالمثل، فإن {term "exception"}[الاستثناءات] أيسر بكثير من فحص رموز الخطأ ونشرها يدويًا.
+وفي الوقت نفسه، أسهل طريقة {term "logging"}[للتسجيل] هي اعتماد إطار عمل مخصَّص له، بدلًا من أن تعيد كل {term "function"}[دالة] نتائج سجلّها و{term "return value"}[قيمة إرجاعها] معًا.
+وتتطلّب فحوص القيمة الفارغة المتسلسلة و{term "exception"}[الاستثناءات] في العادة أن يتوقّع مصمّمو اللغة حالة الاستعمال هذه، في حين تستعمل أُطر {term "logging"}[التسجيل] عادةً {term "side effect"}[الآثار الجانبية] لفصل الشفرة التي تسجّل عن عملية تجميع السجلات.
 
 # One API, Many Applications
 %%%

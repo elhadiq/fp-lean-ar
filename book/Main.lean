@@ -4,14 +4,83 @@ import FPLean
 open Verso.Genre Manual
 open Verso Code External
 
-def plausible := html%{
-    <script async src="https://plausible.io/js/pa-RTua_4FfKHhfAvAc3liZd.js"></script>
+/-- Marks every page as Arabic, right-to-left. -/
+def rtlSetup := html%{
+    <script>{.raw "document.documentElement.lang='ar';document.documentElement.dir='rtl';"}</script>
+  }
+
+/-- Loads the right-to-left stylesheet. `extraCss` takes CSS text, not a path, so a link is used. -/
+def rtlCss := html%{
+    <link rel="stylesheet" href="/static/rtl.css"/>
+  }
+
+/-- Colours glossary terms from `static/term-status.js` (exported from the glossary app):
+green when chosen, red otherwise. The tooltip shows the English term and its status. -/
+def termStatus := html%{
+    <script src="/static/term-status.js"></script>
+  }
+
+def termColours := html%{
     <script>{.raw r#"
-      window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
-      plausible.init()
+      document.addEventListener('DOMContentLoaded', function () {
+        var status = window.TERM_STATUS || {};
+        document.querySelectorAll('.ar-term').forEach(function (el) {
+          var en = (el.dataset.term || '').trim().toLowerCase();
+          var s = status[en];
+          if (s && s.s === 'green') {
+            el.classList.add('term-green');
+            el.title = en + ' — معتمد (القائمة الخضراء)';
+          } else if (s) {
+            el.title = en + ' — غير معتمد' + (s.todo ? ' (القائمة الحمراء)' : '');
+          } else {
+            el.classList.add('term-missing');
+            el.title = en + ' — غير موجود في قاعدة المصطلحات';
+          }
+        });
+      });
     "#}</script>
   }
 
+
+/-- Dark mode and header layout. The theme is set before the page is drawn (saved choice, else
+the system setting); a button in the header switches it. The search placeholder is in Arabic. -/
+def darkMode := html%{
+    <link rel="stylesheet" href="/static/dark.css"/>
+    <script>{.raw r#"
+      (function () {
+        var saved = localStorage.getItem('theme');
+        var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        function label(b) {
+          var d = document.documentElement.dataset.theme === 'dark';
+          b.textContent = d ? '☀' : '☾';
+          b.title = d ? 'الوضع الفاتح' : 'الوضع الداكن';
+          b.setAttribute('aria-label', b.title);
+        }
+        document.addEventListener('DOMContentLoaded', function () {
+          var header = document.querySelector('header');
+          if (!header) return;
+          var b = document.createElement('button');
+          b.id = 'theme-toggle';
+          b.type = 'button';
+          label(b);
+          b.addEventListener('click', function () {
+            var d = document.documentElement.dataset.theme !== 'dark';
+            document.documentElement.dataset.theme = d ? 'dark' : 'light';
+            localStorage.setItem('theme', d ? 'dark' : 'light');
+            label(b);
+          });
+          header.append(b);
+        });
+        window.addEventListener('load', function () {
+          setTimeout(function () {
+            var s = document.querySelector('#search-wrapper .cb_edit');
+            if (s) { s.setAttribute('placeholder', 'ابحث…'); s.setAttribute('aria-label', 'بحث'); }
+          }, 0);
+        });
+      })();
+    "#}</script>
+  }
 
 def config : RenderConfig where
   emitTeX := false
@@ -26,10 +95,10 @@ def config : RenderConfig where
     "/static/fonts/source-sans/source-sans-3.css",
     "/static/fonts/noto-sans-mono/noto-sans-mono.css"
   ]
-  extraHead := #[plausible]
+  extraHead := #[rtlSetup, rtlCss, termStatus, termColours, darkMode]
   logo := some "/static/lean_logo.svg"
-  sourceLink := some "https://github.com/leanprover/fp-lean"
-  issueLink := some "https://github.com/leanprover/fp-lean/issues"
+  sourceLink := some "https://github.com/elhadiq/fp-lean-ar"
+  issueLink := some "https://github.com/elhadiq/fp-lean-ar/issues"
 
 /--
 A script for redirecting a page to its canonical URL.

@@ -19,23 +19,26 @@ open FPLean
 set_option verso.exampleProject "../examples"
 set_option verso.exampleModule "Examples.Monads"
 
-#doc (Manual) "Monad Transformers" =>
+#doc (Manual) "محوِّلات المونادات" =>
+%%%
+file := "Monad-Transformers"
+%%%
 
-A monad is a way to encode some collection of side effects in a pure language.
-Different monads provide different effects, such as state and error handling.
-Many monads even provide useful effects that aren't available in most languages, such as nondeterministic searches, readers, and even continuations.
+{term "monad"}[الموناد] طريقة لترميز مجموعة من {term "side effect"}[الآثار الجانبية] في لغة نقية.
+وتوفّر {term "monad"}[المونادات] المختلفة آثارًا مختلفة، مثل {term "state"}[الحالة] و{term "error handling"}[معالجة الأخطاء].
+بل إن كثيرًا من {term "monad"}[المونادات] توفّر آثارًا مفيدة غير متاحة في معظم اللغات، مثل البحث {term "nondeterministic"}[غير القطعي]، والقرّاء (readers)، وحتى {term "continuation"}[الاستمراريات].
 
-A typical application has a core set of easily testable functions written without monads paired with an outer wrapper that uses a monad to encode the necessary application logic.
-These monads are constructed from well-known components.
-For example:
- * Mutable state is encoded with a function parameter and a return value that have the same type
- * Error handling is encoded by having a return type that is similar to {moduleName}`Except`, with constructors for success and failure
- * Logging is encoded by pairing the return value with the log
+يتكوّن التطبيق النموذجي من مجموعة أساسية من {term "function"}[الدوال] سهلة {term "testing"}[الاختبار] مكتوبة دون {term "monad"}[مونادات]، يقترن بها {term "wrapper"}[غلاف] خارجي يستعمل {term "monad"}[مونادًا] لترميز منطق التطبيق اللازم.
+تُبنى هذه {term "monad"}[المونادات] من مكوّنات معروفة.
+فمثلًا:
+ * تُرمَّز {term "mutable state"}[الحالة القابلة للتغيير] بـ{term "parameter"}[معامل] {term "function"}[دالة] و{term "return value"}[قيمة إرجاع] من النوع نفسه
+ * تُرمَّز {term "error handling"}[معالجة الأخطاء] بأن يكون نوع الإرجاع مشابهًا لـ {moduleName}`Except`، مع {term "constructor"}[بانيات] للنجاح والفشل
+ * يُرمَّز {term "logging"}[التسجيل] بإقران {term "return value"}[قيمة الإرجاع] بالسجلّ
 
-Writing each monad by hand is tedious, however, involving boilerplate definitions of the various type classes.
-Each of these components can also be extracted to a definition that modifies some other monad to add an additional effect.
-Such a definition is called a _monad transformer_.
-A concrete monad can be build from a collection of monad transformers, which enables much more code re-use.
+لكن كتابة كل {term "monad"}[موناد] يدويًا عمل مملّ، يتضمّن {term "boilerplate"}[تعريفات متكرّرة] لمختلف {term "type class"}[فئات الأنواع].
+ويمكن أيضًا استخراج كل مكوّن من هذه المكوّنات إلى تعريف يعدّل {term "monad"}[مونادًا] آخر ليضيف إليه أثرًا إضافيًا.
+ويُسمّى مثل هذا التعريف _{term "monad transformer"}[محوِّل مونادات]_.
+ويمكن بناء {term "monad"}[موناد] محدّد من مجموعة من {term "monad transformer"}[محوِّلات المونادات]، وهذا يتيح إعادة استعمال الشفرة على نطاق أوسع بكثير.
 
 {include 1 FPLean.MonadTransformers.ReaderIO}
 

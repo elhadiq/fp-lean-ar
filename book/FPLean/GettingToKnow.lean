@@ -20,25 +20,26 @@ set_option verso.exampleProject "../examples"
 set_option verso.exampleModule "Hello"
 
 
-#doc (Manual) "Getting to Know Lean" =>
+#doc (Manual) "التعرّف على Lean" =>
 %%%
 tag := "getting-to-know"
+file := "getting-to-know"
 %%%
 
-According to tradition, a programming language should be introduced by compiling and running a program that displays {moduleTerm}`"Hello, world!"` on the console.
-This simple program ensures that the language tooling is installed correctly and that the programmer is able to run the compiled code.
+جرت العادة أن تُقدَّم {term "programming language"}[لغة البرمجة] {term "compilation"}[بترجمة] {term "program"}[برنامج] يعرض {moduleTerm}`"Hello, world!"` على {term "console"}[طرفية التحكم] ثم {term "run"}[تشغيله].
+يتحقّق هذا {term "program"}[البرنامج] البسيط من أن {term "tooling"}[أدوات اللغة] مثبّتة تثبيتًا صحيحًا، ومن أن المبرمج قادر على {term "run"}[تشغيل] الشفرة المترجَمة.
 
-Since the 1970s, however, programming has changed.
-Today, compilers are typically integrated into text editors, and the programming environment offers feedback as the program is written.
-Lean is no exception: it implements an extended version of the Language Server Protocol that allows it to communicate with a text editor and provide feedback as the user types.
+غير أن البرمجة تغيّرت منذ سبعينيات القرن الماضي.
+فاليوم تُدمَج {term "compiler"}[المترجمات] عادةً في {term "text editor"}[محرِّرات النصوص]، وتقدّم {term "programming environment"}[بيئة البرمجة] {term "feedback"}[تغذية راجعة] في أثناء كتابة {term "program"}[البرنامج].
+ولا تشذّ Lean عن ذلك: فهي تطبّق نسخة موسَّعة من {term "Language Server Protocol"}[بروتوكول خادم اللغة] (Language Server Protocol) تتيح لها التواصل مع {term "text editor"}[محرِّر النصوص] وتقديم {term "feedback"}[التغذية الراجعة] في أثناء كتابة المستخدم.
 
-Languages as varied as Python, Haskell, and JavaScript offer a read-eval-print-loop (REPL), also known as an interactive toplevel or a browser console, in which expressions or statements can be entered.
-The language then computes and displays the result of the user's input.
-Lean, on the other hand, integrates these features into the interaction with the editor, providing commands that cause the text editor to display feedback integrated into the program text itself.
-This chapter provides a short introduction to interacting with Lean in an editor, while {ref "hello-world"}[Hello, World!] describes how to use Lean traditionally from the command line in batch mode.
+تقدّم لغات متنوّعة مثل Python و Haskell و JavaScript {term "read-eval-print loop"}[حلقة «اقرأ-قيِّم-اطبع»] (read-eval-print-loop، أو REPL)، المعروفة أيضًا {term "interactive toplevel"}[بالمستوى الأعلى التفاعلي] أو {term "browser console"}[بطرفية المتصفّح]، والتي يمكن فيها إدخال {term "expression"}[التعابير] أو {term "statement (programming)"}[التعليمات].
+ثم تحسب اللغة نتيجة {term "input"}[ما أدخله المستخدم] وتعرضها.
+أما Lean فتدمج هذه الميزات في التفاعل مع {term "text editor"}[المحرِّر]، إذ توفّر {term "command"}[أوامر] تجعل {term "text editor"}[محرِّر النصوص] يعرض {term "feedback"}[التغذية الراجعة] مدمجةً في نص {term "program"}[البرنامج] نفسه.
+يقدّم هذا الفصل مقدّمة قصيرة إلى التفاعل مع Lean في {term "text editor"}[المحرِّر]، بينما يشرح الفصل {ref "hello-world"}[Hello, World!] كيفية استعمال Lean بالطريقة التقليدية من {term "command line"}[سطر الأوامر] في {term "batch mode"}[وضع الدُّفعات].
 
-It is best if you read this book with Lean open in your editor, following along and typing in each example. Please play with the
-examples, and see what happens!
+من الأفضل أن تقرأ هذا الكتاب و Lean مفتوحة في محرِّرك، فتتابع الشرح وتكتب كل مثال بنفسك. جرّب
+الأمثلة كما تشاء، وانظر ماذا يحدث!
 
 {include 1 FPLean.GettingToKnow.Evaluating}
 

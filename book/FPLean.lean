@@ -1,4 +1,5 @@
 import VersoManual
+import FPLean.ArabicTerm
 
 import FPLean.Intro
 import FPLean.Acks
@@ -16,6 +17,7 @@ import FPLean.NextSteps
 
 open Verso.Genre Manual
 open Verso Code External
+open FPLean (term)
 
 open Verso Doc Elab in
 open Lean (quote) in
@@ -28,18 +30,20 @@ def versionString : RoleExpander
   | _, _ => throwError "Unexpected arguments"
 
 
-#doc (Manual) "Functional Programming in Lean" =>
+#doc (Manual) "البرمجة الدالية في Lean" =>
 
 %%%
 authors := ["David Thrane Christiansen"]
 %%%
 
 
-_Copyright Microsoft Corporation 2023 and Lean FRO, LLC 2023–2026_
+_حقوق النشر محفوظة © Microsoft Corporation 2023 و Lean FRO, LLC 2023–2026_
+
+_الترجمة العربية: Claude — المراجعة والتدقيق: Zouhair El Hadiq_
 
 
 
-This is a free book on using Lean as a programming language. All code samples are tested with Lean release {versionString}[].
+هذا كتاب مجاني عن استعمال Lean {term "programming language"}[لغةَ برمجة]. جميع أمثلة {term "source code"}[الشفرة] مختبَرة على الإصدار {versionString}[] من Lean.
 
 {include 1 FPLean.Intro}
 

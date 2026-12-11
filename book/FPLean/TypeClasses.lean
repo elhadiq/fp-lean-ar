@@ -21,42 +21,43 @@ set_option verso.exampleModule "Examples.Classes"
 
 set_option pp.rawOnError true
 
-#doc (Manual) "Overloading and Type Classes" =>
+#doc (Manual) "التحميل الزائد وفئات الأنواع" =>
 %%%
 tag := "type-classes"
+file := "type-classes"
 %%%
 
-In many languages, the built-in datatypes get special treatment.
-For example, in C and Java, {lit}`+` can be used to add {c}`float`s and {c}`int`s, but not arbitrary-precision numbers from a third-party library.
-Similarly, numeric literals can be used directly for the built-in types, but not for user-defined number types.
-Other languages provide an {deftech}_overloading_ mechanism for operators, where the same operator can be given a meaning for a new type.
-In these languages, such as C++ and C#, a wide variety of built-in operators can be overloaded, and the compiler uses the type checker to select a particular implementation.
+في لغات كثيرة، تحظى {term "datatype"}[أنواع البيانات] المدمجة في اللغة بمعاملة خاصة.
+فمثلًا، في C و Java يمكن استعمال {lit}`+` لجمع {c}`float`s و{c}`int`s، لكن لا يمكن استعماله لجمع أعداد ذات دقة اعتباطية من {term "library"}[مكتبة] خارجية.
+وبالمثل، يمكن استعمال {term "literal"}[القيم الحرفية] العددية مباشرةً مع {term "type"}[الأنواع] المدمجة، لا مع أنواع الأعداد التي يعرّفها المستخدم.
+وتوفّر لغات أخرى آلية {deftech (key := "overloading")}_للتحميل الزائد_ {term "operator"}[للمؤثِّرات]، يمكن بها إعطاء {term "operator"}[المؤثِّر] نفسه معنًى {term "type"}[لنوع] جديد.
+وفي هذه اللغات، مثل C++ و C#، يمكن إجراء {term "overloading"}[التحميل الزائد] لطائفة واسعة من {term "operator"}[المؤثِّرات] المدمجة، ويستعمل {term "compiler"}[المترجم] {term "type checker"}[فاحص الأنواع] لاختيار {term "implementation"}[تنفيذ] بعينه.
 
-In addition to numeric literals and operators, many languages allow overloading of functions or methods.
-In C++, Java, C# and Kotlin, multiple implementations of a method are allowed, with differing numbers and types of arguments.
-The compiler uses the number of arguments and their types to determine which overload was intended.
+وإلى جانب {term "literal"}[القيم الحرفية] العددية و{term "operator"}[المؤثِّرات]، تسمح لغات كثيرة {term "overloading"}[بالتحميل الزائد] {term "function"}[للدوال] أو {term "method"}[الطرائق].
+ففي C++ و Java و C# و Kotlin، يُسمَح بعدة {term "implementation"}[تنفيذات] {term "method"}[لطريقة] واحدة، تختلف في عدد {term "argument"}[الوسائط] وأنواعها.
+ويستعمل {term "compiler"}[المترجم] عدد {term "argument"}[الوسائط] وأنواعها لتحديد النسخة المقصودة من {term "overloading"}[التحميل الزائد].
 
-Function and operator overloading has a key limitation: polymorphic functions can't restrict their type arguments to types for which a given overload exists.
-For example, an overloaded method might be defined for strings, byte arrays, and file pointers, but there's no way to write a second method that works for any of these.
-Instead, this second method must itself be overloaded for each type that has an overload of the original method, resulting in many boilerplate definitions instead of a single polymorphic definition.
-Another consequence of this restriction is that some operators (such as equality in Java) end up being defined for _every_ combination of arguments, even when it is not necessarily sensible to do so.
-If programmers are not very careful, this can lead to programs that crash at runtime or silently compute an incorrect result.
+{term "overloading"}[للتحميل الزائد] للدوال و{term "operator"}[المؤثِّرات] قيد أساسي: لا تستطيع الدوال {term "polymorphism"}[متعددة الأشكال] أن تقصر {term "type argument"}[وسائطها النوعية] على الأنواع التي يوجد لها تحميل زائد معيّن.
+فمثلًا، قد تُعرَّف {term "method"}[طريقة] محمَّلة تحميلًا زائدًا للسلاسل النصية ومصفوفات البايتات ومؤشّرات الملفات، لكن لا سبيل إلى كتابة {term "method"}[طريقة] ثانية تعمل مع أيٍّ منها.
+بل يجب أن تُحمَّل هذه {term "method"}[الطريقة] الثانية بدورها تحميلًا زائدًا لكل نوع له تحميل زائد من {term "method"}[الطريقة] الأصلية، فينتج عن ذلك كثير من {term "boilerplate"}[التعريفات المتكرّرة] بدلًا من تعريف واحد متعدد الأشكال.
+ومن عواقب هذا القيد أيضًا أن بعض {term "operator"}[المؤثِّرات] (مثل المساواة في Java) ينتهي بها الأمر إلى أن تُعرَّف لـ_كل_ تركيبة من {term "argument"}[الوسائط]، حتى حين لا يكون لذلك معنى بالضرورة.
+وإذا لم يكن المبرمجون حذرين جدًا، فقد يؤدّي هذا إلى {term "program"}[برامج] تنهار في {term "runtime"}[وقت التنفيذ] أو تحسب نتيجة خاطئة دون أي إنذار.
 
-Lean implements overloading using a mechanism called {deftech}_type classes_, pioneered in Haskell, that allows overloading of operators, functions, and literals in a manner that works well with polymorphism.
-A type class describes a collection of overloadable operations.
-To overload these operations for a new type, an _instance_ is created that contains an implementation of each operation for the new type.
-For example, a type class named {anchorName chapterIntro}`Add` describes types that allow addition, and an instance of {anchorTerm chapterIntro}`Add` for {anchorTerm chapterIntro}`Nat` provides an implementation of addition for {anchorTerm chapterIntro}`Nat`.
+تُنفِّذ Lean {term "overloading"}[التحميل الزائد] بآلية تُسمّى {deftech (key := "type classes")}_فئات الأنواع_، ابتكرتها Haskell أولًا، تسمح {term "overloading"}[بالتحميل الزائد] {term "operator"}[للمؤثِّرات] و{term "function"}[الدوال] و{term "literal"}[القيم الحرفية] على نحو ينسجم جيدًا مع {term "polymorphism"}[تعدد الأشكال].
+تصف {term "type class"}[فئة الأنواع] مجموعة من العمليات القابلة {term "overloading"}[للتحميل الزائد].
+ولتحميل هذه العمليات تحميلًا زائدًا لنوع جديد، يُنشأ _{term "instance"}[مثيل]_ يحتوي على {term "implementation"}[تنفيذ] لكل عملية للنوع الجديد.
+فمثلًا، تصف {term "type class"}[فئة الأنواع] المسمّاة {anchorName chapterIntro}`Add` الأنواعَ التي تقبل الجمع، ويوفّر {term "instance"}[مثيل] {anchorTerm chapterIntro}`Add` للنوع {anchorTerm chapterIntro}`Nat` {term "implementation"}[تنفيذًا] للجمع على {anchorTerm chapterIntro}`Nat`.
 
-The terms _class_ and _instance_ can be confusing for those who are used to object-oriented languages, because they are not closely related to classes and instances in object-oriented languages.
-However, they do share common roots: in everyday language, the term “class” refers to a group that shares some common attributes.
-While classes in object-oriented programming certainly describe groups of objects with common attributes, the term additionally refers to a specific mechanism in a programming language for describing such a group.
-Type classes are also a means of describing types that share common attributes (namely, implementations of certain operations), but they don't really have anything else in common with classes as found in object-oriented programming.
+قد يربك المصطلحان _{term "class (OOP)"}[صنف]_ و_{term "instance"}[مثيل]_ من اعتاد اللغات {term "object-oriented programming"}[كائنية التوجه]، لأنهما لا يرتبطان ارتباطًا وثيقًا بالأصناف والمثيلات في تلك اللغات.
+لكنهما يشتركان معها في جذور واحدة: ففي اللغة اليومية، تدلّ كلمة «فئة» على جماعة تشترك في صفات مشتركة.
+وصحيح أن {term "class (OOP)"}[الأصناف] في {term "object-oriented programming"}[البرمجة كائنية التوجه] تصف جماعات من {term "object (OOP)"}[الكائنات] ذات صفات مشتركة، لكن المصطلح يدلّ إضافةً إلى ذلك على آلية محدّدة في {term "programming language"}[لغة البرمجة] لوصف مثل هذه الجماعة.
+و{term "type class"}[فئات الأنواع] أيضًا وسيلة لوصف أنواع تشترك في صفات مشتركة (هي {term "implementation"}[تنفيذات] عمليات معيّنة)، لكنها لا تشترك في الحقيقة في شيء آخر مع {term "class (OOP)"}[الأصناف] كما في {term "object-oriented programming"}[البرمجة كائنية التوجه].
 
-A Lean type class is much more analogous to a Java or C# _interface_.
-Both type classes and interfaces describe a conceptually related set of operations that are implemented for a type or collection of types.
-Similarly, an instance of a type class is akin to the code in a Java or C# class that is prescribed by the implemented interfaces, rather than an instance of a Java or C# class.
-Unlike Java or C#'s interfaces, types can be given instances for type classes that the author of the type does not have access to.
-In this way, they are very similar to Rust traits.
+{term "type class"}[فئة الأنواع] في Lean أقرب بكثير إلى _{term "interface"}[الواجهة]_ (interface) في Java أو C#.
+فكلٌّ من {term "type class"}[فئات الأنواع] و{term "interface"}[الواجهات] يصف مجموعة من العمليات المترابطة مفهوميًا، تُنفَّذ لنوع أو لمجموعة من الأنواع.
+وبالمثل، فإن {term "instance"}[مثيل] {term "type class"}[فئة الأنواع] أشبه بالشفرة التي تفرضها {term "interface"}[الواجهات] المنفَّذة في {term "class (OOP)"}[صنف] من أصناف Java أو C#، لا بمثيل من {term "class (OOP)"}[صنف] في Java أو C#.
+وخلافًا {term "interface"}[للواجهات] في Java أو C#، يمكن إعطاء الأنواع {term "instance"}[مثيلات] {term "type class"}[لفئات أنواع] لا يملك مؤلف النوع الوصول إليها.
+وهي بهذا شديدة الشبه بـ {term "trait"}[السمات] (traits) في Rust.
 
 {include 1 FPLean.TypeClasses.Pos}
 

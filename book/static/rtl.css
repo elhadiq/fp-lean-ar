@@ -1,0 +1,27 @@
+/* Arabic / RTL overrides for a Verso Manual site */
+html { direction: rtl; }
+.with-toc > main { margin-left: 0; margin-right: var(--verso-toc-effective-width); }
+.toc-resize-handle { display: none; }
+main section li, main ol, main ul { padding-inline-start: 1.5rem; }
+/* Code stays left-to-right */
+pre, code, .hl.lean { direction: ltr; unicode-bidi: isolate; }
+pre, code.hl.lean.block { text-align: left; }
+:not(pre) > code { white-space: nowrap; }
+:root {
+  --verso-text-font-family: "Noto Naskh Arabic", "Amiri", "Segoe UI", sans-serif;
+  --verso-structure-font-family: "Noto Kufi Arabic", "Segoe UI", sans-serif;
+}
+@media screen and (max-width: 700px) {
+  .with-toc > main { margin-right: 0; }
+  #toc { right: auto; left: 100%; }
+  #toc:has(#toggle-toc:checked) { transform: translateX(calc(-1 * var(--verso-toc-width))); }
+}
+
+/* Math stays left-to-right */
+.math, .katex { direction: ltr; unicode-bidi: isolate; }
+
+/* Glossary terms ({term "…"}[…]): red until chosen in the glossary app, then green.
+   Red is the default, so a term is never shown as confirmed by mistake. */
+.ar-term { color: #c62828; border-bottom: 1px dotted currentColor; }
+.ar-term.term-green { color: #2e7d32; }
+.ar-term.term-missing { border-bottom-style: dashed; }

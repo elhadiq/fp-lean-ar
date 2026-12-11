@@ -17,25 +17,26 @@ open FPLean
 set_option verso.exampleProject "../examples"
 set_option verso.exampleModule "Examples.DependentTypes"
 
-#doc (Manual) "Programming with Dependent Types" =>
+#doc (Manual) "البرمجة بالأنواع المعتمدة" =>
 %%%
 tag := "dependent-types"
+file := "dependent-types"
 %%%
 
-In most statically-typed programming languages, there is a hermetic seal between the world of types and the world of programs.
-Types and programs have different grammars and they are used at different times.
-Types are typically used at compile time, to check that a program obeys certain invariants.
-Programs are used at run time, to actually perform computations.
-When the two interact, it is usually in the form of a type-case operator like an “instance-of” check or a casting operator that provides the type checker with information that was otherwise unavailable, to be verified at run time.
-In other words, the interaction consists of types being inserted into the world of programs, where they gain some limited run-time meaning.
+في معظم {term "programming language"}[لغات البرمجة] ذات الأنواع الساكنة، ثمة حاجز محكم بين عالَم {term "type"}[الأنواع] وعالَم {term "program"}[البرامج].
+فللأنواع وللبرامج {term "grammar"}[قواعد] نحوية مختلفة، وتُستعمَل في أوقات مختلفة.
+تُستعمَل {term "type"}[الأنواع] عادةً في {term "compile time"}[وقت الترجمة]، للتحقّق من أن {term "program"}[البرنامج] يحترم {term "invariant"}[لامتغيّرات] معيّنة.
+وتُستعمَل {term "program"}[البرامج] في {term "runtime"}[وقت التنفيذ]، لإجراء {term "computation"}[الحسابات] فعلًا.
+وحين يتفاعل العالَمان، يكون ذلك عادةً في صورة {term "operator"}[مؤثِّر] يميّز الحالات بحسب النوع، مثل فحص «instance-of»، أو {term "operator"}[مؤثِّر] {term "cast"}[تحويل نوع] يزوّد {term "type checker"}[فاحص الأنواع] بمعلومات لم تكن متاحة له، على أن يُتحقَّق منها في {term "runtime"}[وقت التنفيذ].
+بعبارة أخرى، يتمثّل التفاعل في إدخال {term "type"}[الأنواع] إلى عالَم {term "program"}[البرامج]، حيث تكتسب معنًى محدودًا في {term "runtime"}[وقت التنفيذ].
 
-Lean does not impose this strict separation.
-In Lean, programs may compute types and types may contain programs.
-Placing programs in types allows their full computational power to be used at compile time, and the ability to return types from functions makes types into first-class participants in the programming process.
+لا تفرض Lean هذا الفصل الصارم.
+ففي Lean، يمكن {term "program"}[للبرامج] أن تحسب {term "type"}[أنواعًا]، ويمكن {term "type"}[للأنواع] أن تحتوي على {term "program"}[برامج].
+ووضع {term "program"}[البرامج] في {term "type"}[الأنواع] يتيح استعمال قدرتها الحسابية كاملة في {term "compile time"}[وقت الترجمة]، والقدرة على إعادة {term "type"}[الأنواع] من {term "function"}[الدوال] تجعل {term "type"}[الأنواع] مشاركًا من الدرجة الأولى في عملية البرمجة.
 
-_Dependent types_ are types that contain non-type expressions.
-A common source of dependent types is a named argument to a function.
-For example, the function {anchorName natOrStringThree}`natOrStringThree` returns either a natural number or a string, depending on which {anchorName natOrStringThree}`Bool` it is passed:
+{term "dependent type"}[_الأنواع المعتمدة_] أنواع تحتوي على {term "expression"}[تعابير] ليست أنواعًا.
+ومن المصادر الشائعة {term "dependent type"}[للأنواع المعتمدة] {term "named argument"}[الوسيط المسمّى] {term "function"}[لدالة] ما.
+فمثلًا، تعيد {term "function"}[الدالة] {anchorName natOrStringThree}`natOrStringThree` إمّا عددًا طبيعيًا وإمّا سلسلة نصية، بحسب قيمة {anchorName natOrStringThree}`Bool` التي تُمرَّر إليها:
 
 ```anchor natOrStringThree
 def natOrStringThree (b : Bool) : if b then Nat else String :=
@@ -44,21 +45,21 @@ def natOrStringThree (b : Bool) : if b then Nat else String :=
   | false => "three"
 ```
 
-Further examples of dependent types include:
- * {ref "polymorphism"}[The introductory section on polymorphism] contains {anchorName posOrNegThree (module:= Examples.Intro)}`posOrNegThree`, in which the function's return type depends on the value of the argument.
- * {ref "literal-numbers"}[The {anchorName OfNat (module := Examples.Classes)}`OfNat` type class] depends on the specific natural number literal being used.
- * {ref "validated-input"}[The {anchorName CheckedInput (module := Examples.FunctorApplicativeMonad)}`CheckedInput` structure] used in the example of validators depends on the year in which validation occurred.
- * {ref "subtypes"}[Subtypes] contain propositions that refer to particular values.
- * Essentially all interesting propositions, including those that determine the validity of {ref "props-proofs-indexing"}[array indexing notation], are types that contain values and are thus dependent types.
+ومن الأمثلة الأخرى على {term "dependent type"}[الأنواع المعتمدة]:
+ * يحتوي {ref "polymorphism"}[القسم التمهيدي عن تعدد الأشكال] على {anchorName posOrNegThree (module:= Examples.Intro)}`posOrNegThree`، حيث يعتمد نوع الإرجاع {term "function"}[للدالة] على {term "value"}[قيمة] {term "argument"}[الوسيط].
+ * تعتمد {ref "literal-numbers"}[{term "type class"}[فئة الأنواع] {anchorName OfNat (module := Examples.Classes)}`OfNat`] على {term "literal"}[القيمة الحرفية] للعدد الطبيعي المستعمَلة بعينها.
+ * تعتمد {ref "validated-input"}[{term "structure"}[البنية] {anchorName CheckedInput (module := Examples.FunctorApplicativeMonad)}`CheckedInput`]، المستعمَلة في مثال أدوات التحقّق، على السنة التي جرى فيها التحقّق.
+ * تحتوي {ref "subtypes"}[{term "subtype"}[الأنواع الفرعية]] على {term "proposition"}[قضايا] تشير إلى {term "value"}[قيم] معيّنة.
+ * كل {term "proposition"}[القضايا] المثيرة للاهتمام تقريبًا، ومنها تلك التي تحدّد صحة {ref "props-proofs-indexing"}[ترميز فهرسة المصفوفات]، {term "type"}[أنواع] تحتوي على {term "value"}[قيم]، فهي إذن {term "dependent type"}[أنواع معتمدة].
 
-Dependent types vastly increase the power of a type system.
-The flexibility of return types that branch on argument values enables programs to be written that cannot easily be given types in other type systems.
-At the same time, dependent types allow a type signature to restrict which values may be returned from a function, enabling strong invariants to be enforced at compile time.
+تزيد {term "dependent type"}[الأنواع المعتمدة] قوة {term "type system"}[نظام الأنواع] زيادة هائلة.
+فمرونة أنواع الإرجاع التي تتفرّع بحسب {term "value"}[قيم] {term "argument"}[الوسائط] تتيح كتابة {term "program"}[برامج] لا يسهل إعطاؤها أنواعًا في أنظمة أنواع أخرى.
+وفي الوقت نفسه، تسمح {term "dependent type"}[الأنواع المعتمدة] {term "type signature"}[لتوقيع النوع] بأن يقيّد {term "value"}[القيم] التي يمكن أن تعيدها {term "function"}[الدالة]، فيُمكن فرض {term "invariant"}[لامتغيّرات] قوية في {term "compile time"}[وقت الترجمة].
 
-However, programming with dependent types can be quite complex, and it requires a whole set of skills above and beyond functional programming.
-Expressive specifications can be complicated to fulfill, and there is a real risk of tying oneself in knots and being unable to complete the program.
-On the other hand, this process can lead to new understanding, which can be expressed in a refined type that can be fulfilled.
-While this chapter scratches the surface of dependently typed programming, it is a deep topic that deserves an entire book of its own.
+لكن البرمجة {term "dependent type"}[بالأنواع المعتمدة] قد تكون معقّدة جدًا، وهي تتطلّب مجموعة كاملة من المهارات تتجاوز {term "functional programming"}[البرمجة الدالية].
+فقد يصعب الوفاء {term "specification"}[بمواصفات] ذات قدرة تعبيرية عالية، وثمة خطر حقيقي في أن يوقع المرء نفسه في تعقيدات تحول دون إكمال {term "program"}[البرنامج].
+ومن جهة أخرى، قد تقود هذه العملية إلى فهم جديد، يمكن التعبير عنه في نوع أدقّ يمكن الوفاء به.
+ومع أن هذا الفصل لا يلامس إلا سطح البرمجة {term "dependent type"}[بالأنواع المعتمدة]، فهي موضوع عميق يستحق كتابًا كاملًا خاصًا به.
 
 {include 1 FPLean.DependentTypes.IndexedFamilies}
 

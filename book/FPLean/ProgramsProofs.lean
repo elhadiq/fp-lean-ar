@@ -20,31 +20,34 @@ open FPLean
 set_option verso.exampleProject "../examples"
 set_option verso.exampleModule "Examples.TODO"
 
-#doc (Manual) "Programming, Proving, and Performance" =>
+#doc (Manual) "البرمجة والبرهان والأداء" =>
+%%%
+file := "Programming___-Proving___-and-Performance"
+%%%
 
-This chapter is about programming.
-Programs need to compute the correct result, but they also need to do so efficiently.
-To write efficient functional programs, it's important to know both how to use data structures appropriately and how to think about the time and space needed to run a program.
+يتناول هذا الفصل البرمجة.
+فعلى {term "program"}[البرامج] أن تحسب النتيجة الصحيحة، لكن عليها أيضًا أن تفعل ذلك بكفاءة.
+ولكتابة {term "functional program"}[برامج دالية] فعّالة، من المهم أن تعرف كيف تستعمل {term "data structure"}[بنى البيانات] استعمالًا مناسبًا، وكيف تفكّر في الوقت والمساحة اللازمين {term "run"}[لتشغيل] {term "program"}[برنامج] ما.
 
-This chapter is also about proofs.
-One of the most important data structures for efficient programming in Lean is the array, but safe use of arrays requires proving that array indices are in bounds.
-Furthermore, most interesting algorithms on arrays do not follow the pattern of structural recursion—instead, they iterate over the array.
-While these algorithms terminate, Lean will not necessarily be able to automatically check this.
-Proofs can be used to demonstrate why a program terminates.
+ويتناول هذا الفصل أيضًا {term "proof"}[البراهين].
+فمن أهم {term "data structure"}[بنى البيانات] للبرمجة الفعّالة في Lean {term "array"}[المصفوفة]، لكن الاستعمال الآمن {term "array"}[للمصفوفات] يتطلّب البرهان على أن {term "index"}[مؤشّرات] {term "array"}[المصفوفة] ضمن الحدود.
+وفضلًا عن ذلك، فإن معظم {term "algorithm"}[الخوارزميات] المثيرة للاهتمام على {term "array"}[المصفوفات] لا تتبع نمط {term "structural recursion"}[العودية البنيوية]، بل تمرّ على عناصر {term "array"}[المصفوفة] {term "iteration"}[تكرارًا].
+ومع أن هذه {term "algorithm"}[الخوارزميات] تنتهي، فلن تتمكّن Lean بالضرورة من التحقّق من ذلك آليًا.
+ويمكن استعمال {term "proof"}[البراهين] لبيان سبب انتهاء {term "program"}[البرنامج].
 
-Rewriting programs to make them faster often results in code that is more difficult to understand.
-Proofs can also show that two programs always compute the same answers, even if they do so with different algorithms or implementation techniques.
-In this way, the slow, straightforward program can serve as a specification for the fast, complicated version.
+كثيرًا ما تؤدّي إعادة كتابة {term "program"}[البرامج] لجعلها أسرع إلى شفرة أصعب فهمًا.
+ويمكن {term "proof"}[للبراهين] أيضًا أن تُثبت أن برنامجين يحسبان دائمًا الأجوبة نفسها، حتى لو فعلا ذلك {term "algorithm"}[بخوارزميات] أو تقنيات {term "implementation"}[تنفيذ] مختلفة.
+وبهذه الطريقة، يمكن أن يكون {term "program"}[البرنامج] البطيء والمباشر {term "specification"}[مواصفةً] للنسخة السريعة المعقّدة.
 
-Combining proofs and programming allows programs to be both safe and efficient.
-Proofs allow elision of run-time bounds checks, they render many tests unnecessary, and they provide an extremely high level of confidence in a program without introducing any runtime performance overhead.
-However, proving theorems about programs can be time consuming and expensive, so other tools are often more economical.
+والجمع بين {term "proof"}[البراهين] والبرمجة يتيح {term "program"}[لبرامج] أن تكون آمنة وفعّالة معًا.
+فالبراهين تسمح بحذف فحوص الحدود في {term "runtime"}[وقت التنفيذ]، وتجعل كثيرًا من {term "testing"}[الاختبارات] غير ضرورية، وتمنح ثقة عالية جدًا {term "program"}[بالبرنامج] دون أن تضيف أي كلفة على الأداء في {term "runtime"}[وقت التنفيذ].
+غير أن البرهان على {term "theorem"}[مبرهنات] حول {term "program"}[البرامج] قد يستهلك وقتًا وجهدًا كبيرين، ولذلك تكون أدوات أخرى في الغالب أكثر اقتصادًا.
 
-Interactive theorem proving is a deep topic.
-This chapter provides only a taste, oriented towards the proofs that come up in practice while programming in Lean.
-Most interesting theorems are not closely related to programming.
-Please refer to {ref "next-steps"}[Next Steps] for a list of resources for learning more.
-Just as when learning programming, however, there's no substitute for hands-on experience when learning to write proofs—it's time to get started!
+البرهان التفاعلي على {term "theorem"}[المبرهنات] موضوع عميق.
+ولا يقدّم هذا الفصل إلا لمحة منه، موجّهة نحو {term "proof"}[البراهين] التي تظهر عمليًا في أثناء البرمجة بـ Lean.
+فمعظم {term "theorem"}[المبرهنات] المثيرة للاهتمام لا ترتبط ارتباطًا وثيقًا بالبرمجة.
+يُرجى الرجوع إلى {ref "next-steps"}[الخطوات التالية] للاطلاع على قائمة بالمصادر لتعلّم المزيد.
+ولكن، كما هو الحال في تعلّم البرمجة، لا بديل عن التجربة العملية في تعلّم كتابة {term "proof"}[البراهين]، فقد حان وقت البدء!
 
 {include 1 FPLean.ProgramsProofs.TailRecursion}
 

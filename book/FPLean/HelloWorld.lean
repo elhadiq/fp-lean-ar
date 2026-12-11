@@ -19,14 +19,15 @@ open FPLean
 #doc (Manual) "Hello, World!" =>
 %%%
 tag := "hello-world"
+file := "hello-world"
 %%%
 
-While Lean has been designed to have a rich interactive environment in which programmers can get quite a lot of feedback from the language without leaving the confines of their favorite text editor, it is also a language in which real programs can be written.
-This means that it also has a batch-mode compiler, a build system, a package manager, and all the other tools that are necessary for writing programs.
+صُمِّمت Lean لتوفّر بيئة تفاعلية غنية، يحصل فيها المبرمجون على قدر كبير من {term "feedback"}[التغذية الراجعة] من اللغة دون أن يغادروا {term "text editor"}[محرِّر النصوص] المفضّل لديهم، لكنها مع ذلك لغة يمكن أن تُكتَب بها {term "program"}[برامج] حقيقية.
+وهذا يعني أن لها أيضًا {term "compiler"}[مترجمًا] يعمل في {term "batch mode"}[وضع الدُّفعات]، و{term "build system"}[نظام بناء]، و{term "package manager"}[مدير حزم]، وسائر الأدوات اللازمة لكتابة {term "program"}[البرامج].
 
-While the {ref "getting-to-know"}[previous chapter] presented the basics of functional programming in Lean, this chapter explains how to start a programming project, compile it, and run the result.
-Programs that run and interact with their environment (e.g. by reading input from standard input or creating files) are difficult to reconcile with the understanding of computation as the evaluation of mathematical expressions.
-In addition to a description of the Lean build tools, this chapter also provides a way to think about functional programs that interact with the world.
+وإذا كان {ref "getting-to-know"}[الفصل السابق] قد قدّم أساسيات {term "functional programming"}[البرمجة الدالية] في Lean، فإن هذا الفصل يشرح كيف تبدأ مشروعًا برمجيًا، و{term "compilation"}[تترجمه]، و{term "run"}[تشغّل] الناتج.
+{term "program"}[البرامج] التي {term "run"}[تعمل] وتتفاعل مع بيئتها (كأن تقرأ {term "input"}[المُدخَلات] من {term "standard input"}[الدخل القياسي] أو تنشئ {term "file"}[ملفات]) يصعب التوفيق بينها وبين فهم {term "computation"}[الحساب] على أنه {term "evaluation"}[تقييم] {term "mathematical expression"}[للتعابير الرياضية].
+وإضافةً إلى وصف أدوات البناء في Lean، يقدّم هذا الفصل أيضًا طريقة للتفكير في {term "functional program"}[البرامج الدالية] التي تتفاعل مع العالم.
 
 {include 1 FPLean.HelloWorld.RunningAProgram}
 

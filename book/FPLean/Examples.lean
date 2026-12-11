@@ -8,6 +8,7 @@ public meta import FPLean.Examples.Commands
 public import FPLean.Examples.Interaction
 public import FPLean.Examples.OtherLanguages
 public meta import FPLean.Examples.RoleMacro
+public import FPLean.ArabicTerm
 
 public section
 
