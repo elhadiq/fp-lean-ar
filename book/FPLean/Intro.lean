@@ -273,7 +273,7 @@ file := "about-the-author"
 ومنذ أن غادر الوسط الأكاديمي، عمل مطوّر برمجيات في Galois في بورتلاند بولاية أوريغون، وفي Deon Digital في كوبنهاغن بالدنمارك، وكان المدير التنفيذي لـ Haskell Foundation.
 وفي وقت كتابة هذا الكتاب، يعمل في [Lean Focused Research Organization](https://lean-fro.org) متفرّغًا للعمل على Lean.
 
-_حقوق النشر محفوظة © Microsoft Corporation 2023 و Lean FRO, LLC 2023–2026. الترجمة العربية: Claude — المراجعة والتدقيق: Zouhair El Hadiq._
+_حقوق النشر محفوظة © Microsoft Corporation 2023 و Lean FRO, LLC 2023–2026. الترجمة العربية: Claude — المراجعة والتدقيق: زهير الحاذق._
 
 # {term "license"}[الرخصة]
 %%%
@@ -287,5 +287,5 @@ file := "license"
 عدّل المؤلف النسخة الحالية عن النسخة الأصلية لتراعي التغييرات في الإصدارات الأحدث من Lean.
 ويمكن الاطلاع على وصف مفصّل للتغييرات في [مستودع الشفرة المصدرية](https://github.com/leanprover/fp-lean/) للكتاب.
 
-_حقوق النشر محفوظة © Microsoft Corporation 2023 و Lean FRO, LLC 2023–2026. الترجمة العربية: Claude — المراجعة والتدقيق: Zouhair El Hadiq._
+_حقوق النشر محفوظة © Microsoft Corporation 2023 و Lean FRO, LLC 2023–2026. الترجمة العربية: Claude — المراجعة والتدقيق: زهير الحاذق._
 هذه الترجمة العربية غير رسمية، وهي منشورة تحت الرخصة نفسها، وقد غُيِّر فيها النص الأصلي بترجمته. مستودع الترجمة: [fp-lean-ar](https://github.com/elhadiq/fp-lean-ar).
