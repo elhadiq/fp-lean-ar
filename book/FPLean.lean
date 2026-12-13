@@ -41,6 +41,14 @@ _حقوق النشر محفوظة © Microsoft Corporation 2023 و Lean FRO, LLC
 
 _الترجمة العربية: Claude — المراجعة والتدقيق: Zouhair El Hadiq_
 
+> *حالة هذه الترجمة: الإصدار 0.x (مسودة).*
+> أُنجزت هذه الترجمة العربية بواسطة Claude (نموذج ذكاء اصطناعي من Anthropic)، وما تزال قيد التدقيق من قِبل Zouhair El Hadiq.
+> إصدارات 0.x مسودات، وليست جاهزة للاستعمال بعد.
+> وبعد أن يُتمّ الأستاذ Zouhair El Hadiq تدقيق الترجمة، يمكن نشر إصدارات 1.x.
+> ونحن منفتحون على التعاون في تدقيق الترجمة: يُرجى فتح مسألة (issue) أو طلب سحب (pull request) في [مستودع الترجمة](https://github.com/elhadiq/fp-lean-ar).
+>
+> _Status of this translation: version 0.x (draft). This Arabic translation was made by Claude (an AI model by Anthropic) and is still being checked by Zouhair El Hadiq. The 0.x versions are drafts and are not yet ready for use. Once Professor Zouhair El Hadiq has checked the translation, 1.x releases may be published. We are open to collaboration in checking the translation: please open an issue or a pull request in the [translation repository](https://github.com/elhadiq/fp-lean-ar)._
+
 
 
 هذا كتاب مجاني عن استعمال Lean {term "programming language"}[لغةَ برمجة]. جميع أمثلة {term "source code"}[الشفرة] مختبَرة على الإصدار {versionString}[] من Lean.

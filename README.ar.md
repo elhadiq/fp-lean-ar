@@ -1,5 +1,23 @@
 # البرمجة الدالية في Lean
 
+> **Status of this translation: version 0.x (draft)**
+>
+> The Arabic translation in this repository was made by Claude (an AI model by Anthropic) and is still being checked by Zouhair El Hadiq.
+> The 0.x versions are drafts and are not yet ready for use.
+> Once Professor Zouhair El Hadiq has checked the translation, 1.x releases may be published.
+> We are open to collaboration in checking the translation: please open an issue or a pull request at <https://github.com/elhadiq/fp-lean-ar>.
+
+<div dir="rtl">
+
+> **حالة هذه الترجمة: الإصدار 0.x (مسودة)**
+>
+> أُنجزت الترجمة العربية في هذا المستودع بواسطة Claude (نموذج ذكاء اصطناعي من Anthropic)، وما تزال قيد التدقيق من قِبل Zouhair El Hadiq.
+> إصدارات 0.x مسودات، وليست جاهزة للاستعمال بعد.
+> وبعد أن يُتمّ الأستاذ Zouhair El Hadiq تدقيق الترجمة، يمكن نشر إصدارات 1.x.
+> ونحن منفتحون على التعاون في تدقيق الترجمة: يُرجى فتح مسألة (issue) أو طلب سحب (pull request) في <https://github.com/elhadiq/fp-lean-ar>.
+
+</div>
+
 يحتوي هذا المستودع على شفرة المصدر لكتاب «البرمجة الدالية في Lean» (Functional Programming in Lean) لمؤلفه ديفيد ثرين كريستيانسن (David Thrane Christiansen).
 
 صدرت النسخة الأصلية من الكتاب عن شركة مايكروسوفت (Microsoft Corporation) عام 2023 بموجب رخصة المشاع الإبداعي: نسب المصنَّف 4.0 الدولية (Creative Commons Attribution 4.0 International). وقد عدّل المؤلف النسخة الحالية عن النسخة الأصلية لمواكبة التغييرات في الإصدارات الأحدث من Lean ولاستعمال Verso؛ وحقوق هذه التعديلات محفوظة 2023-2025 لـ Lean FRO, LLC. ويمكن الاطلاع على بيان مفصّل بالتغييرات في [مستودع شفرة المصدر](https://github.com/leanprover/fp-lean/) الخاص بالكتاب.

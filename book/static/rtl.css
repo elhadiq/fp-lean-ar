@@ -25,3 +25,6 @@ pre, code.hl.lean.block { text-align: left; }
 .ar-term { color: #c62828; border-bottom: 1px dotted currentColor; }
 .ar-term.term-green { color: #2e7d32; }
 .ar-term.term-missing { border-bottom-style: dashed; }
+
+/* Previous/next arrows: in RTL, "previous" (on the right) points right and "next" (on the left) points left */
+.prev-next-buttons .arrow { display: inline-block; transform: scaleX(-1); }
