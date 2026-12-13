@@ -11,23 +11,25 @@ set_option verso.exampleProject "../examples"
 set_option verso.exampleModule "Examples.Intro"
 
 
-#doc (Manual) "Additional Conveniences" =>
+#doc (Manual) "تسهيلات إضافية" =>
 %%%
 tag := "getting-to-know-conveniences"
+file := "getting-to-know-conveniences"
 %%%
 
-Lean contains a number of convenience features that make programs much more concise.
+يتضمّن Lean عددًا من الميزات المريحة التي تجعل {term "program"}[البرامج] أوجز بكثير.
 
-# Automatic Implicit Parameters
+# المعاملات الضمنية التلقائية
 %%%
 tag := "automatic-implicit-parameters"
+file := "automatic-implicit-parameters"
 %%%
 
 :::paragraph
-When writing polymorphic functions in Lean, it is typically not necessary to list all the implicit parameters.
-Instead, they can simply be mentioned.
-If Lean can determine their type, then they are automatically inserted as implicit parameters.
-In other words, the previous definition of {anchorName lengthImp}`length`:
+عند كتابة {term "polymorphic function"}[دوال متعدّدة الأشكال] في Lean، لا يلزم عادةً سرد كل {term "parameter"}[المعاملات] {term "implicit argument"}[الضمنية].
+بل يكفي ذكرها.
+فإذا استطاع Lean تحديد {term "type"}[نوعها]، فإنها تُدرَج تلقائيًا {term "auto-bound implicit"}[معاملاتٍ ضمنية].
+بعبارة أخرى، فإن {term "definition"}[التعريف] السابق لـ {anchorName lengthImp}`length`:
 
 ```anchor lengthImp
 def length {α : Type} (xs : List α) : Nat :=
@@ -36,7 +38,7 @@ def length {α : Type} (xs : List α) : Nat :=
   | y :: ys => Nat.succ (length ys)
 ```
 
-can be written without {anchorTerm lengthImp}`{α : Type}`:
+يمكن كتابته دون {anchorTerm lengthImp}`{α : Type}`:
 
 ```anchor lengthImpAuto
 def length (xs : List α) : Nat :=
@@ -45,23 +47,24 @@ def length (xs : List α) : Nat :=
   | y :: ys => Nat.succ (length ys)
 ```
 
-This can greatly simplify highly polymorphic definitions that take many implicit parameters.
+وهذا قد يبسّط كثيرًا {term "definition"}[التعريفات] شديدة {term "polymorphism"}[تعدد الأشكال] التي تأخذ {term "parameter"}[معاملات] ضمنية كثيرة.
 
 :::
 
-# Pattern-Matching Definitions
+# التعريفات بمطابقة الأنماط
 %%%
 tag := "pattern-matching-definitions"
+file := "pattern-matching-definitions"
 %%%
 
-When defining functions with {kw}`def`, it is quite common to name an argument and then immediately use it with pattern matching.
-For instance, in {anchorName lengthImpAuto}`length`, the argument {anchorName lengthImpAuto}`xs` is used only in {kw}`match`.
-In these situations, the cases of the {kw}`match` expression can be written directly, without naming the argument at all.
+عند تعريف {term "function"}[الدوال] بـ {kw}`def`، من الشائع جدًا تسمية {term "argument"}[وسيط] ثم استعماله مباشرةً في {term "pattern matching"}[مطابقة الأنماط].
+فمثلًا، في {anchorName lengthImpAuto}`length`، لا يُستعمل {term "argument"}[الوسيط] {anchorName lengthImpAuto}`xs` إلا في {kw}`match`.
+وفي هذه المواقف، يمكن كتابة حالات {term "expression"}[تعبير] {kw}`match` مباشرةً، دون تسمية الوسيط أصلًا.
 
 :::paragraph
-The first step is to move the arguments' types to the right of the colon, so the return type is a function type.
-For instance, the type of {anchorName lengthMatchDef}`length` is {anchorTerm lengthMatchDef}`List α → Nat`.
-Then, replace the {lit}`:=` with each case of the pattern match:
+الخطوة الأولى نقل أنواع {term "argument"}[الوسائط] إلى يمين {term "colon"}[النقطتين]، فيصبح {term "return type"}[نوع الإرجاع] {term "function type"}[نوع دالة].
+فمثلًا، نوع {anchorName lengthMatchDef}`length` هو {anchorTerm lengthMatchDef}`List α → Nat`.
+ثم ضع كل حالة من حالات مطابقة {term "pattern"}[النمط] مكان {lit}`:=`:
 
 ```anchor lengthMatchDef
 def length : List α → Nat
@@ -69,9 +72,9 @@ def length : List α → Nat
   | y :: ys => Nat.succ (length ys)
 ```
 
-This syntax can also be used to define functions that take more than one argument.
-In this case, their patterns are separated by commas.
-For instance, {anchorName drop}`drop` takes a number $`n` and a list, and returns the list after removing the first $`n` entries.
+ويمكن استعمال هذه {term "syntax"}[الصياغة] أيضًا لتعريف {term "function"}[دوال] تأخذ أكثر من {term "argument"}[وسيط].
+وفي هذه الحالة، تُفصل {term "pattern"}[أنماطها] بفواصل.
+فمثلًا، تأخذ {anchorName drop}`drop` عددًا $`n` و{term "list"}[قائمة]، وتُرجع القائمة بعد حذف أول $`n` {term "element"}[عنصرًا] منها.
 
 ```anchor drop
 def drop : Nat → List α → List α
@@ -84,8 +87,8 @@ def drop : Nat → List α → List α
 
 :::paragraph
 
-Named arguments and patterns can also be used in the same definition.
-For instance, a function that takes a default value and an optional value, and returns the default when the optional value is {anchorName fromOption}`none`, can be written:
+ويمكن أيضًا استعمال {term "argument"}[الوسائط] المسمّاة و{term "pattern"}[الأنماط] في {term "definition"}[التعريف] نفسه.
+فمثلًا، يمكن كتابة {term "function"}[دالة] تأخذ {term "default value"}[قيمة افتراضية] وقيمة اختيارية، وتُرجع القيمة الافتراضية حين تكون القيمة الاختيارية {anchorName fromOption}`none`، هكذا:
 
 ```anchor fromOption
 def fromOption (default : α) : Option α → α
@@ -93,7 +96,7 @@ def fromOption (default : α) : Option α → α
   | some x => x
 ```
 
-This function is called {anchorTerm fragments}`Option.getD` in the standard library, and can be called with dot notation:
+تُسمّى هذه {term "function"}[الدالة] {anchorTerm fragments}`Option.getD` في {term "standard library"}[المكتبة المعيارية]، ويمكن استدعاؤها {term "dot notation"}[بالتدوين النقطي]:
 
 ```anchor getD
 #eval (some "salmonberry").getD ""
@@ -116,22 +119,23 @@ This function is called {anchorTerm fragments}`Option.getD` in the standard libr
 
 :::
 
-# Local Definitions
+# التعريفات المحلية
 %%%
 tag := "local-definitions"
+file := "local-definitions"
 %%%
 
-It is often useful to name intermediate steps in a computation.
-In many cases, intermediate values represent useful concepts all on their own, and naming them explicitly can make the program easier to read.
-In other cases, the intermediate value is used more than once.
-As in most other languages, writing down the same code twice in Lean causes it to be computed twice, while saving the result in a variable leads to the result of the computation being saved and re-used.
+كثيرًا ما يكون من المفيد تسمية الخطوات الوسيطة في حساب ما.
+ففي حالات كثيرة، تمثّل {term "value"}[القيم] الوسيطة مفاهيم مفيدة بحدّ ذاتها، وتسميتها صراحةً قد تسهّل قراءة {term "program"}[البرنامج].
+وفي حالات أخرى، تُستعمل القيمة الوسيطة أكثر من مرة.
+وكما في معظم اللغات الأخرى، تؤدّي كتابة الشفرة نفسها مرتين في Lean إلى حسابها مرتين، بينما يؤدّي حفظ النتيجة في {term "variable"}[متغيّر] إلى حفظ نتيجة الحساب وإعادة استعمالها.
 
 :::paragraph
 
-For instance, {anchorName unzipBad}`unzip` is a function that transforms a list of pairs into a pair of lists.
-When the list of pairs is empty, then the result of {anchorName unzipBad}`unzip` is a pair of empty lists.
-When the list of pairs has a pair at its head, then the two fields of the pair are added to the result of unzipping the rest of the list.
-This definition of {anchorName unzipBad}`unzip` follows that description exactly:
+فمثلًا، {anchorName unzipBad}`unzip` {term "function"}[دالة] تحوّل {term "list"}[قائمة] من {term "pair"}[الأزواج] إلى زوج من القوائم.
+فحين تكون قائمة الأزواج فارغة، تكون نتيجة {anchorName unzipBad}`unzip` زوجًا من {term "empty list"}[القوائم الفارغة].
+وحين يكون في {term "head (of list)"}[رأس] قائمة الأزواج زوج، يُضاف {term "field"}[حقلا] هذا الزوج إلى نتيجة تفكيك بقية القائمة.
+وهذا {term "definition"}[التعريف] لـ {anchorName unzipBad}`unzip` يتبع هذا الوصف حرفيًا:
 
 ```anchor unzipBad
 def unzip : List (α × β) → List α × List β
@@ -140,16 +144,16 @@ def unzip : List (α × β) → List α × List β
     (x :: (unzip xys).fst, y :: (unzip xys).snd)
 ```
 
-Unfortunately, there is a problem: this code is slower than it needs to be.
-Each entry in the list of pairs leads to two recursive calls, which makes this function take exponential time.
-However, both recursive calls will have the same result, so there is no reason to make the recursive call twice.
+لكن للأسف، ثمة مشكلة: هذه الشفرة أبطأ مما ينبغي.
+فكل {term "element"}[عنصر] في قائمة الأزواج يؤدّي إلى {term "recursive call"}[استدعاءين عوديين]، مما يجعل هذه الدالة تستغرق {term "exponential time"}[زمنًا أسّيًا].
+غير أن للاستدعاءين العوديين النتيجة نفسها، فلا داعي لإجراء الاستدعاء العودي مرتين.
 :::
 
 :::paragraph
-In Lean, the result of the recursive call can be named, and thus saved, using {kw}`let`.
-Local definitions with {kw}`let` resemble top-level definitions with {kw}`def`: it takes a name to be locally defined, arguments if desired, a type signature, and then a body following {lit}`:=`.
-After the local definition, the expression in which the local definition is available (called the _body_ of the {kw}`let`-expression) must be on a new line, starting at a column in the file that is less than or equal to that of the {kw}`let` keyword.
-A local definition with {kw}`let` in {anchorName unzip}`unzip` looks like this:
+في Lean، يمكن تسمية نتيجة {term "recursive call"}[الاستدعاء العودي]، ومن ثَمّ حفظها، باستعمال {kw}`let`.
+و{term "local definition"}[التعريفات المحلية] بـ {kw}`let` تشبه {term "top-level"}[تعريفات المستوى الأعلى] بـ {kw}`def`: فهي تأخذ اسمًا يُعرَّف محليًا، و{term "argument"}[وسائط] إن لزم، و{term "type signature"}[بصمة نوع]، ثم متنًا يلي {lit}`:=`.
+وبعد التعريف المحلي، يجب أن يكون {term "expression"}[التعبير] الذي يتاح فيه التعريف المحلي (ويُسمّى _متن_ تعبير {kw}`let`) على سطر جديد، يبدأ عند {term "column"}[عمود] في الملف أصغر من عمود {term "keyword"}[الكلمة المفتاحية] {kw}`let` أو مساوٍ له.
+ويبدو التعريف المحلي بـ {kw}`let` في {anchorName unzip}`unzip` هكذا:
 
 ```anchor unzip
 def unzip : List (α × β) → List α × List β
@@ -159,13 +163,13 @@ def unzip : List (α × β) → List α × List β
     (x :: unzipped.fst, y :: unzipped.snd)
 ```
 
-To use {kw}`let` on a single line, separate the local definition from the body with a semicolon.
+ولاستعمال {kw}`let` على سطر واحد، افصل التعريف المحلي عن المتن {term "semicolon"}[بفاصلة منقوطة].
 :::
 
 :::paragraph
-Local definitions with {kw}`let` may also use pattern matching when one pattern is enough to match all cases of a datatype.
-In the case of {anchorName unzip}`unzip`, the result of the recursive call is a pair.
-Because pairs have only a single constructor, the name {anchorName unzip}`unzipped` can be replaced with a pair pattern:
+ويمكن {term "local definition"}[للتعريفات المحلية] بـ {kw}`let` أيضًا استعمال {term "pattern matching"}[مطابقة الأنماط] حين يكفي نمط واحد لمطابقة كل حالات {term "datatype"}[نوع البيانات].
+ففي حالة {anchorName unzip}`unzip`، نتيجة {term "recursive call"}[الاستدعاء العودي] {term "pair"}[زوج].
+ولأن للأزواج {term "constructor"}[مُنشئًا] واحدًا فقط، يمكن وضع نمط زوج مكان الاسم {anchorName unzip}`unzipped`:
 
 ```anchor unzipPat
 def unzip : List (α × β) → List α × List β
@@ -175,12 +179,12 @@ def unzip : List (α × β) → List α × List β
     (x :: xs, y :: ys)
 ```
 
-Judicious use of patterns with {kw}`let` can make code easier to read, compared to writing the accessor calls by hand.
+والاستعمال الحصيف للأنماط مع {kw}`let` قد يسهّل قراءة الشفرة، مقارنةً بكتابة استدعاءات {term "accessor function"}[دوال الوصول] يدويًا.
 :::
 
 :::paragraph
-The biggest difference between {kw}`let` and {kw}`def` is that recursive {kw}`let` definitions must be explicitly indicated by writing {kw}`let rec`.
-For instance, one way to reverse a list involves a recursive helper function, as in this definition:
+أكبر فرق بين {kw}`let` و {kw}`def` أن تعريفات {kw}`let` العودية يجب الإشارة إليها صراحةً بكتابة {kw}`let rec`.
+فمثلًا، إحدى طرق {term "reverse"}[عكس] قائمة تستعين {term "helper function"}[بدالة مساعدة] عودية، كما في هذا التعريف:
 
 ```anchor reverse
 def reverse (xs : List α) : List α :=
@@ -190,19 +194,20 @@ def reverse (xs : List α) : List α :=
   helper xs []
 ```
 
-The helper function walks down the input list, moving one entry at a time over to {anchorName reverse}`soFar`.
-When it reaches the end of the input list, {anchorName reverse}`soFar` contains a reversed version of the input.
+تمرّ {term "helper function"}[الدالة المساعدة] على قائمة {term "input"}[المُدخَل]، فتنقل عنصرًا واحدًا في كل مرة إلى {anchorName reverse}`soFar`.
+وحين تبلغ نهاية قائمة المُدخَل، تحتوي {anchorName reverse}`soFar` على نسخة معكوسة من المُدخَل.
 :::
 
-# Type Inference
+# استنتاج الأنواع
 %%%
 tag := "type-inference"
+file := "type-inference"
 %%%
 
 :::paragraph
-In many situations, Lean can automatically determine an expression's type.
-In these cases, explicit types may be omitted from both top-level definitions (with {kw}`def`) and local definitions (with {kw}`let`).
-For example, the recursive call to {anchorName unzipNT}`unzip` does not need an annotation:
+في مواقف كثيرة، يستطيع Lean تحديد {term "type"}[نوع] {term "expression"}[التعبير] تلقائيًا.
+وفي هذه الحالات، يمكن حذف الأنواع الصريحة من كلٍّ من {term "top-level"}[تعريفات المستوى الأعلى] (بـ {kw}`def`) و{term "local definition"}[التعريفات المحلية] (بـ {kw}`let`).
+فمثلًا، لا يحتاج {term "recursive call"}[الاستدعاء العودي] لـ {anchorName unzipNT}`unzip` إلى {term "type annotation"}[تصريح بالنوع]:
 
 ```anchor unzipNT
 def unzip : List (α × β) → List α × List β
@@ -214,13 +219,13 @@ def unzip : List (α × β) → List α × List β
 
 :::
 
-As a rule of thumb, omitting the types of literal values (like strings and numbers) usually works, although Lean may pick a type for literal numbers that is more specific than the intended type.
-Lean can usually determine a type for a function application, because it already knows the argument types and the return type.
-Omitting return types for function definitions will often work, but function parameters typically require annotations.
-Definitions that are not functions, like {anchorName unzipNT}`unzipped` in the example, do not need type annotations if their bodies do not need type annotations, and the body of this definition is a function application.
+وقاعدةً عامة، ينجح عادةً حذف أنواع {term "literal"}[القيم الحرفية] (مثل السلاسل النصية والأعداد)، مع أن Lean قد يختار للأعداد الحرفية نوعًا أكثر تحديدًا من النوع المقصود.
+ويستطيع Lean عادةً تحديد نوع {term "function application"}[تطبيق الدالة]، لأنه يعرف مسبقًا أنواع {term "argument"}[الوسائط] و{term "return type"}[نوع الإرجاع].
+وكثيرًا ما ينجح حذف أنواع الإرجاع في تعريفات الدوال، لكن {term "parameter"}[معاملات] الدوال تتطلّب عادةً {term "type annotation"}[تصريحات بالنوع].
+أما {term "definition"}[التعريفات] التي ليست دوالًا، مثل {anchorName unzipNT}`unzipped` في المثال، فلا تحتاج إلى تصريحات بالنوع إن لم تكن متونها تحتاج إليها، ومتن هذا التعريف {term "function application"}[تطبيق دالة].
 
 :::paragraph
-Omitting the return type for {anchorName unzipNRT}`unzip` is possible when using an explicit {kw}`match` expression:
+ويمكن حذف {term "return type"}[نوع الإرجاع] لـ {anchorName unzipNRT}`unzip` عند استعمال {term "expression"}[تعبير] {kw}`match` صريح:
 
 ```anchor unzipNRT
 def unzip (pairs : List (α × β)) :=
@@ -235,18 +240,18 @@ def unzip (pairs : List (α × β)) :=
 
 :::paragraph
 
-Generally speaking, it is a good idea to err on the side of too many, rather than too few, type annotations.
-First off, explicit types communicate assumptions about the code to readers.
-Even if Lean can determine the type on its own, it can still be easier to read code without having to repeatedly query Lean for type information.
-Secondly, explicit types help localize errors.
-The more explicit a program is about its types, the more informative the error messages can be.
-This is especially important in a language like Lean that has a very expressive type system.
-Thirdly, explicit types make it easier to write the program in the first place.
-The type is a specification, and the compiler's feedback can be a helpful tool in writing a program that meets the specification.
-Finally, Lean's type inference is a best-effort system.
-Because Lean's type system is so expressive, there is no “best” or most general type to find for all expressions.
-This means that even if you get a type, there's no guarantee that it's the _right_ type for a given application.
-For instance, {anchorTerm fourteenNat}`14` can be a {anchorName length1}`Nat` or an {anchorName fourteenInt}`Int`:
+عمومًا، من الأفضل الميل إلى كثرة {term "type annotation"}[التصريحات بالنوع] لا إلى قلّتها.
+فأولًا، تنقل الأنواع الصريحة إلى القرّاء الافتراضات التي تقوم عليها الشفرة.
+وحتى إن استطاع Lean تحديد النوع بنفسه، فقد تظلّ قراءة الشفرة أسهل دون الحاجة إلى سؤال Lean مرارًا عن معلومات الأنواع.
+وثانيًا، تساعد الأنواع الصريحة على تحديد موضع الأخطاء.
+فكلما كان {term "program"}[البرنامج] أكثر صراحة في أنواعه، أمكن أن تكون {term "error message"}[رسائل الخطأ] أغنى بالمعلومات.
+وهذا مهم خصوصًا في لغة مثل Lean ذات {term "type system"}[نظام أنواع] شديد التعبير.
+وثالثًا، تسهّل الأنواع الصريحة كتابة البرنامج أصلًا.
+فالنوع {term "specification"}[مواصفة]، و{term "feedback"}[التغذية الراجعة] من {term "compiler"}[المترجم] قد تكون أداة مفيدة في كتابة برنامج يستوفي المواصفة.
+وأخيرًا، {term "type inference"}[استنتاج الأنواع] في Lean نظام يبذل أقصى جهده دون ضمان.
+ولأن {term "type system"}[نظام الأنواع] في Lean شديد التعبير، فلا يوجد نوع «أفضل» أو أعمّ يمكن إيجاده لكل التعابير.
+وهذا يعني أنك حتى إن حصلت على نوع، فلا ضمان أنه النوع _الصحيح_ لاستعمال معيّن.
+فمثلًا، يمكن أن يكون {anchorTerm fourteenNat}`14` من النوع {anchorName length1}`Nat` أو من النوع {anchorName fourteenInt}`Int`:
 
 ```anchor fourteenNat
 #check 14
@@ -269,8 +274,8 @@ For instance, {anchorTerm fourteenNat}`14` can be a {anchorName length1}`Nat` or
 :::
 
 :::paragraph
-Missing type annotations can give confusing error messages.
-Omitting all types from the definition of {anchorName unzipNoTypesAtAll}`unzip`:
+وقد يؤدّي غياب {term "type annotation"}[التصريحات بالنوع] إلى {term "error message"}[رسائل خطأ] محيّرة.
+فحذف كل الأنواع من {term "definition"}[تعريف] {anchorName unzipNoTypesAtAll}`unzip`:
 
 ```anchor unzipNoTypesAtAll
 def unzip pairs :=
@@ -281,34 +286,34 @@ def unzip pairs :=
     (x :: unzipped.fst, y :: unzipped.snd)
 ```
 
-leads to a message about the {kw}`match` expression:
+يؤدّي إلى رسالة عن {term "expression"}[تعبير] {kw}`match`:
 
 ```anchorError unzipNoTypesAtAll
 Invalid match expression: This pattern contains metavariables:
   []
 ```
 
-This is because {kw}`match` needs to know the type of the value being inspected, but that type was not available.
-A “metavariable” is an unknown part of a program, written {lit}`?m.XYZ` in error messages—they are described in the {ref "polymorphism"}[section on Polymorphism].
-In this program, the type annotation on the argument is required.
+وذلك لأن {kw}`match` يحتاج إلى معرفة {term "type"}[نوع] {term "value"}[القيمة] التي يجري فحصها، لكن هذا النوع لم يكن متاحًا.
+و«{term "metavariable"}[المتغيّر الفوقي]» جزء مجهول من البرنامج، يُكتب {lit}`?m.XYZ` في رسائل الخطأ، وقد شُرحت المتغيّرات الفوقية في {ref "polymorphism"}[القسم الخاص بتعدد الأشكال].
+وفي هذا البرنامج، {term "type annotation"}[التصريح بالنوع] على {term "argument"}[الوسيط] ضروري.
 :::
 
 :::paragraph
-Even some very simple programs require type annotations.
-For instance, the identity function just returns whatever argument it is passed.
-With argument and type annotations, it looks like this:
+بل إن بعض البرامج البسيطة جدًا تتطلّب {term "type annotation"}[تصريحات بالنوع].
+فمثلًا، {term "identity function"}[الدالة المطابقة] تُرجع ببساطة أيَّ {term "argument"}[وسيط] يُمرَّر إليها.
+ومع التصريح بالوسيط وبالنوع، تبدو هكذا:
 
 ```anchor idA
 def id (x : α) : α := x
 ```
 
-Lean is capable of determining the return type on its own:
+ويستطيع Lean تحديد {term "return type"}[نوع الإرجاع] بنفسه:
 
 ```anchor idB
 def id (x : α) := x
 ```
 
-Omitting the argument type, however, causes an error:
+لكن حذف نوع الوسيط يؤدّي إلى خطأ:
 
 ```anchor identNoTypes
 def id x := x
@@ -320,19 +325,20 @@ Failed to infer type of binder `x`
 ```
 :::
 
-In general, messages that say something like “failed to infer” or that mention metavariables are often a sign that more type annotations are necessary.
-Especially while still learning Lean, it is useful to provide most types explicitly.
+عمومًا، الرسائل التي تقول شيئًا مثل «failed to infer» أو التي تذكر {term "metavariable"}[المتغيّرات الفوقية] كثيرًا ما تكون علامة على الحاجة إلى مزيد من {term "type annotation"}[التصريحات بالنوع].
+وخصوصًا في أثناء تعلّم Lean، من المفيد إعطاء معظم الأنواع صراحةً.
 
-# Simultaneous Matching
+# المطابقة المتزامنة
 %%%
 tag := "simultaneous-matching"
+file := "simultaneous-matching"
 %%%
 
 :::paragraph
 
-Pattern-matching expressions, just like pattern-matching definitions, can match on multiple values at once.
-Both the expressions to be inspected and the patterns that they match against are written with commas between them, similarly to the syntax used for definitions.
-Here is a version of {anchorName dropMatch}`drop` that uses simultaneous matching:
+يمكن لتعابير {term "pattern matching"}[مطابقة الأنماط]، كما في التعريفات بمطابقة الأنماط، أن تطابق عدّة {term "value"}[قيم] دفعةً واحدة.
+فتُكتب التعابير المراد فحصها و{term "pattern"}[الأنماط] التي تُطابَق بها مفصولةً بفواصل، على نحو مشابه {term "syntax"}[للصياغة] المستعملة في التعريفات.
+وهذه نسخة من {anchorName dropMatch}`drop` تستعمل المطابقة المتزامنة:
 
 ```anchor dropMatch
 def drop (n : Nat) (xs : List α) : List α :=
@@ -346,9 +352,9 @@ def drop (n : Nat) (xs : List α) : List α :=
 
 :::paragraph
 
-Simultaneous matching resembles matching on a pair, but there is an important difference.
-Lean tracks the connection between the expression being matched and the patterns, and this information is used for purposes that include checking for termination and propagating static type information.
-As a result, the version of {anchorName sameLengthPair}`sameLength` that matches a pair is rejected by the termination checker, because the connection between {anchorName sameLengthPair}`xs` and {anchorTerm sameLengthPair}`x :: xs'` is obscured by the intervening pair:
+تشبه المطابقة المتزامنة المطابقةَ على {term "pair"}[زوج]، لكن بينهما فرقًا مهمًا.
+فـ Lean يتتبّع الصلة بين {term "expression"}[التعبير] المطابَق و{term "pattern"}[الأنماط]، وتُستعمل هذه المعلومات لأغراض منها التحقّق من {term "termination"}[الإنهاء] ونشر معلومات الأنواع الساكنة.
+ونتيجةً لذلك، يرفض {term "termination checker"}[مدقّق الإنهاء] نسخة {anchorName sameLengthPair}`sameLength` التي تطابق على زوج، لأن الصلة بين {anchorName sameLengthPair}`xs` و {anchorTerm sameLengthPair}`x :: xs'` يحجبها الزوج الوسيط:
 
 ```anchor sameLengthPair
 def sameLength (xs : List α) (ys : List β) : Bool :=
@@ -383,7 +389,7 @@ The basic measures relate at each recursive call as follows:
 Please use `termination_by` to specify a decreasing measure.
 ```
 
-Simultaneously matching both lists is accepted:
+أما المطابقة المتزامنة على القائمتين كلتيهما فمقبولة:
 
 ```anchor sameLengthOk2
 def sameLength (xs : List α) (ys : List β) : Bool :=
@@ -395,14 +401,15 @@ def sameLength (xs : List α) (ys : List β) : Bool :=
 
 :::
 
-# Natural Number Patterns
+# أنماط الأعداد الطبيعية
 %%%
 tag := "natural-number-patterns"
+file := "natural-number-patterns"
 %%%
 
 :::paragraph
 
-In the section on {ref "datatypes-and-patterns"}[datatypes and patterns], {anchorName even}`even` was defined like this:
+في القسم الخاص {ref "datatypes-and-patterns"}[بأنواع البيانات والأنماط]، عُرِّفت {anchorName even}`even` هكذا:
 
 ```anchor even
 def even (n : Nat) : Bool :=
@@ -411,8 +418,8 @@ def even (n : Nat) : Bool :=
   | Nat.succ k => not (even k)
 ```
 
-Just as there is special syntax to make list patterns more readable than using {anchorName length1}`List.cons` and {anchorName length1}`List.nil` directly, natural numbers can be matched using literal numbers and {anchorTerm evenFancy}`+`.
-For example, {anchorName evenFancy}`even` can also be defined like this:
+وكما توجد {term "syntax"}[صياغة] خاصة تجعل أنماط القوائم أسهل قراءة من استعمال {anchorName length1}`List.cons` و {anchorName length1}`List.nil` مباشرةً، يمكن مطابقة {term "natural numbers"}[الأعداد الطبيعية] باستعمال الأعداد {term "literal"}[الحرفية] و {anchorTerm evenFancy}`+`.
+فمثلًا، يمكن أيضًا تعريف {anchorName evenFancy}`even` هكذا:
 
 ```anchor evenFancy
 def even : Nat → Bool
@@ -420,9 +427,9 @@ def even : Nat → Bool
   | n + 1 => not (even n)
 ```
 
-In this notation, the arguments to the {anchorTerm evenFancy}`+` pattern serve different roles.
-Behind the scenes, the left argument ({anchorName evenFancy}`n` above) becomes an argument to some number of {anchorName even}`Nat.succ` patterns, and the right argument ({anchorTerm evenFancy}`1` above) determines how many {anchorName even}`Nat.succ`s to wrap around the pattern.
-The explicit patterns in {anchorName explicitHalve}`halve`, which divides a {anchorName explicitHalve}`Nat` by two and drops the remainder:
+وفي هذا {term "notation"}[الترميز]، تؤدّي {term "argument"}[وسائط] {term "pattern"}[النمط] {anchorTerm evenFancy}`+` أدوارًا مختلفة.
+فخلف الكواليس، يصبح الوسيط الأيسر ({anchorName evenFancy}`n` أعلاه) وسيطًا لعدد ما من أنماط {anchorName even}`Nat.succ`، ويحدّد الوسيط الأيمن ({anchorTerm evenFancy}`1` أعلاه) عدد مرات إحاطة النمط بـ {anchorName even}`Nat.succ`.
+فالأنماط الصريحة في {anchorName explicitHalve}`halve`، التي تقسم عددًا من النوع {anchorName explicitHalve}`Nat` على اثنين وتُهمل {term "remainder"}[الباقي]:
 
 ```anchor explicitHalve
 def halve : Nat → Nat
@@ -431,7 +438,7 @@ def halve : Nat → Nat
   | Nat.succ (Nat.succ n) => halve n + 1
 ```
 
-can be replaced by numeric literals and {anchorTerm halve}`+`:
+يمكن الاستعاضة عنها بأعداد حرفية و {anchorTerm halve}`+`:
 
 ```anchor halve
 def halve : Nat → Nat
@@ -440,15 +447,15 @@ def halve : Nat → Nat
   | n + 2 => halve n + 1
 ```
 
-Behind the scenes, both definitions are completely equivalent.
-Remember: {anchorTerm halve}`halve n + 1` is equivalent to {anchorTerm halveParens}`(halve n) + 1`, not {anchorTerm halveParens}`halve (n + 1)`.
+وخلف الكواليس، التعريفان متكافئان تمامًا.
+تذكّر: {anchorTerm halve}`halve n + 1` مكافئ لـ {anchorTerm halveParens}`(halve n) + 1`، لا لـ {anchorTerm halveParens}`halve (n + 1)`.
 
 :::
 
 :::paragraph
 
-When using this syntax, the second argument to {anchorTerm halveFlippedPat}`+` should always be a literal {anchorName halveFlippedPat}`Nat`.
-Even though addition is commutative, flipping the arguments in a pattern can result in errors like the following:
+عند استعمال هذه {term "syntax"}[الصياغة]، ينبغي أن يكون {term "argument"}[الوسيط] الثاني لـ {anchorTerm halveFlippedPat}`+` دائمًا عددًا حرفيًا من النوع {anchorName halveFlippedPat}`Nat`.
+فمع أن {term "addition"}[الجمع] {term "commutativity"}[إبدالي]، فإن تبديل الوسيطين في نمط قد يؤدّي إلى أخطاء مثل الآتي:
 
 ```anchor halveFlippedPat
 def halve : Nat → Nat
@@ -462,21 +469,22 @@ Invalid pattern(s): `n` is an explicit pattern variable, but it only occurs in p
   .(Nat.add 2 n)
 ```
 
-This restriction enables Lean to transform all uses of the {anchorTerm halveFlippedPat}`+` notation in a pattern into uses of the underlying {anchorName even}`Nat.succ`, keeping the language simpler behind the scenes.
+ويتيح هذا {term "restriction"}[القيد] لـ Lean تحويل كل استعمالات {term "notation"}[الترميز] {anchorTerm halveFlippedPat}`+` في نمط إلى استعمالات لـ {anchorName even}`Nat.succ` الأساسي، مما يُبقي اللغة أبسط خلف الكواليس.
 
 :::
 
-# Anonymous Functions
+# الدوال المجهولة
 %%%
 tag := "anonymous-functions"
+file := "anonymous-functions"
 %%%
 
 :::paragraph
 
-Functions in Lean need not be defined at the top level.
-As expressions, functions are produced with the {kw}`fun` syntax.
-Function expressions begin with the keyword {kw}`fun`, followed by one or more parameters, which are separated from the return expression using {lit}`=>`.
-For instance, a function that adds one to a number can be written:
+لا يلزم أن تُعرَّف {term "function"}[الدوال] في Lean في {term "top-level"}[المستوى الأعلى].
+فالدوال، بوصفها {term "expression"}[تعابير]، تُنتَج بصياغة {kw}`fun`.
+تبدأ تعابير الدوال {term "keyword"}[بالكلمة المفتاحية] {kw}`fun`، يليها {term "parameter"}[معامل] واحد أو أكثر، تفصلها عن تعبير الإرجاع {lit}`=>`.
+فمثلًا، يمكن كتابة دالة تضيف واحدًا إلى عدد هكذا:
 
 ```anchor incr
 #check fun x => x + 1
@@ -486,7 +494,7 @@ For instance, a function that adds one to a number can be written:
 fun x => x + 1 : Nat → Nat
 ```
 
-Type annotations are written the same way as on {kw}`def`, using parentheses and colons:
+وتُكتب {term "type annotation"}[التصريحات بالنوع] بالطريقة نفسها كما في {kw}`def`، باستعمال {term "parentheses"}[الأقواس الهلالية] و{term "colon"}[النقطتين]:
 
 ```anchor incrInt
 #check fun (x : Int) => x + 1
@@ -497,7 +505,7 @@ Type annotations are written the same way as on {kw}`def`, using parentheses and
 fun x => x + 1 : Int → Int
 ```
 
-Similarly, implicit parameters may be written with curly braces:
+وبالمثل، يمكن كتابة {term "parameter"}[المعاملات] الضمنية بين {term "curly braces"}[أقواس معقوصة]:
 
 ```anchor identLambda
 #check fun {α : Type} (x : α) => x
@@ -507,15 +515,15 @@ Similarly, implicit parameters may be written with curly braces:
 fun {α} x => x : {α : Type} → α → α
 ```
 
-This style of anonymous function expression is often referred to as a _lambda expression_, because the typical notation used in mathematical descriptions of programming languages uses the Greek letter λ (lambda) where Lean has the keyword {kw}`fun`.
-Even though Lean does permit {kw}`λ` to be used instead of {kw}`fun`, it is most common to write {kw}`fun`.
+وكثيرًا ما يُسمّى هذا الأسلوب من تعابير {term "anonymous function"}[الدوال المجهولة] _{term "lambda expression"}[تعبير لامدا]_ (lambda expression)، لأن {term "notation"}[الترميز] المعتاد في الأوصاف الرياضية للغات البرمجة يستعمل الحرف اليوناني λ (لامدا) حيث يستعمل Lean {term "keyword"}[الكلمة المفتاحية] {kw}`fun`.
+ومع أن Lean يسمح باستعمال {kw}`λ` بدلًا من {kw}`fun`، فالأشيع كتابة {kw}`fun`.
 
 :::
 
 :::paragraph
 
-Anonymous functions also support the multiple-pattern style used in {kw}`def`.
-For instance, a function that returns the predecessor of a natural number if it exists can be written:
+وتدعم {term "anonymous function"}[الدوال المجهولة] أيضًا أسلوب الأنماط المتعدّدة المستعمل في {kw}`def`.
+فمثلًا، يمكن كتابة دالة تُرجع {term "predecessor"}[سابق] عدد طبيعي إن وُجد هكذا:
 
 ```anchor predHuh
 #check fun
@@ -531,15 +539,15 @@ fun x =>
   | n.succ => some n : Nat → Option Nat
 ```
 
-Note that Lean's own description of the function has a named argument and a {kw}`match` expression.
-Many of Lean's convenient syntactic shorthands are expanded to simpler syntax behind the scenes, and the abstraction sometimes leaks.
+لاحظ أن وصف Lean نفسه للدالة يتضمّن {term "argument"}[وسيطًا] مسمّى و{term "expression"}[تعبير] {kw}`match`.
+فكثير من الاختصارات الصياغية المريحة في Lean تُوسَّع خلف الكواليس إلى صياغة أبسط، و{term "abstraction"}[التجريد] يتسرّب أحيانًا.
 
 :::
 
 :::paragraph
 
-Definitions using {kw}`def` that take arguments may be rewritten as function expressions.
-For instance, a function that doubles its argument can be written as follows:
+ويمكن إعادة كتابة التعريفات بـ {kw}`def` التي تأخذ {term "argument"}[وسائط] على شكل تعابير دوال.
+فمثلًا، يمكن كتابة دالة تضاعف وسيطها كما يأتي:
 
 ```anchor doubleLambda
 def double : Nat → Nat := fun
@@ -548,18 +556,18 @@ def double : Nat → Nat := fun
 ```
 
 
-When an anonymous function is very simple, like {anchorEvalStep incrSteps 0}`fun x => x + 1`, the syntax for creating the function can be fairly verbose.
-In that particular example, six non-whitespace characters are used to introduce the function, and its body consists of only three non-whitespace characters.
-For these simple cases, Lean provides a shorthand.
-In an expression surrounded by parentheses, a centered dot character {anchorTerm incrSteps}`·` can stand for a parameter, and the expression inside the parentheses becomes the function's body.
-That particular function can also be written {anchorEvalStep incrSteps 1}`(· + 1)`.
+حين تكون {term "anonymous function"}[الدالة المجهولة] بسيطة جدًا، مثل {anchorEvalStep incrSteps 0}`fun x => x + 1`، قد تكون صياغة إنشاء الدالة مطوَّلة إلى حدّ ما.
+ففي هذا المثال بالذات، تُستعمل ستة {term "character"}[محارف] غير فارغة لإدخال الدالة، ولا يتألّف متنها إلا من ثلاثة محارف غير فارغة.
+ولهذه الحالات البسيطة، يوفّر Lean {term "shorthand"}[اختصارًا].
+ففي {term "expression"}[تعبير] محاط {term "parentheses"}[بأقواس هلالية]، يمكن لمحرف النقطة الوسطى {anchorTerm incrSteps}`·` أن يمثّل {term "parameter"}[معاملًا]، ويصبح التعبير داخل الأقواس متن الدالة.
+فيمكن أيضًا كتابة هذه الدالة بالذات {anchorEvalStep incrSteps 1}`(· + 1)`.
 :::
 
 :::paragraph
 
-The centered dot always creates a function out of the _closest_ surrounding set of parentheses.
-For instance, {anchorEvalStep funPair 0}`(· + 5, 3)` is a function that returns a pair of numbers, while {anchorEvalStep pairFun 0}`((· + 5), 3)` is a pair of a function and a number.
-If multiple dots are used, then they become parameters from left to right:
+تُنشئ النقطة الوسطى دائمًا دالة من زوج {term "parentheses"}[الأقواس] المحيط _الأقرب_ إليها.
+فمثلًا، {anchorEvalStep funPair 0}`(· + 5, 3)` دالة تُرجع {term "pair"}[زوجًا] من الأعداد، بينما {anchorEvalStep pairFun 0}`((· + 5), 3)` زوج من دالة وعدد.
+وإذا استُعملت عدّة نقاط، فإنها تصبح {term "parameter"}[معاملات] من اليسار إلى اليمين:
 
 ```anchorEvalSteps twoDots
 (· , ·) 1 2
@@ -569,14 +577,14 @@ If multiple dots are used, then they become parameters from left to right:
 (1, 2)
 ```
 
-Anonymous functions can be applied in precisely the same way as functions defined using {kw}`def` or {kw}`let`.
-The command {anchor applyLambda}`#eval (fun x => x + x) 5` results in:
+ويمكن تطبيق {term "anonymous function"}[الدوال المجهولة] بالطريقة نفسها تمامًا التي تُطبَّق بها الدوال المعرَّفة بـ {kw}`def` أو {kw}`let`.
+فـ{term "command"}[الأمر] {anchor applyLambda}`#eval (fun x => x + x) 5` يعطي:
 
 ```anchorInfo applyLambda
 10
 ```
 
-while {anchor applyCdot}`#eval (· * 2) 5` results in:
+بينما يعطي {anchor applyCdot}`#eval (· * 2) 5`:
 
 ```anchorInfo applyCdot
 10
@@ -584,26 +592,27 @@ while {anchor applyCdot}`#eval (· * 2) 5` results in:
 
 :::
 
-# Namespaces
+# فضاءات الأسماء
 %%%
 tag := "namespaces"
+file := "namespaces"
 %%%
 
-Each name in Lean occurs in a _namespace_, which is a collection of names.
-Names are placed in namespaces using {lit}`.`, so {anchorName fragments}`List.map` is the name {anchorName fragments}`map` in the {lit}`List` namespace.
-Names in different namespaces do not conflict with each other, even if they are otherwise identical.
-This means that {anchorName fragments}`List.map` and {anchorName fragments}`Array.map` are different names.
-Namespaces may be nested, so {lit}`Project.Frontend.User.loginTime` is the name {lit}`loginTime` in the nested namespace {lit}`Project.Frontend.User`.
+يقع كل اسم في Lean في _{term "namespace"}[فضاء أسماء]_ (namespace)، وهو مجموعة من الأسماء.
+تُوضَع الأسماء في فضاءات الأسماء باستعمال {lit}`.`، فـ {anchorName fragments}`List.map` هو الاسم {anchorName fragments}`map` في فضاء الأسماء {lit}`List`.
+والأسماء في فضاءات أسماء مختلفة لا تتعارض فيما بينها، حتى لو كانت متطابقة فيما عدا ذلك.
+وهذا يعني أن {anchorName fragments}`List.map` و {anchorName fragments}`Array.map` اسمان مختلفان.
+ويمكن أن تكون فضاءات الأسماء متداخلة، فـ {lit}`Project.Frontend.User.loginTime` هو الاسم {lit}`loginTime` في فضاء الأسماء المتداخل {lit}`Project.Frontend.User`.
 
 :::paragraph
-Names can be directly defined within a namespace.
-For instance, the name {anchorName fragments}`double` can be defined in the {anchorName even}`Nat` namespace:
+يمكن تعريف الأسماء مباشرةً داخل {term "namespace"}[فضاء أسماء].
+فمثلًا، يمكن تعريف الاسم {anchorName fragments}`double` في فضاء الأسماء {anchorName even}`Nat`:
 
 ```anchor NatDouble
 def Nat.double (x : Nat) : Nat := x + x
 ```
 
-Because {anchorName even}`Nat` is also the name of a type, dot notation is available to call {anchorName fragments}`Nat.double` on expressions with type {anchorName even}`Nat`:
+ولأن {anchorName even}`Nat` هو أيضًا اسم {term "type"}[نوع]، فإن {term "dot notation"}[التدوين النقطي] متاح لاستدعاء {anchorName fragments}`Nat.double` على تعابير من النوع {anchorName even}`Nat`:
 
 ```anchor NatDoubleFour
 #eval (4 : Nat).double
@@ -617,8 +626,8 @@ Because {anchorName even}`Nat` is also the name of a type, dot notation is avail
 
 :::paragraph
 
-In addition to defining names directly in a namespace, a sequence of declarations can be placed in a namespace using the {kw}`namespace` and {kw}`end` commands.
-For instance, this defines {anchorName NewNamespace}`triple` and {anchorName NewNamespace}`quadruple` in the namespace {lit}`NewNamespace`:
+وإلى جانب تعريف الأسماء مباشرةً في {term "namespace"}[فضاء أسماء]، يمكن وضع سلسلة من {term "declaration"}[التصريحات] في فضاء أسماء باستعمال {term "command"}[الأمرين] {kw}`namespace` و {kw}`end`.
+فمثلًا، يعرّف هذا {anchorName NewNamespace}`triple` و {anchorName NewNamespace}`quadruple` في فضاء الأسماء {lit}`NewNamespace`:
 
 ```anchor NewNamespace
 namespace NewNamespace
@@ -627,7 +636,7 @@ def quadruple (x : Nat) : Nat := 2 * x + 2 * x
 end NewNamespace
 ```
 
-To refer to them, prefix their names with {lit}`NewNamespace.`:
+وللإشارة إليهما، ضع قبل اسميهما {term "prefix"}[السابقة] {lit}`NewNamespace.`:
 
 ```anchor tripleNamespace
 #check NewNamespace.triple
@@ -649,9 +658,9 @@ NewNamespace.quadruple (x : Nat) : Nat
 :::
 
 :::paragraph
-Namespaces may be _opened_, which allows the names in them to be used without explicit qualification.
-Writing {kw}`open` {lit}`MyNamespace `{kw}`in` before an expression causes the contents of {lit}`MyNamespace` to be available in the expression.
-For example, {anchorName quadrupleOpenDef}`timesTwelve` uses both {anchorName quadrupleOpenDef}`quadruple` and {anchorName quadrupleOpenDef}`triple` after opening {anchorTerm NewNamespace}`NewNamespace`:
+ويمكن _{term "open (namespace)"}[فتح]_ فضاءات الأسماء، مما يتيح استعمال الأسماء التي فيها دون تأهيل صريح.
+فكتابة {kw}`open` {lit}`MyNamespace `{kw}`in` قبل {term "expression"}[تعبير] تجعل محتويات {lit}`MyNamespace` متاحة في التعبير.
+فمثلًا، تستعمل {anchorName quadrupleOpenDef}`timesTwelve` كلًّا من {anchorName quadrupleOpenDef}`quadruple` و {anchorName quadrupleOpenDef}`triple` بعد فتح {anchorTerm NewNamespace}`NewNamespace`:
 
 ```anchor quadrupleOpenDef
 def timesTwelve (x : Nat) :=
@@ -662,9 +671,9 @@ def timesTwelve (x : Nat) :=
 :::
 
 :::paragraph
-Namespaces can also be opened prior to a command.
-This allows all parts of the command to refer to the contents of the namespace, rather than just a single expression.
-To do this, place the {kw}`open`﻿{lit}` ... `{kw}`in` prior to the command.
+ويمكن أيضًا فتح فضاءات الأسماء قبل {term "command"}[أمر].
+وهذا يتيح لكل أجزاء الأمر الإشارة إلى محتويات فضاء الأسماء، لا لتعبير واحد فقط.
+ولفعل ذلك، ضع {kw}`open`﻿{lit}` ... `{kw}`in` قبل الأمر.
 
 ```anchor quadrupleNamespaceOpen
 open NewNamespace in
@@ -675,20 +684,21 @@ open NewNamespace in
 NewNamespace.quadruple (x : Nat) : Nat
 ```
 
-Function signatures show the name's full namespace.
-Namespaces may additionally be opened for _all_ following commands for the rest of the file.
-To do this, simply omit the {kw}`in` from a top-level usage of {kw}`open`.
+وتُظهر {term "type signature"}[بصمات] الدوال فضاء الأسماء الكامل للاسم.
+ويمكن إضافةً إلى ذلك فتح فضاءات الأسماء لـ _كل_ الأوامر اللاحقة حتى نهاية الملف.
+ولفعل ذلك، يكفي حذف {kw}`in` من استعمال {kw}`open` في {term "top-level"}[المستوى الأعلى].
 
 :::
 
 # {lit}`if let`
 %%%
 tag := "if-let"
+file := "if-let"
 %%%
 
 :::paragraph
-When consuming values that have a sum type, it is often the case that only a single constructor is of interest.
-For example, given this type that represents a subset of Markdown inline elements:
+عند استهلاك {term "value"}[قيم] من {term "sum type"}[نوع مجموع]، كثيرًا ما يكون {term "constructor"}[مُنشئ] واحد فقط هو موضع الاهتمام.
+فمثلًا، إذا كان لدينا هذا النوع الذي يمثّل {term "subset"}[مجموعة جزئية] من العناصر السطرية في Markdown:
 
 ```anchor Inline
 inductive Inline : Type where
@@ -698,7 +708,7 @@ inductive Inline : Type where
   | strong : Inline → Inline
 ```
 
-a function that recognizes string elements and extracts their contents can be written:
+فيمكن كتابة {term "function"}[دالة] تتعرّف على عناصر {term "string"}[السلاسل النصية] وتستخرج محتوياتها هكذا:
 
 ```anchor inlineStringHuhMatch
 def Inline.string? (inline : Inline) : Option String :=
@@ -710,7 +720,7 @@ def Inline.string? (inline : Inline) : Option String :=
 :::
 
 :::paragraph
-An alternative way of writing this function's body uses {kw}`if` together with {kw}`let`:
+وثمة طريقة بديلة لكتابة متن هذه الدالة تستعمل {kw}`if` مع {kw}`let`:
 
 ```anchor inlineStringHuh
 def Inline.string? (inline : Inline) : Option String :=
@@ -719,39 +729,40 @@ def Inline.string? (inline : Inline) : Option String :=
   else none
 ```
 
-This is very much like the pattern-matching {kw}`let` syntax.
-The difference is that it can be used with sum types, because a fallback is provided in the {kw}`else` case.
-In some contexts, using {kw}`if let` instead of {kw}`match` can make code easier to read.
+وهذا يشبه كثيرًا صياغة {kw}`let` بمطابقة الأنماط.
+والفرق أنه يمكن استعماله مع {term "sum type"}[أنواع المجموع]، لأن بديلًا احتياطيًا يُعطى في حالة {kw}`else`.
+وفي بعض السياقات، قد يسهّل استعمال {kw}`if let` بدلًا من {kw}`match` قراءة الشفرة.
 
 :::
 
-# Positional Structure Arguments
+# وسائط البنى الموضعية
 %%%
 tag := "positional-structure-arguments"
+file := "positional-structure-arguments"
 %%%
 
-The {ref "structures"}[section on structures] presents two ways of constructing structures:
- 1. The constructor can be called directly, as in {anchorTerm pointCtor}`Point.mk 1 2`.
- 2. Brace notation can be used, as in {anchorTerm pointBraces}`{ x := 1, y := 2 }`.
+يعرض {ref "structures"}[القسم الخاص بالبنى] طريقتين لبناء {term "structure"}[البنى]:
+ 1. يمكن استدعاء {term "constructor"}[المُنشئ] مباشرةً، كما في {anchorTerm pointCtor}`Point.mk 1 2`.
+ 2. يمكن استعمال ترميز {term "curly braces"}[الأقواس المعقوصة]، كما في {anchorTerm pointBraces}`{ x := 1, y := 2 }`.
 
-In some contexts, it can be convenient to pass arguments positionally, rather than by name, but without naming the constructor directly.
-For instance, defining a variety of similar structure types can help keep domain concepts separate, but the natural way to read the code may treat each of them as being essentially a tuple.
-In these contexts, the arguments can be enclosed in angle brackets {lit}`⟨` and {lit}`⟩`.
-A {anchorName pointBraces}`Point` can be written {anchorTerm pointPos}`⟨1, 2⟩`.
-Be careful!
-Even though they look like the less-than sign {lit}`<` and greater-than sign {lit}`>`, these brackets are different.
-They can be input using {lit}`\<` and {lit}`\>`, respectively.
+وفي بعض السياقات، قد يكون من المريح تمرير {term "argument"}[الوسائط] {term "positional argument"}[بمواضعها]، لا بأسمائها، ولكن دون تسمية المُنشئ مباشرةً.
+فمثلًا، قد يساعد تعريف أنواع بنى متشابهة متنوّعة على إبقاء مفاهيم {term "domain"}[المجال] منفصلة، لكن الطريقة الطبيعية لقراءة الشفرة قد تعامل كلًّا منها على أنه في جوهره {term "tuple"}[صف].
+وفي هذه السياقات، يمكن إحاطة الوسائط {term "angle brackets"}[بالأقواس الزاوية] {lit}`⟨` و {lit}`⟩`.
+فيمكن كتابة {anchorName pointBraces}`Point` على الشكل {anchorTerm pointPos}`⟨1, 2⟩`.
+احذر!
+فمع أنها تشبه علامة «أصغر من» {lit}`<` وعلامة «أكبر من» {lit}`>`، فهذه الأقواس مختلفة.
+ويمكن إدخالها بكتابة {lit}`\<` و {lit}`\>` على الترتيب.
 
 :::paragraph
-Just as with the brace notation for named constructor arguments, this positional syntax can only be used in a context where Lean can determine the structure's type, either from a type annotation or from other type information in the program.
-For instance, {anchorTerm pointPosEvalNoType}`#eval ⟨1, 2⟩` yields the following error:
+وكما في ترميز {term "curly braces"}[الأقواس المعقوصة] لوسائط المُنشئ المسمّاة، لا يمكن استعمال هذه الصياغة الموضعية إلا في سياق يستطيع فيه Lean تحديد {term "type"}[نوع] {term "structure"}[البنية]، إما من {term "type annotation"}[تصريح بالنوع] وإما من معلومات أنواع أخرى في البرنامج.
+فمثلًا، يعطي {anchorTerm pointPosEvalNoType}`#eval ⟨1, 2⟩` الخطأ الآتي:
 
 ```anchorError pointPosEvalNoType
 Invalid `⟨...⟩` notation: The expected type of this term could not be determined
 ```
 
-This error occurs because there is no type information available.
-Adding an annotation, such as in {anchorTerm pointPosWithType}`#eval (⟨1, 2⟩ : Point)`, solves the problem:
+ويقع هذا الخطأ لأنه لا تتوافر أي معلومات عن النوع.
+وإضافة تصريح بالنوع، كما في {anchorTerm pointPosWithType}`#eval (⟨1, 2⟩ : Point)`، تحلّ المشكلة:
 
 ```anchorInfo pointPosWithType
 { x := 1.000000, y := 2.000000 }
@@ -759,21 +770,22 @@ Adding an annotation, such as in {anchorTerm pointPosWithType}`#eval (⟨1, 2⟩
 
 :::
 
-# String Interpolation
+# استيفاء السلاسل النصية
 %%%
 tag := "string-interpolation"
+file := "string-interpolation"
 %%%
 
 :::paragraph
-In Lean, prefixing a string with {kw}`s!` triggers _interpolation_, where expressions contained in curly braces inside the string are replaced with their values.
-This is similar to {python}`f`-strings in Python and {CSharp}`$`-prefixed strings in C#.
-For instance,
+في Lean، يؤدّي وضع {kw}`s!` قبل {term "string"}[سلسلة نصية] إلى _{term "string interpolation"}[الاستيفاء]_ (interpolation)، حيث تُوضَع {term "value"}[قيم] {term "expression"}[التعابير] الموجودة بين {term "curly braces"}[أقواس معقوصة] داخل السلسلة النصية مكانها.
+وهذا يشبه سلاسل {python}`f` النصية في Python والسلاسل النصية المسبوقة بـ {CSharp}`$` في C#.
+فمثلًا،
 
 ```anchor interpolation
 #eval s!"three fives is {NewNamespace.triple 5}"
 ```
 
-yields the output
+يعطي {term "output"}[المُخرَج]
 
 ```anchorInfo interpolation
 "three fives is 15"
@@ -782,14 +794,14 @@ yields the output
 :::
 
 :::paragraph
-Not all expressions can be interpolated into a string.
-For instance, attempting to interpolate a function results in an error.
+ليست كل {term "expression"}[التعابير] قابلة للاستيفاء في {term "string"}[سلسلة نصية].
+فمثلًا، محاولة استيفاء {term "function"}[دالة] تؤدّي إلى خطأ.
 
 ```anchor interpolationOops
 #check s!"three fives is {NewNamespace.triple}"
 ```
 
-yields the error
+يعطي الخطأ
 
 ```anchorError interpolationOops
 failed to synthesize instance of type class
@@ -798,8 +810,8 @@ failed to synthesize instance of type class
 Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
 ```
 
-This is because there is no standard way to convert functions into strings.
-Just as the compiler maintains a table that describes how to display the result of evaluating expressions of various types, it maintains a table that describes how to convert values of various types into strings.
-The message {lit}`failed to synthesize instance` means that the Lean compiler didn't find an entry in this table for the given type.
-The chapter on {ref "type-classes"}[type classes] describes this mechanism in more detail, including the means of adding new entries to the table.
+وذلك لأنه لا توجد طريقة قياسية لتحويل الدوال إلى سلاسل نصية.
+وكما يحتفظ {term "compiler"}[المترجم] بجدول يصف كيفية عرض نتيجة {term "evaluation"}[تقييم] تعابير من أنواع مختلفة، فإنه يحتفظ بجدول يصف كيفية تحويل {term "value"}[قيم] من أنواع مختلفة إلى سلاسل نصية.
+والرسالة {lit}`failed to synthesize instance` تعني أن مترجم Lean لم يجد في هذا الجدول مدخلًا للنوع المعطى.
+ويشرح الفصل الخاص {ref "type-classes"}[بفئات الأنواع] هذه الآلية بمزيد من التفصيل، بما في ذلك طرق إضافة مدخلات جديدة إلى الجدول.
 :::

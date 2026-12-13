@@ -14,35 +14,37 @@ set_option verso.exampleModule "FelineLib"
 
 example_module Examples.Cat
 
-#doc (Manual) "Worked Example: {lit}`cat`" =>
+#doc (Manual) "مثال تطبيقي: {lit}`cat`" =>
 %%%
 tag := "example-cat"
+file := "example-cat"
 %%%
 
-The standard Unix utility {lit}`cat` takes a number of command-line options, followed by zero or more input files.
-If no files are provided, or if one of them is a dash ({lit}`-`), then it takes the standard input as the corresponding input instead of reading a file.
-The contents of the inputs are written, one after the other, to the standard output.
-If a specified input file does not exist, this is noted on standard error, but {lit}`cat` continues concatenating the remaining inputs.
-A non-zero exit code is returned if any of the input files do not exist.
+تأخذ الأداة المعيارية {lit}`cat` في Unix عددًا من خيارات {term "command line"}[سطر الأوامر]، يليها صفر أو أكثر من {term "file"}[ملفات] {term "input"}[المُدخَل].
+فإذا لم تُعطَ أي ملفات، أو إذا كان أحدها شَرطة ({lit}`-`)، فإنها تأخذ {term "standard input"}[الدخل القياسي] مُدخَلًا مقابلًا بدلًا من قراءة ملف.
+وتُكتب محتويات المُدخَلات، واحدًا تلو الآخر، إلى {term "standard output"}[الخرج القياسي].
+وإذا كان ملف مُدخَل محدَّد غير موجود، يُذكر ذلك على {term "standard error"}[الخطأ القياسي]، لكن {lit}`cat` تواصل {term "concatenation"}[وصل] المُدخَلات الباقية.
+ويُرجَع {term "exit code"}[رمز خروج] غير صفري إذا كان أيٌّ من ملفات المُدخَل غير موجود.
 
-This section describes a simplified version of {lit}`cat`, called {lit}`feline`.
-Unlike commonly-used versions of {lit}`cat`, {lit}`feline` has no command-line options for features such as numbering lines, indicating non-printing characters, or displaying help text.
-Furthermore, it cannot read more than once from a standard input that's associated with a terminal device.
+يصف هذا القسم نسخة مبسّطة من {lit}`cat`، تُسمّى {lit}`feline`.
+وعلى خلاف النسخ الشائعة الاستعمال من {lit}`cat`، ليس لـ {lit}`feline` خيارات سطر أوامر لميزات مثل ترقيم الأسطر، أو إظهار {term "character"}[المحارف] غير القابلة للطباعة، أو عرض نصّ المساعدة.
+وفوق ذلك، لا تستطيع القراءة أكثر من مرة من دخل قياسي مرتبط بجهاز طرفية.
 
-To get the most benefit from this section, follow along yourself.
-It's OK to copy-paste the code examples, but it's even better to type them in by hand.
-This makes it easier to learn the mechanical process of typing in code, recovering from mistakes, and interpreting feedback from the compiler.
+ولتحقيق أكبر فائدة من هذا القسم، تابِع بنفسك.
+لا بأس بنسخ أمثلة الشفرة ولصقها، لكن الأفضل كتابتها يدويًا.
+فهذا يسهّل تعلّم العملية الآلية لكتابة الشفرة، والتعافي من الأخطاء، وتفسير {term "feedback"}[التغذية الراجعة] من {term "compiler"}[المترجم].
 
-# Getting Started
+# البداية
 %%%
 tag := "example-cat-start"
+file := "example-cat-start"
 %%%
 
-The first step in implementing {lit}`feline` is to create a package and decide how to organize the code.
-In this case, because the program is so simple, all the code will be placed in {lit}`Main.lean`.
-The first step is to run {lit}`lake new feline`.
-Edit the Lakefile to remove the library, and delete the generated library code and the reference to it from {lit}`Main.lean`.
-Once this has been done, {lit}`lakefile.toml` should contain:
+الخطوة الأولى في {term "implementation"}[تنفيذ] {lit}`feline` إنشاء {term "package"}[حزمة] وتقرير طريقة تنظيم الشفرة.
+وفي هذه الحالة، لأن البرنامج بسيط جدًا، ستوضع الشفرة كلها في {lit}`Main.lean`.
+والخطوة الأولى تشغيل {lit}`lake new feline`.
+حرِّر ملف Lake لحذف {term "library"}[المكتبة]، واحذف شفرة المكتبة المولَّدة والإشارة إليها من {lit}`Main.lean`.
+وبعد ذلك، ينبغي أن يحتوي {lit}`lakefile.toml` على:
 
 ```plainFile "feline/1/lakefile.toml"
 name = "feline"
@@ -54,41 +56,43 @@ name = "feline"
 root = "Main"
 ```
 
-and {lit}`Main.lean` should contain something like:
+وأن يحتوي {lit}`Main.lean` على شيء مثل:
 ```plainFile "feline/1/Main.lean"
 def main : IO Unit :=
   IO.println s!"Hello, cats!"
 ```
-Alternatively, running {lit}`lake new feline exe` instructs {lit}`lake` to use a template that does not include a library section, making it unnecessary to edit the file.
+أو يمكن بدلًا من ذلك تشغيل {lit}`lake new feline exe`، الذي يوجّه {lit}`lake` إلى استعمال قالب لا يتضمّن قسم مكتبة، فلا يلزم تحرير الملف.
 
-Ensure that the code can be built by running {command feline1 "feline/1"}`lake build`.
+تأكّد من إمكان {term "build (verb/noun)"}[بناء] الشفرة بتشغيل {command feline1 "feline/1"}`lake build`.
 
 
-# Concatenating Streams
+# وصل الدفوق
 %%%
 tag := "example-cat-streams"
+file := "example-cat-streams"
 %%%
 
-Now that the basic skeleton of the program has been built, it's time to actually enter the code.
-A proper implementation of {lit}`cat` can be used with infinite IO streams, such as {lit}`/dev/random`, which means that it can't read its input into memory before outputting it.
-Furthermore, it should not work one character at a time, as this leads to frustratingly slow performance.
-Instead, it's better to read contiguous blocks of data all at once, directing the data to the standard output one block at a time.
+والآن بعد أن بُني الهيكل الأساسي للبرنامج، حان وقت كتابة الشفرة فعلًا.
+فالتنفيذ السليم لـ {lit}`cat` يمكن استعماله مع {term "stream"}[دفوق] IO لانهائية، مثل {lit}`/dev/random`، مما يعني أنه لا يستطيع قراءة مُدخَله إلى {term "memory"}[الذاكرة] قبل إخراجه.
+وفوق ذلك، لا ينبغي أن يعمل {term "character"}[محرفًا] محرفًا، لأن هذا يؤدّي إلى أداء بطيء بطئًا محبطًا.
+بل الأفضل قراءة كتل متّصلة من البيانات دفعةً واحدة، وتوجيه البيانات إلى الخرج القياسي كتلةً كتلة.
 
-The first step is to decide how big of a block to read.
-For the sake of simplicity, this implementation uses a conservative 20 kilobyte block.
-{anchorName bufsize}`USize` is analogous to {c}`size_t` in C—it's an unsigned integer type that is big enough to represent all valid array sizes.
+والخطوة الأولى تقرير حجم الكتلة التي تُقرأ.
+وللتبسيط، يستعمل هذا التنفيذ كتلة متحفّظة حجمها 20 كيلوبايت.
+و {anchorName bufsize}`USize` يناظر {c}`size_t` في C، فهو نوع {term "unsigned integer"}[أعداد صحيحة غير مؤشَّرة] كبير بما يكفي لتمثيل كل أحجام {term "array"}[المصفوفات] الصالحة.
 ```module (anchor:=bufsize)
 def bufsize : USize := 20 * 1024
 ```
 
 
-## Streams
+## الدفوق
 %%%
 tag := "streams"
+file := "streams"
 %%%
 
-The main work of {lit}`feline` is done by {anchorName dump}`dump`, which reads input one block at a time, dumping the result to standard output, until the end of the input has been reached.
-The end of the input is indicated by {anchorName dump}`read` returning an empty byte array:
+يقوم بالعمل الرئيسي في {lit}`feline` {anchorName dump}`dump`، التي تقرأ المُدخَل كتلةً كتلة، وتفرغ النتيجة إلى الخرج القياسي، حتى تبلغ نهاية المُدخَل.
+ويُشار إلى نهاية المُدخَل بأن تُرجع {anchorName dump}`read` {term "array"}[مصفوفة] {term "byte"}[بايتات] فارغة:
 ```module (anchor:=dump)
 partial def dump (stream : IO.FS.Stream) : IO Unit := do
   let buf ← stream.read bufsize
@@ -100,15 +104,15 @@ partial def dump (stream : IO.FS.Stream) : IO Unit := do
     dump stream
 ```
 
-The {anchorName dump}`dump` function is declared {anchorTerm dump}`partial`, because it calls itself recursively on input that is not immediately smaller than an argument.
-When a function is declared to be partial, Lean does not require a proof that it terminates.
-On the other hand, partial functions are also much less amenable to proofs of correctness, because allowing infinite loops in Lean's logic would make it unsound.
-However, there is no way to prove that {anchorName dump}`dump` terminates, because infinite input (such as from {lit}`/dev/random`) would mean that it does not, in fact, terminate.
-In cases like this, there is no alternative to declaring the function {anchorTerm dump}`partial`.
+يُصرَّح بالدالة {anchorName dump}`dump` على أنها {anchorTerm dump}`partial`، لأنها تستدعي نفسها عوديًا على مُدخَل ليس أصغر مباشرةً من وسيط.
+وحين يُصرَّح بأن دالة {term "partial function"}[جزئية]، لا يطلب Lean {term "proof"}[برهانًا] على أنها تنتهي.
+لكن من ناحية أخرى، الدوال الجزئية أقلّ طواعية بكثير لبراهين {term "correctness"}[الصحة]، لأن السماح {term "infinite loop"}[بالحلقات اللانهائية] في {term "logic"}[منطق] Lean سيجعله غير {term "soundness"}[سليم].
+غير أنه لا توجد طريقة لبرهنة أن {anchorName dump}`dump` تنتهي، لأن المُدخَل اللانهائي (كالآتي من {lit}`/dev/random`) سيعني أنها في الواقع لا تنتهي.
+وفي حالات كهذه، لا بديل عن التصريح بأن الدالة {anchorTerm dump}`partial`.
 
-The type {anchorName dump}`IO.FS.Stream` represents a POSIX stream.
-Behind the scenes, it is represented as a structure that has one field for each POSIX stream operation.
-Each operation is represented as an IO action that provides the corresponding operation:
+يمثّل النوع {anchorName dump}`IO.FS.Stream` {term "stream"}[دفقًا] من دفوق POSIX.
+وخلف الكواليس، يُمثَّل {term "structure"}[بنيةً] لها {term "field"}[حقل] لكل عملية من عمليات دفوق POSIX.
+وتُمثَّل كل عملية {term "IO action"}[بإجراء] IO يوفّر العملية المقابلة:
 
 ```anchor Stream (module := Examples.Cat)
 structure Stream where
@@ -120,27 +124,27 @@ structure Stream where
   isTty   : BaseIO Bool
 ```
 
-The type {anchorName Stream (module:=Examples.Cat)}`BaseIO` is a variant of {anchorName Stream (module:=Examples.Cat)}`IO` that rules out run-time errors.
-The Lean compiler contains {anchorName Stream (module:=Examples.Cat)}`IO` actions (such as {anchorName dump}`IO.getStdout`, which is called in {anchorName dump}`dump`) to get streams that represent standard input, standard output, and standard error.
-These are {anchorName Stream (module:=Examples.Cat)}`IO` actions rather than ordinary definitions because Lean allows these standard POSIX streams to be replaced in a process, which makes it easier to do things like capturing the output from a program into a string by writing a custom {anchorName dump}`IO.FS.Stream`.
+والنوع {anchorName Stream (module:=Examples.Cat)}`BaseIO` صيغة من {anchorName Stream (module:=Examples.Cat)}`IO` تستبعد أخطاء {term "runtime"}[وقت التنفيذ].
+ويتضمّن مترجم Lean إجراءات {anchorName Stream (module:=Examples.Cat)}`IO` (مثل {anchorName dump}`IO.getStdout`، التي تُستدعى في {anchorName dump}`dump`) للحصول على دفوق تمثّل الدخل القياسي والخرج القياسي والخطأ القياسي.
+وهي إجراءات {anchorName Stream (module:=Examples.Cat)}`IO` لا تعريفات عادية لأن Lean يسمح باستبدال دفوق POSIX المعيارية هذه في عملية ما، مما يسهّل أمورًا مثل التقاط مُخرَجات برنامج في سلسلة نصية بكتابة {anchorName dump}`IO.FS.Stream` مخصّص.
 
-The control flow in {anchorName dump}`dump` is essentially a {lit}`while` loop.
-When {anchorName dump}`dump` is called, if the stream has reached the end of the file, {anchorTerm dump}`pure ()` terminates the function by returning the constructor for {anchorName dump}`Unit`.
-If the stream has not yet reached the end of the file, one block is read, and its contents are written to {anchorName dump}`stdout`, after which {anchorName dump}`dump` calls itself directly.
-The recursive calls continue until {anchorTerm dump}`stream.read` returns an empty byte array, which indicates the end of the file.
+و{term "control flow"}[مجرى التحكّم] في {anchorName dump}`dump` هو في جوهره حلقة {lit}`while`.
+فحين تُستدعى {anchorName dump}`dump`، إذا كان الدفق قد بلغ نهاية الملف، فإن {anchorTerm dump}`pure ()` تُنهي الدالة بإرجاع {term "constructor"}[مُنشئ] {anchorName dump}`Unit`.
+وإذا لم يبلغ الدفق نهاية الملف بعد، تُقرأ كتلة واحدة، وتُكتب محتوياتها إلى {anchorName dump}`stdout`، ثم تستدعي {anchorName dump}`dump` نفسها مباشرةً.
+وتستمرّ {term "recursive call"}[الاستدعاءات العودية] حتى تُرجع {anchorTerm dump}`stream.read` مصفوفة بايتات فارغة، مما يدلّ على نهاية الملف.
 
-When an {kw}`if` expression occurs as a statement in a {kw}`do`, as in {anchorName dump}`dump`, each branch of the {kw}`if` is implicitly provided with a {kw}`do`.
-In other words, the sequence of steps following the {kw}`else` are treated as a sequence of {anchorName dump}`IO` actions to be executed, just as if they had a {kw}`do` at the beginning.
-Names introduced with {kw}`let` in the branches of the {kw}`if` are visible only in their own branches, and are not in scope outside of the {kw}`if`.
+وحين يظهر {term "expression"}[تعبير] {kw}`if` {term "statement (programming)"}[تعليمةً] في {kw}`do`، كما في {anchorName dump}`dump`، يُزوَّد كل {term "branch"}[فرع] من {kw}`if` ضمنيًا بـ {kw}`do`.
+بعبارة أخرى، تُعامَل سلسلة الخطوات التي تلي {kw}`else` على أنها سلسلة من إجراءات {anchorName dump}`IO` يجب تنفيذها، تمامًا كما لو كان في بدايتها {kw}`do`.
+والأسماء المُدخَلة بـ {kw}`let` في فروع {kw}`if` مرئية في فروعها فقط، وليست في {term "scope"}[النطاق] خارج {kw}`if`.
 
-There is no danger of running out of stack space while calling {anchorName dump}`dump` because the recursive call happens as the very last step in the function, and its result is returned directly rather than being manipulated or computed with.
-This kind of recursion is called _tail recursion_, and it is described in more detail {ref "tail-recursion"}[later in this book].
-Because the compiled code does not need to retain any state, the Lean compiler can compile the recursive call to a jump.
+ولا خطر من نفاد مساحة {term "stack"}[المكدّس] عند استدعاء {anchorName dump}`dump` لأن الاستدعاء العودي يحدث في آخر خطوة من الدالة تمامًا، وتُرجَع نتيجته مباشرةً بدلًا من معالجتها أو الحساب بها.
+ويُسمّى هذا النوع من العودية _{term "tail recursion"}[العودية الذيلية]_ (tail recursion)، ويُشرح بمزيد من التفصيل {ref "tail-recursion"}[لاحقًا في هذا الكتاب].
+ولأن الشفرة المترجَمة لا تحتاج إلى الاحتفاظ بأي {term "state"}[حالة]، يستطيع مترجم Lean ترجمة الاستدعاء العودي إلى قفزة.
 
-If {lit}`feline` only redirected standard input to standard output, then {anchorName dump}`dump` would be sufficient.
-However, it also needs to be able to open files that are provided as command-line arguments and emit their contents.
-When its argument is the name of a file that exists, {anchorName fileStream}`fileStream` returns a stream that reads the file's contents.
-When the argument is not a file, {anchorName fileStream}`fileStream` emits an error and returns {anchorName fileStream}`none`.
+ولو كانت {lit}`feline` تكتفي بإعادة توجيه الدخل القياسي إلى الخرج القياسي، لكفت {anchorName dump}`dump`.
+لكنها تحتاج أيضًا إلى القدرة على فتح الملفات المعطاة {term "command-line argument"}[وسائطَ في سطر الأوامر] وإخراج محتوياتها.
+فحين يكون وسيطها اسم ملف موجود، تُرجع {anchorName fileStream}`fileStream` دفقًا يقرأ محتويات الملف.
+وحين لا يكون الوسيط ملفًا، تُخرج {anchorName fileStream}`fileStream` خطأً وتُرجع {anchorName fileStream}`none`.
 ```module (anchor:=fileStream)
 def fileStream (filename : System.FilePath) : IO (Option IO.FS.Stream) := do
   let fileExists ← filename.pathExists
@@ -153,20 +157,21 @@ def fileStream (filename : System.FilePath) : IO (Option IO.FS.Stream) := do
     pure (some (IO.FS.Stream.ofHandle handle))
 ```
 
-Opening a file as a stream takes two steps.
-First, a file handle is created by opening the file in read mode.
-A Lean file handle tracks an underlying file descriptor.
-When there are no references to the file handle value, a finalizer closes the file descriptor.
-Second, the file handle is given the same interface as a POSIX stream using {anchorName fileStream}`IO.FS.Stream.ofHandle`, which fills each field of the {anchorName Names}`Stream` structure with the corresponding {anchorName fileStream}`IO` action that works on file handles.
+يتمّ فتح ملف بوصفه دفقًا في خطوتين.
+أولًا، يُنشأ {term "file handle"}[مقبض ملف] بفتح الملف في وضع القراءة.
+ومقبض الملف في Lean يتتبّع {term "file descriptor"}[واصف ملف] أساسيًا.
+وحين لا تبقى أي {term "reference"}[مراجع] إلى قيمة مقبض الملف، يغلق مُنهٍ (finalizer) واصف الملف.
+ثانيًا، يُعطى مقبض الملف {term "interface"}[الواجهة] نفسها التي لدفق POSIX باستعمال {anchorName fileStream}`IO.FS.Stream.ofHandle`، التي تملأ كل حقل من حقول البنية {anchorName Names}`Stream` بإجراء {anchorName fileStream}`IO` المقابل الذي يعمل على مقابض الملفات.
 
-## Handling Input
+## معالجة المُدخَل
 %%%
 tag := "handling-input"
+file := "handling-input"
 %%%
 
-The main loop of {lit}`feline` is another tail-recursive function, called {anchorName process}`process`.
-In order to return a non-zero exit code if any of the inputs could not be read, {anchorName process}`process` takes an argument {anchorName process}`exitCode` that represents the current exit code for the whole program.
-Additionally, it takes a list of input files to be processed.
+الحلقة الرئيسية في {lit}`feline` دالة أخرى {term "tail recursion"}[عودية ذيليًا]، تُسمّى {anchorName process}`process`.
+ولكي تُرجع {term "exit code"}[رمز خروج] غير صفري إذا تعذّرت قراءة أيٍّ من المُدخَلات، تأخذ {anchorName process}`process` {term "argument"}[وسيطًا] {anchorName process}`exitCode` يمثّل رمز الخروج الحالي للبرنامج كله.
+وإضافةً إلى ذلك، تأخذ {term "list"}[قائمة] بملفات المُدخَل التي يجب معالجتها.
 ```module (anchor:=process)
 def process (exitCode : UInt32) (args : List String) : IO UInt32 := do
   match args with
@@ -185,35 +190,36 @@ def process (exitCode : UInt32) (args : List String) : IO UInt32 := do
       process exitCode args
 ```
 
-Just as with {kw}`if`, each branch of a {kw}`match` that is used as a statement in a {kw}`do` is implicitly provided with its own {kw}`do`.
+وكما في {kw}`if`، يُزوَّد كل {term "branch"}[فرع] من {kw}`match` مستعمل {term "statement (programming)"}[تعليمةً] في {kw}`do` ضمنيًا بـ {kw}`do` خاص به.
 
-There are three possibilities.
-One is that no more files remain to be processed, in which case {anchorName process}`process` returns the error code unchanged.
-Another is that the specified filename is {anchorTerm process}`"-"`, in which case {anchorName process}`process` dumps the contents of the standard input and then processes the remaining filenames.
-The final possibility is that an actual filename was specified.
-In this case, {anchorName process}`fileStream` is used to attempt to open the file as a POSIX stream.
-Its argument is encased in {lit}`⟨ ... ⟩` because a {anchorName Names}`FilePath` is a single-field structure that contains a string.
-If the file could not be opened, it is skipped, and the recursive call to {anchorName process}`process` sets the exit code to {anchorTerm process}`1`.
-If it could, then it is dumped, and the recursive call to {anchorName process}`process` leaves the exit code unchanged.
+ثمة ثلاثة احتمالات.
+أحدها ألّا تبقى ملفات أخرى لمعالجتها، وفي هذه الحالة تُرجع {anchorName process}`process` رمز الخطأ دون تغيير.
+والآخر أن يكون اسم الملف المحدَّد {anchorTerm process}`"-"`، وفي هذه الحالة تفرغ {anchorName process}`process` محتويات الدخل القياسي ثم تعالج أسماء الملفات الباقية.
+والاحتمال الأخير أن يكون قد حُدِّد اسم ملف فعلي.
+وفي هذه الحالة، تُستعمل {anchorName process}`fileStream` لمحاولة فتح الملف دفقًا من دفوق POSIX.
+ويُحاط وسيطها بـ {lit}`⟨ ... ⟩` لأن {anchorName Names}`FilePath` {term "structure"}[بنية] ذات حقل واحد يحتوي على سلسلة نصية.
+فإذا تعذّر فتح الملف، يُتخطّى، ويجعل {term "recursive call"}[الاستدعاء العودي] لـ {anchorName process}`process` رمز الخروج {anchorTerm process}`1`.
+وإن أمكن فتحه، يُفرَغ، ويُبقي الاستدعاء العودي لـ {anchorName process}`process` رمز الخروج دون تغيير.
 
-{anchorName process}`process` does not need to be marked {kw}`partial` because it is structurally recursive.
-Each recursive call is provided with the tail of the input list, and all Lean lists are finite.
-Thus, {anchorName process}`process` does not introduce any non-termination.
+لا يلزم وسم {anchorName process}`process` بـ {kw}`partial` لأنها {term "structural recursion"}[عودية بنيويًا].
+فكل استدعاء عودي يُعطى {term "tail (of list)"}[ذيل] قائمة المُدخَل، وكل قوائم Lean منتهية.
+لذا لا تُدخل {anchorName process}`process` أي عدم {term "termination"}[انتهاء].
 
-## Main
+## الدالة الرئيسية
 %%%
 tag := "example-cat-main"
+file := "example-cat-main"
 %%%
 
-The final step is to write the {anchorName main}`main` action.
-Unlike prior examples, {anchorName main}`main` in {lit}`feline` is a function.
-In Lean, {anchorName main}`main` can have one of three types:
- * {anchorTerm Names}`main : IO Unit` corresponds to programs that cannot read their command-line arguments and always indicate success with an exit code of {anchorTerm Names}`0`,
- * {anchorTerm Names}`main : IO UInt32` corresponds to {c}`int main(void)` in C, for programs without arguments that return exit codes, and
- * {anchorTerm Names}`main : List String → IO UInt32` corresponds to {c}`int main(int argc, char **argv)` in C, for programs that take arguments and signal success or failure.
+الخطوة الأخيرة كتابة الإجراء {anchorName main}`main`.
+وعلى خلاف الأمثلة السابقة، {anchorName main}`main` في {lit}`feline` {term "function"}[دالة].
+ففي Lean، يمكن أن يكون لـ {anchorName main}`main` أحد ثلاثة أنواع:
+ * {anchorTerm Names}`main : IO Unit` يقابل البرامج التي لا تستطيع قراءة {term "command-line argument"}[وسائط سطر الأوامر] وتدلّ دائمًا على النجاح برمز الخروج {anchorTerm Names}`0`،
+ * {anchorTerm Names}`main : IO UInt32` يقابل {c}`int main(void)` في C، للبرامج التي لا وسائط لها وتُرجع رموز خروج، و
+ * {anchorTerm Names}`main : List String → IO UInt32` يقابل {c}`int main(int argc, char **argv)` في C، للبرامج التي تأخذ وسائط وتدلّ على النجاح أو الفشل.
 
-If no arguments were provided, {lit}`feline` should read from standard input as if it were called with a single {anchorTerm main}`"-"` argument.
-Otherwise, the arguments should be processed one after the other.
+فإذا لم تُعطَ أي وسائط، ينبغي أن تقرأ {lit}`feline` من الدخل القياسي كما لو استُدعيت بوسيط واحد {anchorTerm main}`"-"`.
+وإلا، فينبغي معالجة الوسائط واحدًا تلو الآخر.
 ```module (anchor:=main)
 def main (args : List String) : IO UInt32 :=
   match args with
@@ -221,50 +227,51 @@ def main (args : List String) : IO UInt32 :=
   | _ =>  process 0 args
 ```
 
-# Meow!
+# مياو!
 %%%
 tag := "example-cat-running"
+file := "example-cat-running"
 %%%
 
 :::paragraph
-To check whether {lit}`feline` works, the first step is to build it with {command feline2 "feline/2"}`lake build`.
-First off, when called without arguments, it should emit what it receives from standard input.
-Check that
+للتحقّق مما إذا كانت {lit}`feline` تعمل، الخطوة الأولى بناؤها بـ {command feline2 "feline/2"}`lake build`.
+أولًا، حين تُستدعى دون وسائط، ينبغي أن تُخرج ما تتلقّاه من الدخل القياسي.
+تحقّق من أن
 ```command feline2 "feline/2" (shell := true)
 echo "It works!" | lake exe feline
 ```
-emits {commandOut feline2}`echo "It works!" | lake exe feline`.
+يُخرج {commandOut feline2}`echo "It works!" | lake exe feline`.
 :::
 
 :::paragraph
-Secondly, when called with files as arguments, it should print them.
-If the file {lit}`test1.txt` contains
+ثانيًا، حين تُستدعى مع ملفات وسائطَ، ينبغي أن تطبعها.
+فإذا كان الملف {lit}`test1.txt` يحتوي على
 ```plainFile "feline/2/test1.txt"
 It's time to find a warm spot
 ```
 
-and {lit}`test2.txt` contains
+و {lit}`test2.txt` يحتوي على
 ```plainFile "feline/2/test2.txt"
 and curl up!
 ```
 
-then the command
+فإن الأمر
 
 {command feline2 "feline/2" "lake exe feline test1.txt test2.txt"}
 
-should emit
+ينبغي أن يُخرج
 ```commandOut feline2 "lake exe feline test1.txt test2.txt"
 It's time to find a warm spot
 and curl up!
 ```
 :::
 
-Finally, the {lit}`-` argument should be handled appropriately.
+وأخيرًا، ينبغي معالجة الوسيط {lit}`-` معالجة ملائمة.
 ```command feline2 "feline/2" (shell := true)
 echo "and purr" | lake exe feline test1.txt - test2.txt
 ```
 
-should yield
+ينبغي أن يعطي
 ```commandOut feline2 "echo \"and purr\" | lake exe feline test1.txt - test2.txt"
 It's time to find a warm spot
 and purr
@@ -272,10 +279,11 @@ and curl up!
 ```
 
 
-# Exercise
+# تمرين
 %%%
 tag := "example-cat-exercise"
+file := "example-cat-exercise"
 %%%
 
-Extend {lit}`feline` with support for usage information.
-The extended version should accept a command-line argument {lit}`--help` that causes documentation about the available command-line options to be written to standard output.
+وسِّع {lit}`feline` بدعم لمعلومات الاستعمال.
+ينبغي أن تقبل النسخة الموسَّعة {term "command-line argument"}[وسيط سطر الأوامر] {lit}`--help` الذي يؤدّي إلى كتابة توثيق عن خيارات سطر الأوامر المتاحة إلى {term "standard output"}[الخرج القياسي].

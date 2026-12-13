@@ -12,19 +12,21 @@ set_option verso.exampleProject "../examples"
 set_option verso.exampleModule "FelineLib"
 
 
-#doc (Manual) "Additional Conveniences" =>
+#doc (Manual) "تسهيلات إضافية" =>
 %%%
 tag := "hello-world-conveniences"
+file := "hello-world-conveniences"
 %%%
 
-# Nested Actions
+# الإجراءات المتداخلة
 %%%
 tag := "nested-actions"
+file := "nested-actions"
 %%%
 
 :::paragraph
-Many of the functions in {lit}`feline` exhibit a repetitive pattern in which an {anchorName dump}`IO` action's result is given a name, and then used immediately and only once.
-For instance, in {moduleName}`dump`:
+تُظهر كثير من {term "function"}[الدوال] في {lit}`feline` نمطًا متكرّرًا تُعطى فيه نتيجة {term "IO action"}[إجراء] {anchorName dump}`IO` اسمًا، ثم تُستعمل فورًا ومرة واحدة فقط.
+فمثلًا، في {moduleName}`dump`:
 ```anchor dump
 partial def dump (stream : IO.FS.Stream) : IO Unit := do
   let buf ← stream.read bufsize
@@ -36,13 +38,13 @@ partial def dump (stream : IO.FS.Stream) : IO Unit := do
     dump stream
 ```
 
-the pattern occurs for {moduleName (anchor:=stdoutBind)}`stdout`:
+يظهر النمط في {moduleName (anchor:=stdoutBind)}`stdout`:
 ```anchor stdoutBind
     let stdout ← IO.getStdout
     stdout.write buf
 ```
 
-Similarly, {moduleName}`fileStream` contains the following snippet:
+وبالمثل، تحتوي {moduleName}`fileStream` على المقطع الآتي:
 ```anchor fileExistsBind
   let fileExists ← filename.pathExists
   if not fileExists then
@@ -50,9 +52,9 @@ Similarly, {moduleName}`fileStream` contains the following snippet:
 :::
 
 :::paragraph
-When Lean is compiling a {moduleTerm}`do` block, expressions that consist of a left arrow immediately under parentheses are lifted to the nearest enclosing {moduleTerm}`do`, and their results are bound to a unique name.
-This unique name replaces the origin of the expression.
-This means that {moduleName (module := Examples.Cat)}`dump` can also be written as follows:
+حين {term "compilation"}[يترجم] Lean كتلة {moduleTerm}`do`، فإن {term "expression"}[التعابير] المؤلّفة من سهم متّجه إلى اليسار تحت {term "parentheses"}[قوسين] مباشرةً {term "lifting"}[تُرفع] إلى أقرب {moduleTerm}`do` محيطة، وتُربط نتائجها باسم فريد.
+ويحلّ هذا الاسم الفريد محلّ موضع التعبير الأصلي.
+وهذا يعني أنه يمكن أيضًا كتابة {moduleName (module := Examples.Cat)}`dump` كما يأتي:
 
 ```anchor dump (module:=Examples.Cat)
 partial def dump (stream : IO.FS.Stream) : IO Unit := do
@@ -64,12 +66,12 @@ partial def dump (stream : IO.FS.Stream) : IO Unit := do
     dump stream
 ```
 
-This version of {anchorName dump (module := Examples.Cat)}`dump` avoids introducing names that are used only once, which can greatly simplify a program.
-{moduleName (module := Examples.Cat)}`IO` actions that Lean lifts from a nested expression context are called _nested actions_.
+وتتجنّب هذه النسخة من {anchorName dump (module := Examples.Cat)}`dump` إدخال أسماء لا تُستعمل إلا مرة واحدة، مما قد يبسّط البرنامج كثيرًا.
+وتُسمّى إجراءات {moduleName (module := Examples.Cat)}`IO` التي يرفعها Lean من سياق تعبير متداخل _{term "nested action"}[الإجراءات المتداخلة]_ (nested actions).
 :::
 
 :::paragraph
-{moduleName (module := Examples.Cat)}`fileStream` can be simplified using the same technique:
+ويمكن تبسيط {moduleName (module := Examples.Cat)}`fileStream` بالتقنية نفسها:
 
 ```anchor fileStream (module := Examples.Cat)
 def fileStream (filename : System.FilePath) : IO (Option IO.FS.Stream) := do
@@ -81,15 +83,15 @@ def fileStream (filename : System.FilePath) : IO (Option IO.FS.Stream) := do
     pure (some (IO.FS.Stream.ofHandle handle))
 ```
 
-In this case, the local name of {anchorName fileStream (module := Examples.Cat)}`handle` could also have been eliminated using nested actions, but the resulting expression would have been long and complicated.
-Even though it's often good style to use nested actions, it can still sometimes be helpful to name intermediate results.
+وفي هذه الحالة، كان يمكن أيضًا التخلّص من الاسم المحلي {anchorName fileStream (module := Examples.Cat)}`handle` باستعمال {term "nested action"}[الإجراءات المتداخلة]، لكن التعبير الناتج كان سيكون طويلًا ومعقّدًا.
+ومع أن استعمال الإجراءات المتداخلة كثيرًا ما يكون أسلوبًا جيدًا، فقد يظلّ من المفيد أحيانًا تسمية النتائج الوسيطة.
 :::
 
-It is important to remember, however, that nested actions are only a shorter notation for {moduleName (module := Examples.Cat)}`IO` actions that occur in a surrounding {moduleTerm (module := Examples.Cat)}`do` block.
-The side effects that are involved in executing them still occur in the same order, and execution of side effects is not interspersed with the evaluation of expressions.
-Therefore, nested actions cannot be lifted from the branches of an {kw}`if`.
+لكن من المهم تذكّر أن {term "nested action"}[الإجراءات المتداخلة] ليست إلا {term "notation"}[ترميزًا] أقصر لإجراءات {moduleName (module := Examples.Cat)}`IO` تقع في كتلة {moduleTerm (module := Examples.Cat)}`do` محيطة.
+فالآثار الجانبية المترتّبة على تنفيذها لا تزال تقع بالترتيب نفسه، و{term "execution"}[تنفيذ] {term "side effect"}[الآثار الجانبية] لا يتخلّل {term "evaluation"}[تقييم] التعابير.
+لذلك، لا يمكن رفع الإجراءات المتداخلة من {term "branch"}[فروع] {kw}`if`.
 
-For an example of where this might be confusing, consider the following helper definitions that return data after announcing to the world that they have been executed:
+ومثالًا على موضع قد يكون فيه هذا محيّرًا، لنأخذ التعريفات المساعدة الآتية التي تُرجع بيانات بعد أن تعلن للعالم أنها قد نُفِّذت:
 
 ```anchor getNumA (module := Examples.Cat)
 def getNumA : IO Nat := do
@@ -103,9 +105,9 @@ def getNumB : IO Nat := do
   pure 7
 ```
 
-These definitions are intended to stand in for more complicated {anchorName getNumB (module:=Examples.Cat)}`IO` code that might validate user input, read a database, or open a file.
+والمقصود بهذه التعريفات أن تنوب عن شفرة {anchorName getNumB (module:=Examples.Cat)}`IO` أعقد قد {term "validation"}[تتحقّق من صحة] ما أدخله المستخدم، أو تقرأ {term "database"}[قاعدة بيانات]، أو تفتح {term "file"}[ملفًا].
 
-A program that prints {moduleTerm (module := Examples.Cat)}`0` when number A is five, or number B otherwise, might be written as follows:
+والبرنامج الذي يطبع {moduleTerm (module := Examples.Cat)}`0` حين يكون العدد A خمسة، أو العدد B في غير ذلك، قد يُكتب كما يأتي:
 
 ```anchor testEffects (module := Examples.Cat)
 def test : IO Unit := do
@@ -113,7 +115,7 @@ def test : IO Unit := do
   (← IO.getStdout).putStrLn s!"The answer is {a}"
 ```
 
-This program would be equivalent to:
+وهذا البرنامج سيكون مكافئًا لـ:
 
 ```anchor testEffectsExpanded (module := Examples.Cat)
 def test : IO Unit := do
@@ -123,26 +125,27 @@ def test : IO Unit := do
   (← IO.getStdout).putStrLn s!"The answer is {a}"
 ```
 
-which runs {moduleName (module := Examples.Cat)}`getNumB` regardless of whether the result of {moduleName (module := Examples.Cat)}`getNumA` is equal to {moduleTerm (module := Examples.Cat)}`5`.
-To prevent this confusion, nested actions are not allowed in an {kw}`if` that is not itself a line in the {moduleTerm (module := Examples.Cat)}`do`, and the following error message results:
+الذي يشغّل {moduleName (module := Examples.Cat)}`getNumB` سواء كانت نتيجة {moduleName (module := Examples.Cat)}`getNumA` تساوي {moduleTerm (module := Examples.Cat)}`5` أم لا.
+ولمنع هذا الالتباس، لا يُسمح بالإجراءات المتداخلة في {kw}`if` ليس هو نفسه سطرًا في {moduleTerm (module := Examples.Cat)}`do`، فتظهر {term "error message"}[رسالة الخطأ] الآتية:
 
 ```anchorError testEffects (module := Examples.Cat)
 Nested action `← getNumB` must be nested inside a `do` expression.
 ```
 
 
-# Flexible Layouts for {lit}`do`
+# تخطيطات مرنة لـ {lit}`do`
 %%%
 tag := "do-layout-syntax"
+file := "do-layout-syntax"
 %%%
 
-In Lean, {moduleTerm (module := Examples.Cat)}`do` expressions are whitespace-sensitive.
-Each {moduleName (module := Examples.Cat)}`IO` action or local binding in the {moduleTerm (module := Examples.Cat)}`do` is expected to start on its own line, and they should all have the same indentation.
-Almost all uses of {moduleTerm (module := Examples.Cat)}`do` should be written this way.
-In some rare contexts, however, manual control over whitespace and indentation may be necessary, or it may be convenient to have multiple small actions on a single line.
-In these cases, newlines can be replaced with a semicolon and indentation can be replaced with curly braces.
+في Lean، تعابير {moduleTerm (module := Examples.Cat)}`do` حسّاسة {term "whitespace"}[للفواصل].
+فيُتوقَّع أن يبدأ كل إجراء {moduleName (module := Examples.Cat)}`IO` أو {term "binding"}[ربط] محلي في {moduleTerm (module := Examples.Cat)}`do` على سطر خاص به، وأن تكون {term "indentation"}[إزاحتها] كلها واحدة.
+ويجب أن تُكتب كل استعمالات {moduleTerm (module := Examples.Cat)}`do` تقريبًا بهذه الطريقة.
+لكن في بعض السياقات النادرة، قد يلزم التحكّم اليدوي في الفواصل والإزاحة، أو قد يكون من المريح وضع عدّة إجراءات صغيرة على سطر واحد.
+وفي هذه الحالات، يمكن وضع {term "semicolon"}[فاصلة منقوطة] مكان الأسطر الجديدة، و{term "curly braces"}[أقواس معقوصة] مكان الإزاحة.
 
-For instance, all of the following programs are equivalent:
+فمثلًا، كل البرامج الآتية متكافئة:
 
 ```anchor helloOne (module := Examples.Cat)
 -- This version uses only whitespace-sensitive layout
@@ -178,26 +181,27 @@ def main : IO Unit := do
 ```
 
 
-Idiomatic Lean code uses curly braces with {moduleTerm (module := Examples.Cat)}`do` very rarely.
+وشفرة Lean المكتوبة بأسلوبها المعتاد نادرًا جدًا ما تستعمل {term "curly braces"}[الأقواس المعقوصة] مع {moduleTerm (module := Examples.Cat)}`do`.
 
-# Running {lit}`IO` Actions With {kw}`#eval`
+# تشغيل إجراءات {lit}`IO` بـ {kw}`#eval`
 %%%
 tag := "eval-io"
+file := "eval-io"
 %%%
 
-Lean's {moduleTerm (module := Examples.Cat)}`#eval` command can be used to execute {moduleName (module := Examples.Cat)}`IO` actions, rather than just evaluating them.
-Normally, adding a {moduleTerm (module := Examples.Cat)}`#eval` command to a Lean file causes Lean to evaluate the provided expression, convert the resulting value to a string, and provide that string as a tooltip and in the info window.
-Rather than failing because {moduleName (module := Examples.Cat)}`IO` actions can't be converted to strings, {moduleTerm (module := Examples.Cat)}`#eval` executes them, carrying out their side effects.
-If the result of execution is the {moduleName (module := Examples.Cat)}`Unit` value {moduleTerm (module := Examples.Cat)}`()`, then no result string is shown, but if it is a type that can be converted to a string, then Lean displays the resulting value.
+يمكن استعمال {term "command"}[الأمر] {moduleTerm (module := Examples.Cat)}`#eval` في Lean {term "execution"}[لتنفيذ] {term "IO action"}[إجراءات] {moduleName (module := Examples.Cat)}`IO`، لا لتقييمها فقط.
+فعادةً، تؤدّي إضافة أمر {moduleTerm (module := Examples.Cat)}`#eval` إلى ملف Lean إلى أن {term "evaluation"}[يقيّم] Lean {term "expression"}[التعبير] المعطى، ويحوّل القيمة الناتجة إلى سلسلة نصية، ويعرض هذه السلسلة {term "tooltip"}[تلميحًا] وفي نافذة المعلومات.
+وبدلًا من أن يفشل لأن إجراءات {moduleName (module := Examples.Cat)}`IO` لا يمكن تحويلها إلى سلاسل نصية، ينفّذها {moduleTerm (module := Examples.Cat)}`#eval`، فيُحدث {term "side effect"}[آثارها الجانبية].
+فإذا كانت نتيجة التنفيذ قيمة {moduleName (module := Examples.Cat)}`Unit` {moduleTerm (module := Examples.Cat)}`()`، فلا تُعرض أي سلسلة نتيجة، أما إذا كانت من نوع يمكن تحويله إلى سلسلة نصية، فإن Lean يعرض القيمة الناتجة.
 
 :::paragraph
-This means that, given the prior definitions of {moduleName (module := Examples.HelloWorld)}`countdown` and {moduleName (module := Examples.HelloWorld)}`runActions`,
+وهذا يعني أنه، مع التعريفين السابقين لـ {moduleName (module := Examples.HelloWorld)}`countdown` و {moduleName (module := Examples.HelloWorld)}`runActions`، فإن
 
 ```anchor evalDoesIO (module := Examples.HelloWorld)
 #eval runActions (countdown 3)
 ```
 
-displays
+يعرض
 
 ```anchorInfo evalDoesIO (module := Examples.HelloWorld)
 3
@@ -207,11 +211,11 @@ Blast off!
 ```
 :::
 
-This is the output produced by running the {moduleName (module := Examples.HelloWorld)}`IO` action, rather than some opaque representation of the action itself.
-In other words, for {moduleName (module := Examples.HelloWorld)}`IO` actions, {moduleTerm (module := Examples.HelloWorld)}`#eval` both _evaluates_ the provided expression and _executes_ the resulting action value.
+وهذا هو {term "output"}[المُخرَج] الناتج عن تشغيل إجراء {moduleName (module := Examples.HelloWorld)}`IO`، لا تمثيلًا مبهمًا للإجراء نفسه.
+بعبارة أخرى، في حالة إجراءات {moduleName (module := Examples.HelloWorld)}`IO`، فإن {moduleTerm (module := Examples.HelloWorld)}`#eval` _يقيّم_ التعبير المعطى و_ينفّذ_ قيمة الإجراء الناتجة معًا.
 
-Quickly testing {moduleName (module := Examples.HelloWorld)}`IO` actions with {moduleTerm (module := Examples.HelloWorld)}`#eval` can be much more convenient that compiling and running whole programs.
-However, there are some limitations.
-For instance, reading from standard input simply returns empty input.
-Additionally, the {moduleName (module := Examples.HelloWorld)}`IO` action is re-executed whenever Lean needs to update the diagnostic information that it provides to users, and this can happen at unpredictable times.
-An action that reads and writes files, for instance, may do so unexpectedly.
+واختبار إجراءات {moduleName (module := Examples.HelloWorld)}`IO` سريعًا بـ {moduleTerm (module := Examples.HelloWorld)}`#eval` قد يكون أيسر بكثير من {term "compilation"}[ترجمة] برامج كاملة وتشغيلها.
+لكن ثمة بعض القيود.
+فمثلًا، القراءة من {term "standard input"}[الدخل القياسي] تُرجع ببساطة مُدخَلًا فارغًا.
+وإضافةً إلى ذلك، يُعاد تنفيذ إجراء {moduleName (module := Examples.HelloWorld)}`IO` كلما احتاج Lean إلى تحديث معلومات التشخيص التي يقدّمها للمستخدمين، وقد يحدث هذا في أوقات لا يمكن التنبّؤ بها.
+فالإجراء الذي يقرأ الملفات ويكتبها، مثلًا، قد يفعل ذلك على غير توقّع.

@@ -11,104 +11,105 @@ open FPLean
 set_option verso.exampleProject "../examples"
 set_option verso.exampleModule "Examples.Intro"
 
-#doc (Manual) "Summary" =>
+#doc (Manual) "ملخّص" =>
 %%%
 tag := "getting-to-know-summary"
+file := "getting-to-know-summary"
 %%%
 
-# Evaluating Expressions
-%%%
-tag := none
-%%%
-
-In Lean, computation occurs when expressions are evaluated.
-This follows the usual rules of mathematical expressions: sub-expressions are replaced by their values following the usual order of operations, until the entire expression has become a value.
-When evaluating an {kw}`if` or a {kw}`match`, the expressions in the branches are not evaluated until the value of the condition or the match subject has been found.
-
-Once they have been given a value, variables never change.
-Similarly to mathematics but unlike most programming languages, Lean variables are simply placeholders for values, rather than addresses to which new values can be written.
-Variables' values may come from global definitions with {kw}`def`, local definitions with {kw}`let`, as named arguments to functions, or from pattern matching.
-
-# Functions
+# تقييم التعابير
 %%%
 tag := none
 %%%
 
-Functions in Lean are first-class values, meaning that they can be passed as arguments to other functions, saved in variables, and used like any other value.
-Every Lean function takes exactly one argument.
-To encode a function that takes more than one argument, Lean uses a technique called currying, where providing the first argument returns a function that expects the remaining arguments.
-To encode a function that takes no arguments, Lean uses the {moduleName}`Unit` type, which is the least informative possible argument.
+في Lean، يحدث {term "computation"}[الحساب] حين تُقيَّم {term "expression"}[التعابير].
+ويتبع هذا القواعد المعتادة للتعابير الرياضية: تُوضَع {term "value"}[قيم] {term "subexpression"}[التعابير الجزئية] مكانها وفق الترتيب المعتاد للعمليات، حتى يصبح التعبير كله قيمة.
+وعند {term "evaluation"}[تقييم] {kw}`if` أو {kw}`match`، لا تُقيَّم التعابير في {term "branch"}[الفروع] حتى تُوجد قيمة الشرط أو القيمة موضع المطابقة.
 
-There are three primary ways of creating functions:
-1. Anonymous functions are written using {kw}`fun`.
-   For instance, a function that swaps the fields of a {anchorName fragments}`Point` can be written {anchorTerm swapLambda}`fun (point : Point) => { x := point.y, y := point.x : Point }`
-2. Very simple anonymous functions are written by placing one or more centered dots {anchorTerm subOneDots}`·` inside of parentheses.
-   Each centered dot becomes an argument to the function, and the parentheses delimit its body.
-   For instance, a function that subtracts one from its argument can be written as {anchorTerm subOneDots}`(· - 1)` instead of as {anchorTerm subOneDots}`fun x => x - 1`.
-3. Functions can be defined using {kw}`def` or {kw}`let` by adding an argument list or by using pattern-matching notation.
+وحين تُعطى {term "variable"}[المتغيّرات] قيمة، فإنها لا تتغيّر أبدًا.
+وعلى نحو مشابه للرياضيات وعلى خلاف معظم لغات البرمجة، فإن المتغيّرات في Lean مجرّد مواضع للقيم، لا عناوين يمكن كتابة قيم جديدة فيها.
+وقد تأتي قيم المتغيّرات من {term "definition"}[تعريفات] عامة بـ {kw}`def`، أو من {term "local definition"}[تعريفات محلية] بـ {kw}`let`، أو من {term "argument"}[وسائط] مسمّاة للدوال، أو من {term "pattern matching"}[مطابقة الأنماط].
 
-# Types
+# الدوال
 %%%
 tag := none
 %%%
 
-Lean checks that every expression has a type.
-Types, such as {anchorName fragments}`Int`, {anchorName fragments}`Point`, {anchorTerm fragments}`{α : Type} → Nat → α → List α`, and {anchorTerm fragments}`Option (String ⊕ (Nat × String))`, describe the values that may eventually be found for an expression.
-Like other languages, types in Lean can express lightweight specifications for programs that are checked by the Lean compiler, obviating the need for certain classes of unit test.
-Unlike most languages, Lean's types can also express arbitrary mathematics, unifying the worlds of programming and theorem proving.
-While using Lean for proving theorems is mostly out of scope for this book, _[Theorem Proving in Lean 4](https://leanprover.github.io/theorem_proving_in_lean4/)_ contains more information on this topic.
+{term "function"}[الدوال] في Lean {term "value"}[قيم] {term "first-class"}[من الدرجة الأولى]، أي إنه يمكن تمريرها {term "argument"}[وسائطَ] إلى دوال أخرى، وحفظها في {term "variable"}[متغيّرات]، واستعمالها مثل أي قيمة أخرى.
+وكل دالة في Lean تأخذ {term "argument"}[وسيطًا] واحدًا بالضبط.
+ولترميز دالة تأخذ أكثر من وسيط، يستعمل Lean تقنية تُسمّى {term "currying"}[التكرية] (currying)، حيث يؤدّي إعطاء الوسيط الأول إلى إرجاع دالة تنتظر الوسائط الباقية.
+ولترميز دالة لا تأخذ أي وسيط، يستعمل Lean {term "type"}[النوع] {moduleName}`Unit`، وهو أقلّ الوسائط الممكنة معلوماتٍ.
 
-Some expressions can be given multiple types.
-For instance, {lit}`3` can be an {anchorName fragments}`Int` or a {anchorName fragments}`Nat`.
-In Lean, this should be understood as two separate expressions, one with type {anchorName fragments}`Nat` and one with type {anchorName fragments}`Int`, that happen to be written in the same way, rather than as two different types for the same thing.
+هناك ثلاث طرق رئيسية لإنشاء الدوال:
+1. تُكتب {term "anonymous function"}[الدوال المجهولة] باستعمال {kw}`fun`.
+   فمثلًا، يمكن كتابة دالة تبادل بين {term "field"}[حقلي] {anchorName fragments}`Point` على الشكل {anchorTerm swapLambda}`fun (point : Point) => { x := point.y, y := point.x : Point }`
+2. تُكتب الدوال المجهولة البسيطة جدًا بوضع نقطة وسطى {anchorTerm subOneDots}`·` أو أكثر داخل {term "parentheses"}[أقواس هلالية].
+   فتصبح كل نقطة وسطى وسيطًا للدالة، وتحدّد الأقواس متنها.
+   فمثلًا، يمكن كتابة دالة تطرح واحدًا من وسيطها على الشكل {anchorTerm subOneDots}`(· - 1)` بدلًا من {anchorTerm subOneDots}`fun x => x - 1`.
+3. يمكن تعريف الدوال باستعمال {kw}`def` أو {kw}`let` بإضافة قائمة وسائط أو باستعمال {term "notation"}[ترميز] {term "pattern matching"}[مطابقة الأنماط].
 
-Lean is sometimes able to determine types automatically, but types must often be provided by the user.
-This is because Lean's type system is so expressive.
-Even when Lean can find a type, it may not find the desired type—{lit}`3` could be intended to be used as an {anchorName fragments}`Int`, but Lean will give it the type {anchorName fragments}`Nat` if there are no further constraints.
-In general, it is a good idea to write most types explicitly, only letting Lean fill out the very obvious types.
-This improves Lean's error messages and helps make programmer intent more clear.
-
-Some functions or datatypes take types as arguments.
-They are called _polymorphic_.
-Polymorphism allows programs such as one that calculates the length of a list without caring what type the entries in the list have.
-Because types are first class in Lean, polymorphism does not require any special syntax, so types are passed just like other arguments.
-Naming an argument in a function type allows later types to mention that name, and when the function is applied to an argument, the type of the resulting term is found by replacing the argument's name with the actual value it was applied to.
-
-# Structures and Inductive Types
+# الأنواع
 %%%
 tag := none
 %%%
 
-Brand new datatypes can be introduced to Lean using the {kw}`structure` or {kw}`inductive` features.
-These new types are not considered to be equivalent to any other type, even if their definitions are otherwise identical.
-Datatypes have _constructors_ that explain the ways in which their values can be constructed, and each constructor takes some number of arguments.
-Constructors in Lean are not the same as constructors in object-oriented languages: Lean's constructors are inert holders of data, rather than active code that initializes an allocated object.
+يتحقّق Lean من أن لكل {term "expression"}[تعبير] {term "type"}[نوعًا].
+و{term "type"}[الأنواع]، مثل {anchorName fragments}`Int` و {anchorName fragments}`Point` و {anchorTerm fragments}`{α : Type} → Nat → α → List α` و {anchorTerm fragments}`Option (String ⊕ (Nat × String))`، تصف {term "value"}[القيم] التي قد تُوجد في النهاية لتعبير ما.
+وكما في اللغات الأخرى، يمكن للأنواع في Lean أن تعبّر عن {term "specification"}[مواصفات] خفيفة للبرامج يتحقّق منها {term "compiler"}[مترجم] Lean، مما يُغني عن أصناف معيّنة من {term "unit test"}[اختبارات الوحدة].
+وعلى خلاف معظم اللغات، يمكن للأنواع في Lean أيضًا أن تعبّر عن رياضيات اعتباطية، فتوحّد عالمَي البرمجة و{term "theorem proving"}[إثبات المبرهنات].
+ومع أن استعمال Lean لبرهنة {term "theorem"}[المبرهنات] خارج نطاق هذا الكتاب في معظمه، فإن _[Theorem Proving in Lean 4](https://leanprover.github.io/theorem_proving_in_lean4/)_ يحتوي على مزيد من المعلومات عن هذا الموضوع.
 
-Typically, {kw}`structure` is used to introduce a product type (that is, a type with just one constructor that takes any number of arguments), while {kw}`inductive` is used to introduce a sum type (that is, a type with many distinct constructors).
-Datatypes defined with {kw}`structure` are provided with one accessor function for each field.
-Both structures and inductive datatypes may be consumed with pattern matching, which exposes the values stored inside of constructors using a subset of the syntax used to call said constructors.
-Pattern matching means that knowing how to create a value implies knowing how to consume it.
+بعض التعابير يمكن أن تُعطى عدّة {term "type"}[أنواع].
+فمثلًا، يمكن أن يكون {lit}`3` من النوع {anchorName fragments}`Int` أو من النوع {anchorName fragments}`Nat`.
+وفي Lean، ينبغي فهم هذا على أنه تعبيران منفصلان، أحدهما من النوع {anchorName fragments}`Nat` والآخر من النوع {anchorName fragments}`Int`، يُكتبان صدفةً بالطريقة نفسها، لا على أنه نوعان مختلفان للشيء نفسه.
 
-# Strings and Slices
+يستطيع Lean أحيانًا تحديد الأنواع تلقائيًا، لكن كثيرًا ما يجب على المستخدم إعطاء الأنواع.
+وذلك لأن {term "type system"}[نظام الأنواع] في Lean شديد التعبير.
+وحتى حين يستطيع Lean إيجاد نوع، فقد لا يجد النوع المطلوب، فقد يكون المقصود استعمال {lit}`3` على أنه {anchorName fragments}`Int`، لكن Lean سيعطيه النوع {anchorName fragments}`Nat` إن لم تكن ثمة {term "constraint"}[قيود] أخرى.
+وعمومًا، من الأفضل كتابة معظم الأنواع صراحةً، وترك Lean يملأ الأنواع الواضحة جدًا فقط.
+فهذا يحسّن {term "error message"}[رسائل الخطأ] في Lean ويساعد على توضيح نيّة المبرمج.
+
+بعض الدوال أو {term "datatype"}[أنواع البيانات] تأخذ أنواعًا {term "argument"}[وسائطَ].
+وتُسمّى _{term "polymorphic type"}[متعدّدة الأشكال]_ (polymorphic).
+ويتيح {term "polymorphism"}[تعدد الأشكال] كتابة برامج مثل برنامج يحسب {term "length"}[طول] {term "list"}[قائمة] دون الاكتراث بنوع {term "element"}[عناصرها].
+ولأن الأنواع {term "first-class"}[من الدرجة الأولى] في Lean، فلا يتطلّب تعدد الأشكال أي {term "syntax"}[صياغة] خاصة، فتُمرَّر الأنواع تمامًا كما تُمرَّر الوسائط الأخرى.
+وتسمية وسيط في {term "function type"}[نوع دالة] تتيح للأنواع اللاحقة ذكر هذا الاسم، وحين تُطبَّق الدالة على وسيط، يُوجد نوع {term "term"}[الحدّ] الناتج بوضع القيمة الفعلية التي طُبِّقت عليها الدالة مكان اسم الوسيط.
+
+# البنى والأنواع الاستقرائية
 %%%
 tag := none
 %%%
 
-Strings are sequences of characters, which are themselves Unicode code points.
-Their run-time representation consists of an array of bytes in the UTF-8 encoding and a cached character count field.
-Because Lean is a pure functional language, operations such as trimming whitespace from strings would normally need to copy them.
-This is avoided by having many functions on strings return {tech}[string slices], which pair a reference to a string with starting and ending positions.
-Slices can be manipulated by updating these starting and ending positions, avoiding copying.
+يمكن إدخال {term "datatype"}[أنواع بيانات] جديدة كليًا إلى Lean باستعمال ميزتَي {kw}`structure` أو {kw}`inductive`.
+ولا تُعَدّ هذه الأنواع الجديدة مكافئة لأي نوع آخر، حتى لو كانت تعريفاتها متطابقة فيما عدا ذلك.
+ولأنواع البيانات _{term "constructor"}[مُنشئات]_ (constructors) تبيّن الطرق التي يمكن بها بناء قيمها، ويأخذ كل مُنشئ عددًا ما من {term "argument"}[الوسائط].
+والمُنشئات في Lean ليست كالمُنشئات في اللغات {term "object-oriented programming"}[كائنية التوجه]: فمُنشئات Lean حاويات خاملة للبيانات، لا شفرة فاعلة {term "initialization"}[تمهّد] {term "object (OOP)"}[كائنًا] {term "memory allocation"}[محجوزًا].
 
-# Recursion
+وعادةً، يُستعمل {kw}`structure` لإدخال {term "product type"}[نوع جداء] (أي نوع له مُنشئ واحد فقط يأخذ أي عدد من الوسائط)، بينما يُستعمل {kw}`inductive` لإدخال {term "sum type"}[نوع مجموع] (أي نوع له مُنشئات متمايزة كثيرة).
+وأنواع البيانات المعرَّفة بـ {kw}`structure` تُزوَّد {term "accessor function"}[بدالة وصول] واحدة لكل {term "field"}[حقل].
+ويمكن استهلاك كلٍّ من {term "structure"}[البنى] و{term "inductive datatype"}[أنواع البيانات الاستقرائية] {term "pattern matching"}[بمطابقة الأنماط]، التي تكشف القيم المخزَّنة داخل المُنشئات باستعمال جزء من الصياغة المستعملة لاستدعاء تلك المُنشئات.
+ومطابقة الأنماط تعني أن معرفة كيفية إنشاء قيمة تستلزم معرفة كيفية استهلاكها.
+
+# السلاسل النصية والشرائح
 %%%
 tag := none
 %%%
 
-A definition is recursive when the name being defined is used in the definition itself.
-Because Lean is an interactive theorem prover in addition to being a programming language, there are certain restrictions placed on recursive definitions.
-In Lean's logical side, circular definitions could lead to logical inconsistency.
+{term "string"}[السلاسل النصية] متتاليات من {term "character"}[المحارف]، وهي بدورها {term "code point"}[نقاط رموز] في Unicode.
+ويتألّف {term "representation"}[تمثيلها] في {term "runtime"}[وقت التنفيذ] من {term "array"}[مصفوفة] من {term "byte"}[البايتات] {term "encoding"}[بترميز] UTF-8 وحقل لعدد المحارف {term "cache"}[مخزَّن مؤقتًا].
+ولأن Lean {term "pure functional language"}[لغة دالية نقية]، فإن عمليات مثل حذف المسافات من أطراف السلاسل النصية تحتاج عادةً إلى نسخها.
+ويُتجنَّب ذلك بجعل دوال كثيرة على السلاسل النصية تُرجع {tech (key := "string slices")}[شرائح سلاسل نصية]، تقرن {term "reference"}[مرجعًا] إلى سلسلة نصية بموضعَي بداية ونهاية.
+ويمكن معالجة {term "slice"}[الشرائح] بتحديث موضعَي البداية والنهاية هذين، مما يتجنّب النسخ.
 
-In order to ensure that recursive definitions do not undermine the logical side of Lean, Lean must be able to prove that all recursive functions terminate, no matter what arguments they are called with.
-In practice, this means either that recursive calls are all performed on a structurally-smaller piece of the input, which ensures that there is always progress towards a base case, or that users must provide some other evidence that the function always terminates.
-Similarly, recursive inductive types are not allowed to have a constructor that takes a function _from_ the type as an argument, because this would make it possible to encode non-terminating functions.
+# العودية
+%%%
+tag := none
+%%%
+
+يكون {term "definition"}[التعريف] عوديًا حين يُستعمل الاسم الذي يجري تعريفه في التعريف نفسه.
+ولأن Lean {term "interactive theorem prover"}[مبرهِن نظريات تفاعلي] إضافةً إلى كونه لغة برمجة، توجد {term "restriction"}[قيود] معيّنة على {term "recursive definition"}[التعريفات العودية].
+ففي الجانب المنطقي من Lean، قد تؤدّي التعريفات الدائرية إلى تناقض منطقي.
+
+ولضمان ألّا تقوّض التعريفات العودية الجانب المنطقي من Lean، يجب أن يستطيع Lean برهنة أن كل {term "recursive function"}[الدوال العودية] تنتهي، أيًّا كانت {term "argument"}[الوسائط] التي تُستدعى بها.
+وعمليًا، يعني هذا إما أن كل {term "recursive call"}[الاستدعاءات العودية] تُجرى على قطعة من {term "input"}[المُدخَل] أصغر بنيويًا، مما يضمن التقدّم دائمًا نحو {term "base case"}[حالة قاعدية]، وإما أن على المستخدمين تقديم {term "evidence"}[دليل] آخر على أن الدالة تنتهي دائمًا.
+وبالمثل، لا يُسمح {term "inductive type"}[للأنواع الاستقرائية] العودية بأن يكون لها {term "constructor"}[مُنشئ] يأخذ وسيطًا دالةً _من_ النوع نفسه، لأن هذا يجعل ترميز دوال لا تنتهي ممكنًا.

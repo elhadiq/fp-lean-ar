@@ -11,51 +11,53 @@ open FPLean
 set_option verso.exampleProject "../examples/second-lake/greeting"
 set_option verso.exampleModule "Main"
 
-#doc (Manual) "Starting a Project" =>
+#doc (Manual) "بدء مشروع" =>
 %%%
 tag := "starting-a-project"
+file := "starting-a-project"
 %%%
 
-As a program written in Lean becomes more serious, an ahead-of-time compiler-based workflow that results in an executable becomes more attractive.
-Like other languages, Lean has tools for building multiple-file packages and managing dependencies.
-The standard Lean build tool is called Lake (short for “Lean Make”).
-Lake is typically configured using a TOML file that declaratively specifies dependencies and describes what is to be built.
-For advanced use cases, Lake can also be configured in Lean itself.
+كلما صار {term "program"}[البرنامج] المكتوب بـ Lean أكثر جدية، صار أسلوب عمل قائم على {term "compiler"}[مترجم] {term "ahead-of-time compilation"}[يترجم مسبقًا] وينتج {term "executable"}[ملفًا تنفيذيًا] أكثر جاذبية.
+وكما في اللغات الأخرى، لدى Lean أدوات {term "build (verb/noun)"}[لبناء] {term "package"}[حزم] متعدّدة الملفات وإدارة {term "dependency"}[التبعيات].
+وأداة البناء المعيارية في Lean تُسمّى Lake (اختصار “Lean Make”).
+ويُضبط Lake عادةً بملف TOML يحدّد التبعيات تحديدًا تصريحيًا ويصف ما يجب بناؤه.
+ولحالات الاستعمال المتقدّمة، يمكن أيضًا ضبط Lake بلغة Lean نفسها.
 
-# First steps
+# الخطوات الأولى
 %%%
 tag := "lake-new"
+file := "lake-new"
 %%%
 
 
-To get started with a project that uses Lake, use the command {command lake "first-lake"}`lake new greeting` in a directory that does not already contain a file or directory called {lit}`greeting`.
-This creates a directory called {lit}`greeting` that contains the following files:
+للبدء بمشروع يستعمل Lake، استعمل {term "command"}[الأمر] {command lake "first-lake"}`lake new greeting` في {term "directory"}[دليل] لا يحتوي مسبقًا على {term "file"}[ملف] أو دليل اسمه {lit}`greeting`.
+فيُنشئ هذا دليلًا اسمه {lit}`greeting` يحتوي على الملفات الآتية:
 
- * {lit}`Main.lean` is the file in which the Lean compiler will look for the {lit}`main` action.
- * {lit}`Greeting.lean` and {lit}`Greeting/Basic.lean` are the scaffolding of a support library for the program.
- * {lit}`lakefile.toml` contains the configuration that {lit}`lake` needs to build the application.
- * {lit}`lean-toolchain` contains an identifier for the specific version of Lean that is used for the project.
+ * {lit}`Main.lean` هو الملف الذي سيبحث فيه {term "compiler"}[مترجم] Lean عن الإجراء {lit}`main`.
+ * {lit}`Greeting.lean` و {lit}`Greeting/Basic.lean` هما الهيكل الأولي {term "library"}[لمكتبة] داعمة للبرنامج.
+ * {lit}`lakefile.toml` يحتوي على الإعدادات التي يحتاجها {lit}`lake` لبناء {term "application (software)"}[التطبيق].
+ * {lit}`lean-toolchain` يحتوي على معرِّف للإصدار المحدَّد من Lean المستعمل في المشروع.
 
-Additionally, {lit}`lake new` initializes the project as a Git repository and configures its {lit}`.gitignore` file to ignore intermediate build products.
-Typically, the majority of the application logic will be in a collection of libraries for the program, while {lit}`Main.lean` will contain a small wrapper around these pieces that does things like parsing command lines and executing the central application logic.
-To create a project in an already-existing directory, run {lit}`lake init` instead of {lit}`lake new`.
+وإضافةً إلى ذلك، يهيّئ {lit}`lake new` المشروع {term "repository"}[مستودعًا] لـ Git ويضبط ملف {lit}`.gitignore` الخاص به لتجاهل نواتج البناء الوسيطة.
+وعادةً، يكون معظم منطق التطبيق في مجموعة من {term "library"}[المكتبات] الخاصة بالبرنامج، بينما يحتوي {lit}`Main.lean` على {term "wrapper"}[غلاف] صغير حول هذه القطع يقوم بأمور مثل {term "parsing"}[تحليل] سطر الأوامر وتنفيذ المنطق المركزي للتطبيق.
+ولإنشاء مشروع في دليل موجود مسبقًا، شغّل {lit}`lake init` بدلًا من {lit}`lake new`.
 
-By default, the library file {lit}`Greeting/Basic.lean` contains a single definition:
+افتراضيًا، يحتوي ملف المكتبة {lit}`Greeting/Basic.lean` على {term "definition"}[تعريف] واحد:
 ```file lake "first-lake/greeting/Greeting/Basic.lean" "Greeting/Basic.lean"
 def hello := "world"
 ```
 
-The library file {lit}`Greeting.lean` imports {lit}`Greeting/Basic.lean`:
+ويستورد ملف المكتبة {lit}`Greeting.lean` الملفَّ {lit}`Greeting/Basic.lean`:
 ```file lake "first-lake/greeting/Greeting.lean" "Greeting.lean"
 -- This module serves as the root of the `Greeting` library.
 -- Import modules here that should be built as part of the library.
 import Greeting.Basic
 ```
 
-This means that everything defined in {lit}`Greeting/Basic.lean` is also available to files that import {lit}`Greeting.lean`.
-In {kw}`import` statements, dots are interpreted as directories on disk.
+وهذا يعني أن كل ما هو معرَّف في {lit}`Greeting/Basic.lean` متاح أيضًا للملفات التي {term "import"}[تستورد] {lit}`Greeting.lean`.
+وفي {term "statement (programming)"}[تعليمات] {kw}`import`، تُفسَّر النقاط على أنها {term "directory"}[أدلّة] على القرص.
 
-The executable source {lit}`Main.lean` contains:
+ويحتوي الملف المصدري للبرنامج التنفيذي {lit}`Main.lean` على:
 ```file lake "first-lake/greeting/Main.lean" "Main.lean"
 import Greeting
 
@@ -63,24 +65,25 @@ def main : IO Unit :=
   IO.println s!"Hello, {hello}!"
 ```
 
-Because {lit}`Main.lean` imports {lit}`Greeting.lean` and {lit}`Greeting.lean` imports {lit}`Greeting/Basic.lean`, the definition of {lit}`hello` is available in {lit}`main`.
+ولأن {lit}`Main.lean` يستورد {lit}`Greeting.lean` و {lit}`Greeting.lean` يستورد {lit}`Greeting/Basic.lean`، فإن تعريف {lit}`hello` متاح في {lit}`main`.
 
-To build the package, run the command {command lake "first-lake/greeting"}`lake build`.
-After a number of build commands scroll by, the resulting binary has been placed in {lit}`.lake/build/bin`.
-Running {command lake "first-lake/greeting"}`./.lake/build/bin/greeting` results in {commandOut lake}`./.lake/build/bin/greeting`.
-Instead of running the binary directly, the command {lit}`lake exe` can be used to build the binary if necessary and then run it.
-Running {command lake "first-lake/greeting"}`lake exe greeting` also results in {commandOut lake}`lake exe greeting`.
+لبناء {term "package"}[الحزمة]، شغّل الأمر {command lake "first-lake/greeting"}`lake build`.
+وبعد أن تمرّ عدد من أوامر البناء على الشاشة، يكون الملف الثنائي الناتج قد وُضع في {lit}`.lake/build/bin`.
+وتشغيل {command lake "first-lake/greeting"}`./.lake/build/bin/greeting` يعطي {commandOut lake}`./.lake/build/bin/greeting`.
+وبدلًا من تشغيل الملف الثنائي مباشرةً، يمكن استعمال الأمر {lit}`lake exe` لبناء الملف الثنائي إن لزم ثم تشغيله.
+وتشغيل {command lake "first-lake/greeting"}`lake exe greeting` يعطي أيضًا {commandOut lake}`lake exe greeting`.
 
 
-# Lakefiles
+# ملفات Lake
 %%%
 tag := "lakefiles"
+file := "lakefiles"
 %%%
 
-A {lit}`lakefile.toml` describes a _package_, which is a coherent collection of Lean code for distribution, analogous to an {lit}`npm` or {lit}`nuget` package or a Rust crate.
-A package may contain any number of libraries or executables.
-The [documentation for Lake](https://lean-lang.org/doc/reference/latest/find/?domain=Verso.Genre.Manual.section&name=lake-config-toml) describes the available options in a Lake configuration.
-The generated {lit}`lakefile.toml` contains the following:
+يصف {lit}`lakefile.toml` _{term "package"}[حزمة]_ (package)، وهي مجموعة متماسكة من شفرة Lean معدّة للتوزيع، تناظر حزمة {lit}`npm` أو {lit}`nuget` أو صندوق (crate) في Rust.
+وقد تحتوي الحزمة على أي عدد من {term "library"}[المكتبات] أو البرامج التنفيذية.
+ويصف [توثيق Lake](https://lean-lang.org/doc/reference/latest/find/?domain=Verso.Genre.Manual.section&name=lake-config-toml) الخيارات المتاحة في إعدادات Lake.
+ويحتوي ملف {lit}`lakefile.toml` المولَّد على ما يأتي:
 ```file lake "first-lake/greeting/lakefile.toml" "lakefile.toml"
 name = "greeting"
 version = "0.1.0"
@@ -95,40 +98,41 @@ root = "Main"
 ```
 
 
-This initial Lake configuration consists of three items:
- * _package_ settings, at the top of the file,
- * a _library_ declaration, named {lit}`Greeting`, and
- * an _executable_, named {lit}`greeting`.
+تتألّف إعدادات Lake الأولية هذه من ثلاثة عناصر:
+ * إعدادات _الحزمة_، في أعلى الملف،
+ * {term "declaration"}[تصريح] _بمكتبة_، اسمها {lit}`Greeting`، و
+ * _برنامج تنفيذي_، اسمه {lit}`greeting`.
 
-Each Lake configuration file will contain exactly one package, but any number of dependencies, libraries, or executables.
-By convention, package and executable names begin with a lowercase letter, while libraries begin with an uppercase letter.
-Dependencies are declarations of other Lean packages (either locally or from remote Git repositories)
-The items in the Lake configuration file allow things like source file locations, module hierarchies, and compiler flags to be configured.
-Generally speaking, however, the defaults are reasonable.
-Lake configuration files written in the Lean format may additionally contain _external libraries_, which are libraries not written in Lean to be statically linked with the resulting executable, _custom targets_, which are build targets that don't fit naturally into the library/executable taxonomy, and _scripts_, which are essentially {moduleName}`IO` actions (similar to {moduleName}`main`), but that additionally have access to metadata about the package configuration.
+وكل ملف إعدادات لـ Lake يحتوي على حزمة واحدة بالضبط، لكن على أي عدد من {term "dependency"}[التبعيات] أو المكتبات أو البرامج التنفيذية.
+وبحسب {term "naming convention"}[الاصطلاح]، تبدأ أسماء الحزم والبرامج التنفيذية بحرف صغير، بينما تبدأ أسماء المكتبات بحرف كبير.
+والتبعيات تصريحات بحزم Lean أخرى (إما محلية وإما من {term "repository"}[مستودعات] Git بعيدة)
+وتتيح العناصر في ملف إعدادات Lake ضبط أمور مثل مواقع الملفات المصدرية، و{term "hierarchy"}[هرميات] {term "module"}[الوحدات]، ورايات {term "compiler"}[المترجم].
+لكن عمومًا، القيم الافتراضية معقولة.
+ويمكن لملفات إعدادات Lake المكتوبة بصيغة Lean أن تحتوي إضافةً إلى ذلك على _مكتبات خارجية_، وهي مكتبات غير مكتوبة بـ Lean تُربط ربطًا ساكنًا بالبرنامج التنفيذي الناتج، و_أهداف مخصّصة_، وهي أهداف بناء لا تندرج طبيعيًا في تصنيف المكتبة والبرنامج التنفيذي، و_نصوص برمجية_ (scripts)، وهي في جوهرها {term "IO action"}[إجراءات] {moduleName}`IO` (شبيهة بـ {moduleName}`main`)، لكن لها إضافةً إلى ذلك وصول إلى البيانات الوصفية لإعدادات الحزمة.
 
-Libraries, executables, and custom targets are all called _targets_.
-By default, {lit}`lake build` builds those targets that are specified in the {lit}`defaultTargets` list.
-To build a target that is not a default target, specify the target's name as an argument after {lit}`lake build`.
+وتُسمّى المكتبات والبرامج التنفيذية والأهداف المخصّصة كلها _أهدافًا_ (targets).
+وافتراضيًا، يبني {lit}`lake build` الأهداف المحدّدة في القائمة {lit}`defaultTargets`.
+ولبناء هدف ليس من الأهداف الافتراضية، حدِّد اسم الهدف {term "argument"}[وسيطًا] بعد {lit}`lake build`.
 
-# Libraries and Imports
+# المكتبات والاستيراد
 %%%
 tag := "libraries-and-imports"
+file := "libraries-and-imports"
 %%%
 
-A Lean library consists of a hierarchically organized collection of source files from which names can be imported, called _modules_.
-By default, a library has a single root file that matches its name.
-In this case, the root file for the library {lit}`Greeting` is {lit}`Greeting.lean`.
-The first line of {lit}`Main.lean`, which is {moduleTerm}`import Greeting`, makes the contents of {lit}`Greeting.lean` available in {lit}`Main.lean`.
+تتألّف {term "library"}[مكتبة] Lean من مجموعة من الملفات المصدرية منظّمة {term "hierarchy"}[هرميًا] يمكن {term "import"}[استيراد] الأسماء منها، وتُسمّى _{term "module"}[وحدات]_ (modules).
+وافتراضيًا، للمكتبة ملف جذر واحد يطابق اسمها.
+وفي هذه الحالة، ملف الجذر للمكتبة {lit}`Greeting` هو {lit}`Greeting.lean`.
+والسطر الأول من {lit}`Main.lean`، وهو {moduleTerm}`import Greeting`، يجعل محتويات {lit}`Greeting.lean` متاحة في {lit}`Main.lean`.
 
-Additional module files may be added to the library by creating a directory called {lit}`Greeting` and placing them inside.
-These names can be imported by replacing the directory separator with a dot.
-For instance, creating the file {lit}`Greeting/Smile.lean` with the contents:
+ويمكن إضافة ملفات وحدات أخرى إلى المكتبة بإنشاء {term "directory"}[دليل] اسمه {lit}`Greeting` ووضعها فيه.
+ويمكن استيراد هذه الأسماء بوضع نقطة مكان فاصل الأدلّة.
+فمثلًا، إنشاء الملف {lit}`Greeting/Smile.lean` بالمحتوى:
 ```file lake "second-lake/greeting/Greeting/Smile.lean" "Greeting/Smile.lean"
 def Expression.happy : String := "a big smile"
 ```
 
-means that {lit}`Main.lean` can use the definition as follows:
+يعني أن {lit}`Main.lean` يستطيع استعمال التعريف كما يأتي:
 ```file lake "second-lake/greeting/Main.lean" "Main.lean"
 import Greeting
 import Greeting.Smile
@@ -140,15 +144,15 @@ def main : IO Unit :=
 ```
 
 
-The module name hierarchy is decoupled from the namespace hierarchy.
-In Lean, modules are units of code distribution, while namespaces are units of code organization.
-That is, names defined in the module {lit}`Greeting.Smile` are not automatically in a corresponding namespace {lit}`Greeting.Smile`.
-In particular, {moduleName (module:=Greeting.Smile) (show:=happy)}`Expression.happy` is in the {lit}`Expression` namespace.
-Modules may place names into any namespace they like, and the code that imports them may {kw}`open` the namespace or not.
-{kw}`import` is used to make the contents of a source file available, while {kw}`open` makes names from a namespace available in the current context without prefixes.
+و{term "hierarchy"}[هرمية] أسماء {term "module"}[الوحدات] منفصلة عن هرمية {term "namespace"}[فضاءات الأسماء].
+ففي Lean، الوحدات وحدات لتوزيع الشفرة، بينما فضاءات الأسماء وحدات لتنظيم الشفرة.
+أي إن الأسماء المعرَّفة في الوحدة {lit}`Greeting.Smile` ليست تلقائيًا في فضاء أسماء مقابل {lit}`Greeting.Smile`.
+وعلى وجه الخصوص، {moduleName (module:=Greeting.Smile) (show:=happy)}`Expression.happy` موجود في فضاء الأسماء {lit}`Expression`.
+ويمكن للوحدات أن تضع الأسماء في أي فضاء أسماء تشاء، ويمكن للشفرة التي تستوردها أن تفتحه بـ {kw}`open` أو لا تفتحه.
+فـ {kw}`import` يُستعمل لإتاحة محتويات ملف مصدري، بينما يتيح {kw}`open` أسماء من فضاء أسماء في السياق الحالي دون {term "prefix"}[سوابق].
 
-The line {moduleTerm}`open Expression` makes the name {moduleName (module:=Greeting.Smile)}`Expression.happy` accessible as {moduleName}`happy` in {moduleName}`main`.
-Namespaces may also be opened _selectively_, making only some of their names available without explicit prefixes.
-This is done by writing the desired names in parentheses.
-For example, {moduleTerm (module:=Aux)}`Nat.toFloat` converts a natural number to a {moduleTerm (module:=Aux)}`Float`.
-It can be made available as {moduleName (module:=Aux)}`toFloat` using {moduleTerm (module:=Aux)}`open Nat (toFloat)`.
+والسطر {moduleTerm}`open Expression` يجعل الاسم {moduleName (module:=Greeting.Smile)}`Expression.happy` متاحًا باسم {moduleName}`happy` في {moduleName}`main`.
+ويمكن أيضًا فتح فضاءات الأسماء _انتقائيًا_، فلا تُتاح إلا بعض أسمائها دون سوابق صريحة.
+ويكون ذلك بكتابة الأسماء المطلوبة بين {term "parentheses"}[قوسين].
+فمثلًا، {moduleTerm (module:=Aux)}`Nat.toFloat` يحوّل عددًا طبيعيًا إلى {moduleTerm (module:=Aux)}`Float`.
+ويمكن إتاحته باسم {moduleName (module:=Aux)}`toFloat` باستعمال {moduleTerm (module:=Aux)}`open Nat (toFloat)`.

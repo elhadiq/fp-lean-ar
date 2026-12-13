@@ -14,18 +14,19 @@ set_option verso.exampleProject "../examples"
 
 set_option verso.exampleModule "Examples.Strings"
 
-#doc (Manual) "Characters, Strings, and Slices" =>
+#doc (Manual) "المحارف والسلاسل النصية والشرائح" =>
 %%%
 tag := "chars-strings-slices"
+file := "chars-strings-slices"
 %%%
 
-In Lean, strings contain Unicode text.
-Specifically, they are sequences of characters, and characters are Unicode code points.
-Strings are written in double quotes, and individual characters are written in single quotes.
-The type of strings is {anchorName names}`String` and the type of characters is {anchorName names}`Char`.
+في Lean، تحتوي {term "string"}[السلاسل النصية] على نصّ {term "unicode"}[بنظام الترميز الموحّد] (Unicode).
+وبالتحديد، هي متتاليات من {term "character"}[المحارف]، و{term "character"}[المحارف] {term "code point"}[نقاط رموز] في Unicode.
+تُكتب {term "string"}[السلاسل النصية] بين {term "double quotes"}[علامتي تنصيص مزدوجتين]، ويُكتب كل {term "character"}[محرف] منفرد بين {term "single quotes"}[علامتي تنصيص مفردتين].
+{term "type"}[ونوع] {term "string"}[السلاسل النصية] هو {anchorName names}`String`، ونوع {term "character"}[المحارف] هو {anchorName names}`Char`.
 
 :::paragraph
-Strings can be appended with the {anchorTerm helloWorld}`++` operator:
+يمكن {term "append"}[وصل] {term "string"}[السلاسل النصية] {term "operator"}[بالمؤثِّر] {anchorTerm helloWorld}`++`:
 ```anchor helloWorld
 #eval "Hello, " ++ "world"
 ```
@@ -33,7 +34,7 @@ Strings can be appended with the {anchorTerm helloWorld}`++` operator:
 "Hello, world"
 ```
 
-A character can be added to the end of a string using {anchorName pushExplicit}`String.push`:
+ويمكن إضافة {term "character"}[محرف] إلى نهاية {term "string"}[سلسلة نصية] باستعمال {anchorName pushExplicit}`String.push`:
 ```anchor pushExplicit
 #eval String.push "Hello" '!'
 ```
@@ -41,7 +42,7 @@ A character can be added to the end of a string using {anchorName pushExplicit}`
 "Hello!"
 ```
 
-This function can also be called using the {ref "behind-the-scenes"}[dot notation] that is used with structure accessors:
+ويمكن أيضًا استدعاء هذه {term "function"}[الدالة] {ref "behind-the-scenes"}[بالتدوين النقطي] المستعمل مع {term "accessor function"}[دوال الوصول] في {term "structure"}[البنى]:
 ```anchor push
 #eval "Hello".push '!'
 ```
@@ -51,75 +52,77 @@ This function can also be called using the {ref "behind-the-scenes"}[dot notatio
 :::
 
 
-# Slices
+# الشرائح
 %%%
 tag := "string-slices"
+file := "string-slices"
 %%%
 
-Strings are represented by their UTF-8 encoding as an array of bytes paired with a cached character count.
-This means that removing even a single character from a string can result in copying the remaining characters to a new string.
+تُمثَّل {term "string"}[السلاسل النصية] {term "encoding"}[بترميزها] UTF-8 على شكل {term "array"}[مصفوفة] من {term "byte"}[البايتات] مقرونة بعدد {term "character"}[المحارف] {term "cache"}[مخزَّنًا مؤقتًا].
+وهذا يعني أن حذف {term "character"}[محرف] واحد فقط من {term "string"}[سلسلة نصية] قد يؤدّي إلى نسخ المحارف الباقية إلى سلسلة نصية جديدة.
 
-To allow string-processing code to be written from small, composable pieces, many string operations return {deftech}_string slices_, which are regions of some other string.
-String slices have the type {anchorName names}`String.Slice`.
-A slice contains a reference to a string along with the start and end positions of the slice, and multiple slices can share the same string.
-Operations such as dropping prefixes of strings return slices rather than allocating new strings, and large parts of the string API are also implemented for slices.
+ولإتاحة كتابة شفرة معالجة {term "string"}[السلاسل النصية] من قطع صغيرة قابلة للتركيب، تُرجع عمليات كثيرة على السلاسل النصية {deftech (key := "string slices")}_شرائح السلاسل النصية_ (string slices)، وهي مناطق من سلسلة نصية أخرى.
+و{term "type"}[نوع] شرائح السلاسل النصية هو {anchorName names}`String.Slice`.
+تحتوي {term "slice"}[الشريحة] على {term "reference"}[مرجع] إلى {term "string"}[سلسلة نصية] مع موضعَي بداية الشريحة ونهايتها، ويمكن لعدّة شرائح أن تتشارك السلسلة النصية نفسها.
+والعمليات مثل حذف {term "prefix"}[السوابق] من السلاسل النصية تُرجع {term "slice"}[شرائح] بدلًا من {term "memory allocation"}[حجز] سلاسل نصية جديدة، كما أن أجزاء كبيرة من {term "API"}[واجهة برمجة التطبيقات] الخاصة بالسلاسل النصية منفَّذة للشرائح أيضًا.
 
-Operations that return slices include {anchorName names}`String.trimAscii`, which returns a slice that drops leading and trailing space, tab, newline, and carriage return characters from a string; {anchorName names}`String.drop` and {anchorName names}`String.dropEnd`, which drop the specified number of characters from the start or end of a string; and {anchorName names}`String.dropWhile` and {anchorName names}`String.dropEndWhile`, which respectively remove all the characters that match a pattern from the beginning or end of a string.
-The patterns used to search in strings are distinct from those used for {ref "pattern-matching"}[pattern matching]; in the string API, they are function arguments that specify characters or specific substrings to match.
-The string slice API includes all the slice-producing string functions as well, which makes it possible to write string manipulations as a series of incremental steps without risking intermediate string copying.
+ومن العمليات التي تُرجع {term "slice"}[شرائح] {anchorName names}`String.trimAscii`، التي تُرجع شريحة تحذف محارف المسافة والجدولة والسطر الجديد و{term "carriage return"}[الرجوع إلى بداية السطر] من أول السلسلة النصية وآخرها؛ و {anchorName names}`String.drop` و {anchorName names}`String.dropEnd`، اللتان تحذفان العدد المحدَّد من {term "character"}[المحارف] من بداية السلسلة النصية أو نهايتها؛ و {anchorName names}`String.dropWhile` و {anchorName names}`String.dropEndWhile`، اللتان تحذفان على الترتيب كل المحارف المطابِقة {term "pattern"}[لنمط] من بداية السلسلة النصية أو نهايتها.
+و{term "pattern"}[الأنماط] المستعملة للبحث في السلاسل النصية مختلفة عن تلك المستعملة في {ref "pattern-matching"}[مطابقة الأنماط]؛ ففي واجهة برمجة التطبيقات الخاصة بالسلاسل النصية، هي {term "argument"}[وسائط] {term "function"}[دوال] تحدّد {term "character"}[المحارف] أو {term "substring"}[السلاسل الفرعية] المعيّنة المراد مطابقتها.
+وتتضمّن واجهة برمجة التطبيقات الخاصة بشرائح السلاسل النصية أيضًا كل دوال السلاسل النصية التي تُنتج شرائح، مما يتيح كتابة معالجات السلاسل النصية سلسلةً من الخطوات التدريجية دون المخاطرة بنسخ سلاسل نصية وسيطة.
 
 :::paragraph
-This code removes characters from the beginning and end of a string without allocating an intermediate string:
+تحذف هذه الشفرة {term "character"}[محارف] من بداية {term "string"}[سلسلة نصية] ونهايتها دون {term "memory allocation"}[حجز] سلسلة نصية وسيطة:
 ```anchor copy
 #eval (("small tortoiseshell".drop 6).dropEnd 5).copy
 ```
 ```anchorInfo copy
 "tortoise"
 ```
-The function {anchorName names}`String.Slice.copy` returns a copy of the region of the underlying string that the slice indicates.
-The initial call to {anchorName names}`String.drop` returns a slice, and the call to {anchorName names}`String.Slice.dropEnd` returns an adjusted slice.
-The final call to {anchorName copy}`copy` creates a string once more.
+تُرجع {term "function"}[الدالة] {anchorName names}`String.Slice.copy` نسخة من منطقة السلسلة النصية الأساسية التي تدلّ عليها {term "slice"}[الشريحة].
+ويُرجع الاستدعاء الأول لـ {anchorName names}`String.drop` شريحة، ويُرجع استدعاء {anchorName names}`String.Slice.dropEnd` شريحة معدَّلة.
+ثم يُنشئ الاستدعاء الأخير لـ {anchorName copy}`copy` سلسلة نصية من جديد.
 :::
 
-Unlike strings, slices do not cache a character count.
-Because the UTF-8 encoding of characters may occupy multiple bytes, there's no efficient way to check the length of a string slice.
-However, checking whether it is empty can be accomplished with {anchorName names}`String.Slice.isEmpty`.
+وعلى خلاف {term "string"}[السلاسل النصية]، لا تخزّن {term "slice"}[الشرائح] عدد {term "character"}[المحارف] {term "cache"}[تخزينًا مؤقتًا].
+ولأن {term "encoding"}[ترميز] UTF-8 للمحرف قد يشغل عدّة {term "byte"}[بايتات]، فلا توجد طريقة فعّالة لمعرفة {term "length"}[طول] شريحة سلسلة نصية.
+لكن يمكن التحقّق مما إذا كانت فارغة باستعمال {anchorName names}`String.Slice.isEmpty`.
 
-# Matching
+# المطابقة
 %%%
 tag := "string-matching"
+file := "string-matching"
 %%%
 
 
-Functions that match parts of strings, such as {anchorName names}`String.dropWhile` and {anchorName names}`String.dropEndWhile`, are overloaded.
-They can be called with a variety of different _patterns_, each of which matches substrings in its own way.
+{term "function"}[الدوال] التي تطابق أجزاء من {term "string"}[السلاسل النصية]، مثل {anchorName names}`String.dropWhile` و {anchorName names}`String.dropEndWhile`، {term "overloading"}[محمَّلة تحميلًا زائدًا].
+فيمكن استدعاؤها مع _{term "pattern"}[أنماط]_ مختلفة متنوّعة، يطابق كلٌّ منها {term "substring"}[السلاسل الفرعية] بطريقته الخاصة.
 
 :::paragraph
-The pattern can be a character, in which case runs of the character are removed:
+يمكن أن يكون {term "pattern"}[النمط] {term "character"}[محرفًا]، وفي هذه الحالة تُحذف تتابعات هذا المحرف:
 ```anchor dropEndWhileChar
 #eval "red admiral".dropEndWhile 'l'
 ```
 ```anchorInfo dropEndWhileChar
 red admira
 ```
-The output is not in quotes because it is a string slice, and string slices are displayed without surrounding quotes.
-The pattern may also be a string, in which case runs of the complete string are removed:
+لا يظهر {term "output"}[المُخرَج] بين علامتي تنصيص لأنه {term "slice"}[شريحة] سلسلة نصية، وشرائح السلاسل النصية تُعرض دون علامات تنصيص حولها.
+ويمكن أن يكون {term "pattern"}[النمط] أيضًا {term "string"}[سلسلة نصية]، وفي هذه الحالة تُحذف تتابعات السلسلة النصية الكاملة:
 ```anchor dropWhileString
 #eval "the the butterfly".dropWhile "the "
 ```
 ```anchorInfo dropWhileString
 butterfly
 ```
-Incomplete matches are not removed:
+أما المطابقات غير الكاملة فلا تُحذف:
 ```anchor dropWhileString2
 #eval ("a gray grayling".drop 2).dropWhile "gray "
 ```
 ```anchorInfo dropWhileString2
 grayling
 ```
-The pattern may also be a function that returns {anchorName names}`true` or {anchorName names}`false`.
-Characters are removed until the function returns {anchorName names}`false`.
-The slice is converted to a string in order to illustrate that the trailing space remains:
+ويمكن أن يكون {term "pattern"}[النمط] أيضًا {term "function"}[دالة] تُرجع {anchorName names}`true` أو {anchorName names}`false`.
+وتُحذف {term "character"}[المحارف] إلى أن تُرجع الدالة {anchorName names}`false`.
+وتُحوَّل {term "slice"}[الشريحة] هنا إلى سلسلة نصية لتوضيح أن المسافة في آخرها باقية:
 ```anchor dropEndWhileFun
 #eval ("red admiral".dropEndWhile Char.isAlpha).copy
 ```
@@ -129,16 +132,17 @@ The slice is converted to a string in order to illustrate that the trailing spac
 :::
 
 
-# Messages You May Meet
+# رسائل قد تصادفها
 %%%
 tag := "string-messages-you-may-meet"
+file := "string-messages-you-may-meet"
 %%%
 
-The overloaded string-matching functions are implemented using features that are explained later in the book, namely {ref "type-classes"}[type classes] and {ref "dependent-types"}[dependent types].
-There are two error messages in particular that are useful to learn to read before learning about those features of Lean.
+دوال مطابقة {term "string"}[السلاسل النصية] {term "overloading"}[المحمَّلة تحميلًا زائدًا] منفَّذة بميزات يشرحها الكتاب لاحقًا، هي {ref "type-classes"}[فئات الأنواع] و{ref "dependent-types"}[الأنواع المعتمدة].
+وثمة {term "error message"}[رسالتا خطأ] على وجه الخصوص من المفيد تعلّم قراءتهما قبل التعرّف على هاتين الميزتين في Lean.
 
 :::paragraph
-Calling the functions without a pattern results in an error:
+استدعاء الدوال دون {term "pattern"}[نمط] يؤدّي إلى خطأ:
 ```anchor dropEndWhileNoArg
 #eval "red admiral".dropEndWhile
 ```
@@ -148,13 +152,13 @@ don't know how to synthesize implicit argument `ρ`
 context:
 ⊢ Type
 ```
-This error is stating that Lean can't determine which pattern type to use, because no pattern was provided.
-It can be fixed by providing a pattern.
+يقول هذا الخطأ إن Lean لا يستطيع تحديد {term "type"}[نوع] {term "pattern"}[النمط] الذي يستعمله، لأنه لم يُعطَ أي نمط.
+ويمكن إصلاحه بإعطاء نمط.
 :::
 
 
 :::paragraph
-When the functions are called with an argument that isn't a valid pattern, there is a compile-time error:
+وحين تُستدعى الدوال مع {term "argument"}[وسيط] ليس نمطًا صالحًا، يقع خطأ في {term "compile time"}[وقت الترجمة]:
 ```anchor dropEndWhileListArg
 #eval "12345abcde".dropEndWhile [12]
 ```
@@ -164,6 +168,6 @@ failed to synthesize instance of type class
 
 Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
 ```
-This error message means that {anchorName names}`String.dropEndWhile` is not overloaded for the pattern {anchorTerm dropEndWhileListArg}`[12]`.
-It can be fixed by providing a meaningful pattern, such as a function, character, or string.
+تعني {term "error message"}[رسالة الخطأ] هذه أن {anchorName names}`String.dropEndWhile` غير {term "overloading"}[محمَّلة تحميلًا زائدًا] للنمط {anchorTerm dropEndWhileListArg}`[12]`.
+ويمكن إصلاحه بإعطاء نمط ذي معنى، مثل {term "function"}[دالة] أو {term "character"}[محرف] أو {term "string"}[سلسلة نصية].
 :::

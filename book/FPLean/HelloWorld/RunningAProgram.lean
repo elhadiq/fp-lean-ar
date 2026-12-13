@@ -14,14 +14,15 @@ set_option verso.exampleModule "HelloName"
 
 example_module Hello
 
-#doc (Manual) "Running a Program" =>
+#doc (Manual) "تشغيل برنامج" =>
 %%%
 tag := "running-a-program"
+file := "running-a-program"
 %%%
 
 :::paragraph
-The simplest way to run a Lean program is to use the {lit}`--run` option to the Lean executable.
-Create a file called {lit}`Hello.lean` and enter the following contents:
+أبسط طريقة {term "run (a program)"}[لتشغيل] {term "program"}[برنامج] Lean استعمال الخيار {lit}`--run` مع {term "executable"}[الملف التنفيذي] لـ Lean.
+أنشئ {term "file"}[ملفًا] اسمه {lit}`Hello.lean` واكتب فيه المحتوى الآتي:
 
 ```module (module:=Hello)
 def main : IO Unit := IO.println "Hello, world!"
@@ -29,112 +30,116 @@ def main : IO Unit := IO.println "Hello, world!"
 :::
 
 :::paragraph
-Then, from the command line, run:
+ثم شغّل من {term "command line"}[سطر الأوامر]:
 
 {command hello "simple-hello" "lean --run Hello.lean"}
 
-The program displays {commandOut hello}`lean --run Hello.lean` and exits.
+يعرض البرنامج {commandOut hello}`lean --run Hello.lean` ثم ينتهي.
 :::
 
 
 
-# Anatomy of a Greeting
+# تشريح تحيّة
 %%%
 tag := "hello-world-parts"
+file := "hello-world-parts"
 %%%
 
-When Lean is invoked with the {lit}`--run` option, it invokes the program's {lit}`main` definition.
-In programs that do not take command-line arguments, {moduleName (module := Hello)}`main` should have type {moduleTerm}`IO Unit`.
-This means that {moduleName (module := Hello)}`main` is not a function, because there are no arrows ({lit}`→`) in its type.
-Instead of being a function that has side effects, {moduleTerm}`main` consists of a description of effects to be carried out.
+حين يُستدعى Lean مع الخيار {lit}`--run`، فإنه يستدعي {term "definition"}[تعريف] {lit}`main` في البرنامج.
+وفي البرامج التي لا تأخذ {term "command-line argument"}[وسائط من سطر الأوامر]، ينبغي أن يكون {term "type"}[نوع] {moduleName (module := Hello)}`main` هو {moduleTerm}`IO Unit`.
+وهذا يعني أن {moduleName (module := Hello)}`main` ليس {term "function"}[دالة]، لأنه لا توجد أسهم ({lit}`→`) في نوعه.
+فبدلًا من أن يكون دالةً لها {term "side effect"}[آثار جانبية]، يتألّف {moduleTerm}`main` من وصف {term "effect"}[لآثار] يجب تنفيذها.
 
-As discussed in {ref "polymorphism"}[the preceding chapter], {moduleTerm}`Unit` is the simplest inductive type.
-It has a single constructor called {moduleTerm}`unit` that takes no arguments.
-Languages in the C tradition have a notion of a {CSharp}`void` function that does not return any value at all.
-In Lean, all functions take an argument and return a value, and the lack of interesting arguments or return values can be signaled by using the {moduleTerm}`Unit` type instead.
-If {moduleTerm}`Bool` represents a single bit of information, {moduleTerm}`Unit` represents zero bits of information.
+وكما نوقش في {ref "polymorphism"}[الفصل السابق]، فإن {moduleTerm}`Unit` أبسط {term "inductive type"}[نوع استقرائي].
+فله {term "constructor"}[مُنشئ] واحد يُسمّى {moduleTerm}`unit` لا يأخذ أي {term "argument"}[وسائط].
+وللغات المنتمية إلى تقليد C مفهوم دالة {CSharp}`void` لا تُرجع أي {term "value"}[قيمة] على الإطلاق.
+أما في Lean، فكل الدوال تأخذ وسيطًا وتُرجع قيمة، ويمكن الإشارة إلى غياب الوسائط أو قيم الإرجاع ذات الشأن باستعمال النوع {moduleTerm}`Unit` بدلًا من ذلك.
+فإذا كان {moduleTerm}`Bool` يمثّل بِتًّا واحدًا من المعلومات، فإن {moduleTerm}`Unit` يمثّل صفر بِت من المعلومات.
 
-{moduleTerm}`IO α` is the type of a program that, when executed, will either throw an exception or return a value of type {moduleTerm}`α`.
-During execution, this program may have side effects.
-These programs are referred to as {moduleTerm}`IO` _actions_.
-Lean distinguishes between _evaluation_ of expressions, which strictly adheres to the mathematical model of substitution of values for variables and reduction of sub-expressions without side effects, and _execution_ of {anchorTerm sig}`IO` actions, which rely on an external system to interact with the world.
-{moduleTerm}`IO.println` is a function from strings to {moduleTerm}`IO` actions that, when executed, write the given string to standard output.
-Because this action doesn't read any interesting information from the environment in the process of emitting the string, {moduleTerm}`IO.println` has type {moduleTerm}`String → IO Unit`.
-If it did return something interesting, then that would be indicated by the {moduleTerm}`IO` action having a type other than {moduleTerm}`Unit`.
+و{moduleTerm}`IO α` هو نوع برنامج، إذا {term "execution"}[نُفِّذ]، إما أن {term "throw"}[يرمي] {term "exception"}[استثناءً] وإما أن يُرجع قيمة من النوع {moduleTerm}`α`.
+وفي أثناء التنفيذ، قد تكون لهذا البرنامج {term "side effect"}[آثار جانبية].
+وتُسمّى هذه البرامج _{term "IO action"}[إجراءات]_ {moduleTerm}`IO` (actions).
+ويميّز Lean بين _{term "evaluation"}[تقييم]_ {term "expression"}[التعابير]، الذي يلتزم بدقة بالنموذج الرياضي {term "substitution"}[لتعويض] القيم مكان {term "variable"}[المتغيّرات] و{term "reduction"}[اختزال] {term "subexpression"}[التعابير الجزئية] دون آثار جانبية، و_{term "execution"}[تنفيذ]_ إجراءات {anchorTerm sig}`IO`، الذي يعتمد على نظام خارجي للتفاعل مع العالم.
+و{moduleTerm}`IO.println` دالة من {term "string"}[السلاسل النصية] إلى إجراءات {moduleTerm}`IO`، إذا نُفِّذت تكتب السلسلة النصية المعطاة إلى {term "standard output"}[الخرج القياسي].
+ولأن هذا الإجراء لا يقرأ أي معلومات ذات شأن من {term "environment"}[البيئة] في أثناء إخراج السلسلة النصية، فإن نوع {moduleTerm}`IO.println` هو {moduleTerm}`String → IO Unit`.
+ولو كان يُرجع شيئًا ذا شأن، لدلّ على ذلك أن يكون لإجراء {moduleTerm}`IO` نوع غير {moduleTerm}`Unit`.
 
 
 
-# Functional Programming vs Effects
+# البرمجة الدالية مقابل الآثار
 %%%
 tag := "fp-effects"
+file := "fp-effects"
 %%%
 
-Lean's model of computation is based on the evaluation of mathematical expressions, in which variables are given exactly one value that does not change over time.
-The result of evaluating an expression does not change, and evaluating the same expression again will always yield the same result.
+يقوم نموذج الحساب في Lean على {term "evaluation"}[تقييم] التعابير الرياضية، حيث تُعطى {term "variable"}[المتغيّرات] قيمة واحدة بالضبط لا تتغيّر مع الزمن.
+فنتيجة تقييم تعبير ما لا تتغيّر، وتقييم التعبير نفسه مرة أخرى يعطي دائمًا النتيجة نفسها.
 
-On the other hand, useful programs must interact with the world.
-A program that performs neither input nor output can't ask a user for data, create files on disk, or open network connections.
-Lean is written in itself, and the Lean compiler certainly reads files, creates files, and interacts with text editors.
-How can a language in which the same expression always yields the same result support programs that read files from disk, when the contents of these files might change over time?
+لكن من ناحية أخرى، يجب على البرامج المفيدة أن تتفاعل مع العالم.
+فالبرنامج الذي لا يقوم بأي {term "input"}[إدخال] ولا {term "output"}[إخراج] لا يستطيع أن يطلب بيانات من المستخدم، ولا أن ينشئ {term "file"}[ملفات] على القرص، ولا أن يفتح اتصالات شبكية.
+وLean مكتوب بنفسه، و{term "compiler"}[مترجم] Lean يقرأ الملفات وينشئها ويتفاعل مع {term "text editor"}[محرِّرات النصوص] بلا شك.
+فكيف للغة يعطي فيها التعبير نفسه دائمًا النتيجة نفسها أن تدعم برامج تقرأ ملفات من القرص، مع أن محتويات هذه الملفات قد تتغيّر مع الزمن؟
 
-This apparent contradiction can be resolved by thinking a bit differently about side effects.
-Imagine a café that sells coffee and sandwiches.
-This café has two employees: a cook who fulfills orders, and a worker at the counter who interacts with customers and places order slips.
-The cook is a surly person, who really prefers not to have any contact with the world outside, but who is very good at consistently delivering the food and drinks that the café is known for.
-In order to do this, however, the cook needs peace and quiet, and can't be disturbed with conversation.
-The counter worker is friendly, but completely incompetent in the kitchen.
-Customers interact with the counter worker, who delegates all actual cooking to the cook.
-If the cook has a question for a customer, such as clarifying an allergy, they send a little note to the counter worker, who interacts with the customer and passes a note back to the cook with the result.
+يمكن حلّ هذا التناقض الظاهري بالتفكير في {term "side effect"}[الآثار الجانبية] بطريقة مختلفة قليلًا.
+تخيّل مقهى يبيع القهوة والشطائر.
+لهذا المقهى موظفان: طاهٍ ينفّذ الطلبات، وعامل عند المنضدة يتعامل مع الزبائن ويسجّل قسائم الطلبات.
+الطاهي شخص متجهّم، يفضّل حقًا ألّا يكون له أي اتصال بالعالم الخارجي، لكنه بارع جدًا في تقديم الطعام والمشروبات التي يشتهر بها المقهى بإتقان ثابت.
+غير أنه، ليفعل ذلك، يحتاج إلى الهدوء والسكينة، ولا يمكن إزعاجه بالحديث.
+وعامل المنضدة ودود، لكنه عديم الكفاءة تمامًا في المطبخ.
+يتعامل الزبائن مع عامل المنضدة، الذي يوكل كل الطهي الفعلي إلى الطاهي.
+وإذا كان لدى الطاهي سؤال لزبون، كاستيضاح حساسية ما، فإنه يرسل ورقة صغيرة إلى عامل المنضدة، الذي يتحدّث مع الزبون ويعيد إلى الطاهي ورقة فيها الجواب.
 
-In this analogy, the cook is the Lean language.
-When provided with an order, the cook faithfully and consistently delivers what is requested.
-The counter worker is the surrounding run-time system that interacts with the world and can accept payments, dispense food, and have conversations with customers.
-Working together, the two employees serve all the functions of the restaurant, but their responsibilities are divided, with each performing the tasks that they're best at.
-Just as keeping customers away allows the cook to focus on making truly excellent coffee and sandwiches, Lean's lack of side effects allows programs to be used as part of formal mathematical proofs.
-It also helps programmers understand the parts of the program in isolation from each other, because there are no hidden state changes that create subtle coupling between components.
-The cook's notes represent {moduleTerm}`IO` actions that are produced by evaluating Lean expressions, and the counter worker's replies are the values that are passed back from effects.
+في هذا التشبيه، الطاهي هو لغة Lean.
+فحين يُعطى طلبًا، يقدّم ما طُلب بأمانة وإتقان ثابت.
+وعامل المنضدة هو {term "run-time system"}[نظام وقت التنفيذ] المحيط، الذي يتفاعل مع العالم ويستطيع قبول المدفوعات وتقديم الطعام والتحدّث مع الزبائن.
+وبالعمل معًا، يؤدّي الموظفان كل وظائف المطعم، لكن مسؤولياتهما مقسّمة، فيؤدّي كلٌّ منهما المهام التي يُجيدها أكثر.
+وكما يتيح إبعاد الزبائن للطاهي أن يركّز على صنع قهوة وشطائر ممتازة حقًا، فإن خلوّ Lean من {term "side effect"}[الآثار الجانبية] يتيح استعمال البرامج جزءًا من {term "formal proof"}[البراهين الصورية] الرياضية.
+ويساعد ذلك أيضًا المبرمجين على فهم أجزاء البرنامج كلٍّ بمعزل عن الآخر، لأنه لا توجد تغييرات خفية في {term "state"}[الحالة] تُحدث اقترانًا دقيقًا بين المكوّنات.
+وأوراق الطاهي تمثّل {term "IO action"}[إجراءات] {moduleTerm}`IO` التي تُنتَج بتقييم تعابير Lean، وردود عامل المنضدة هي القيم المعادة من {term "effect"}[الآثار].
 
-This model of side effects is quite similar to how the overall aggregate of the Lean language, its compiler, and its run-time system (RTS) work.
-Primitives in the run-time system, written in C, implement all the basic effects.
-When running a program, the RTS invokes the {moduleTerm}`main` action, which returns new {moduleTerm}`IO` actions to the RTS for execution.
-The RTS executes these actions, delegating to the user's Lean code to carry out computations.
-From the internal perspective of Lean, programs are free of side effects, and {moduleTerm}`IO` actions are just descriptions of tasks to be carried out.
-From the external perspective of the program's user, there is a layer of side effects that create an interface to the program's core logic.
+ونموذج الآثار الجانبية هذا يشبه كثيرًا طريقة عمل مجموع لغة Lean ومترجمها و{term "run-time system"}[نظام وقت التنفيذ] (RTS) الخاص بها.
+فالعناصر {term "primitive"}[الأصلية] في نظام وقت التنفيذ، المكتوبة بلغة C، تنفّذ كل الآثار الأساسية.
+وعند تشغيل برنامج، يستدعي RTS الإجراء {moduleTerm}`main`، الذي يُرجع إلى RTS إجراءات {moduleTerm}`IO` جديدة لتنفيذها.
+فينفّذ RTS هذه الإجراءات، ويوكل إلى شفرة Lean التي كتبها المستخدم القيام بالحسابات.
+ومن المنظور الداخلي لـ Lean، البرامج خالية من الآثار الجانبية، وإجراءات {moduleTerm}`IO` مجرّد أوصاف لمهام يجب القيام بها.
+ومن المنظور الخارجي لمستخدم البرنامج، توجد طبقة من الآثار الجانبية تُنشئ {term "interface"}[واجهة] إلى المنطق الجوهري للبرنامج.
 
 
-# Real-World Functional Programming
+# البرمجة الدالية في العالم الحقيقي
 %%%
 tag := "fp-world-passing"
+file := "fp-world-passing"
 %%%
 
 
-The other useful way to think about side effects in Lean is by considering {moduleTerm}`IO` actions to be functions that take the entire world as an argument and return a value paired with a new world.
-In this case, reading a line of text from standard input _is_ a pure function, because a different world is provided as an argument each time.
-Writing a line of text to standard output is a pure function, because the world that the function returns is different from the one that it began with.
-Programs do need to be careful to never re-use the world, nor to fail to return a new world—this would amount to time travel or the end of the world, after all.
-Careful abstraction boundaries can make this style of programming safe.
-If every primitive {moduleTerm}`IO` action accepts one world and returns a new one, and they can only be combined with tools that preserve this invariant, then the problem cannot occur.
+والطريقة المفيدة الأخرى للتفكير في {term "side effect"}[الآثار الجانبية] في Lean هي اعتبار {term "IO action"}[إجراءات] {moduleTerm}`IO` دوالًّا تأخذ العالم كله {term "argument"}[وسيطًا] وتُرجع قيمة مقرونة بعالم جديد.
+وفي هذه الحالة، تكون قراءة سطر نصّ من {term "standard input"}[الدخل القياسي] _هي_ {term "pure function"}[دالة نقية]، لأن عالمًا مختلفًا يُعطى وسيطًا في كل مرة.
+وكتابة سطر نصّ إلى {term "standard output"}[الخرج القياسي] دالة نقية، لأن العالم الذي تُرجعه الدالة مختلف عن العالم الذي بدأت به.
+وعلى البرامج أن تحرص ألّا تعيد استعمال العالم أبدًا، ولا أن تُخفق في إرجاع عالم جديد، فهذا سيعادل في النهاية السفر عبر الزمن أو نهاية العالم.
+ويمكن لحدود {term "abstraction"}[تجريد] مدروسة بعناية أن تجعل هذا الأسلوب في البرمجة آمنًا.
+فإذا كان كل إجراء {moduleTerm}`IO` {term "primitive"}[أصلي] يقبل عالمًا واحدًا ويُرجع عالمًا جديدًا، ولا يمكن دمج هذه الإجراءات إلا بأدوات تحافظ على هذا {term "invariant"}[الثابت]، فلا يمكن أن تقع المشكلة.
 
-This model cannot be implemented.
-After all, the entire universe cannot be turned into a Lean value and placed into memory.
-However, it is possible to implement a variation of this model with an abstract token that stands for the world.
-When the program is started, it is provided with a world token.
-This token is then passed on to the IO primitives, and their returned tokens are similarly passed to the next step.
-At the end of the program, the token is returned to the operating system.
+لا يمكن تنفيذ هذا النموذج.
+فلا يمكن في النهاية تحويل الكون كله إلى قيمة في Lean ووضعها في {term "memory"}[الذاكرة].
+لكن من الممكن تنفيذ صيغة معدَّلة من هذا النموذج {term "token"}[برمز] مجرّد يمثّل العالم.
+فحين يبدأ البرنامج، يُعطى رمز العالم.
+ثم يُمرَّر هذا الرمز إلى إجراءات IO الأصلية، وتُمرَّر الرموز التي تُرجعها بالمثل إلى الخطوة التالية.
+وفي نهاية البرنامج، يُعاد الرمز إلى {term "operating system"}[نظام التشغيل].
 
-This model of side effects is a good description of how {moduleTerm}`IO` actions as descriptions of tasks to be carried out by the RTS are represented internally in Lean.
-The actual functions that transform the real world are behind an abstraction barrier.
-But real programs typically consist of a sequence of effects, rather than just one.
-To enable programs to use multiple effects, there is a sub-language of Lean called {kw}`do` notation that allows these primitive {moduleTerm}`IO` actions to be safely composed into a larger, useful program.
+ونموذج الآثار الجانبية هذا وصف جيد لكيفية تمثيل {term "IO action"}[إجراءات] {moduleTerm}`IO`، بوصفها أوصافًا لمهام ينفّذها RTS، داخليًا في Lean.
+فالدوال الفعلية التي تحوّل العالم الحقيقي تقع خلف حاجز من {term "abstraction"}[التجريد].
+لكن البرامج الحقيقية تتألّف عادةً من سلسلة من الآثار، لا من أثر واحد فقط.
+ولتمكين البرامج من استعمال آثار متعدّدة، توجد لغة فرعية في Lean تُسمّى {term "do notation"}[ترميز] {kw}`do`، تتيح تركيب إجراءات {moduleTerm}`IO` الأصلية هذه بأمان في برنامج أكبر ومفيد.
 
-# Combining {anchorName all}`IO` Actions
+# دمج إجراءات {anchorName all}`IO`
 %%%
 tag := "combining-io-actions"
+file := "combining-io-actions"
 %%%
 
-Most useful programs accept input in addition to producing output.
-Furthermore, they may take decisions based on input, using the input data as part of a computation.
-The following program, called {lit}`HelloName.lean`, asks the user for their name and then greets them:
+تقبل معظم البرامج المفيدة {term "input"}[مُدخَلات] إضافةً إلى إنتاج {term "output"}[مُخرَجات].
+بل قد تتّخذ قرارات بناءً على المُدخَلات، مستعملةً بيانات المُدخَل جزءًا من حساب.
+البرنامج الآتي، المسمّى {lit}`HelloName.lean`، يسأل المستخدم عن اسمه ثم يحيّيه:
 
 ```module (anchor:=all)
 def main : IO Unit := do
@@ -148,16 +153,16 @@ def main : IO Unit := do
   stdout.putStrLn s!"Hello, {name}!"
 ```
 
-In this program, the {anchorName all}`main` action consists of a {kw}`do` block.
-This block contains a sequence of _statements_, which can be both local variables (introduced using {kw}`let`) and actions that are to be executed.
-Just as SQL can be thought of as a special-purpose language for interacting with databases, the {kw}`do` syntax can be thought of as a special-purpose sub-language within Lean that is dedicated to modeling imperative programs.
-{anchorName all}`IO` actions that are built with a {kw}`do` block are executed by executing the statements in order.
+في هذا البرنامج، يتألّف الإجراء {anchorName all}`main` من {term "do block"}[كتلة] {kw}`do`.
+وتحتوي هذه الكتلة على سلسلة من _{term "statement (programming)"}[التعليمات]_ (statements)، التي قد تكون {term "local variable"}[متغيّرات محلية] (تُدخَل باستعمال {kw}`let`) أو إجراءات يجب تنفيذها.
+وكما يمكن اعتبار SQL لغة خاصة الغرض للتفاعل مع {term "database"}[قواعد البيانات]، يمكن اعتبار صياغة {kw}`do` لغة فرعية خاصة الغرض داخل Lean مكرَّسة لنمذجة البرامج {term "imperative"}[الأمرية].
+وتُنفَّذ إجراءات {anchorName all}`IO` المبنية بكتلة {kw}`do` بتنفيذ تعليماتها بالترتيب.
 
-This program can be run in the same manner as the prior program:
+ويمكن تشغيل هذا البرنامج بالطريقة نفسها التي شُغِّل بها البرنامج السابق:
 
 {commandLine}`lean --run HelloName.lean`
 
-If the user responds with {lit}`David`, a session of interaction with the program reads:
+فإذا أجاب المستخدم بـ {lit}`David`، تبدو جلسة التفاعل مع البرنامج هكذا:
 
 ```interaction helloName "hello-name" -showCommand
 { command := "lean", args := #["--run", "HelloName.lean"],
@@ -172,30 +177,30 @@ If the user responds with {lit}`David`, a session of interaction with the progra
 < Hello, David!
 ```
 
-The type signature line is just like the one for {lit}`Hello.lean`:
+وسطر {term "type signature"}[بصمة النوع] مثل سطر {lit}`Hello.lean` تمامًا:
 ```module (anchor:=sig)
 def main : IO Unit := do
 ```
-The only difference is that it ends with the keyword {moduleTerm}`do`, which initiates a sequence of commands.
-Each indented line following the keyword {kw}`do` is part of the same sequence of commands.
+والفرق الوحيد أنه ينتهي {term "keyword"}[بالكلمة المفتاحية] {moduleTerm}`do`، التي تبدأ سلسلة من {term "command"}[الأوامر].
+وكل سطر {term "indentation"}[مُزاح] يلي الكلمة المفتاحية {kw}`do` جزء من سلسلة الأوامر نفسها.
 
-The first two lines, which read:
+والسطران الأولان، وهما:
 ```module (anchor:=setup)
   let stdin ← IO.getStdin
   let stdout ← IO.getStdout
 ```
 
-retrieve the {moduleTerm (anchor := setup)}`stdin` and {moduleTerm (anchor := setup)}`stdout` handles by executing the library actions {moduleTerm (anchor := setup)}`IO.getStdin` and {moduleTerm (anchor := setup)}`IO.getStdout`, respectively.
-In a {moduleTerm}`do` block, {moduleTerm}`let` has a slightly different meaning than in an ordinary expression.
-Ordinarily, the local definition in a {moduleTerm}`let` can be used in just one expression, which immediately follows the local definition.
-In a {moduleTerm}`do` block, local bindings introduced by {moduleTerm}`let` are available in all statements in the remainder of the {moduleTerm}`do` block, rather than just the next one.
-Additionally, {moduleTerm}`let` typically connects the name being defined to its definition using {lit}`:=`, while some {moduleTerm}`let` bindings in {moduleTerm}`do` use a left arrow ({lit}`←` or {lit}`<-`) instead.
-Using an arrow means that the value of the expression is an {moduleTerm}`IO` action that should be executed, with the result of the action saved in the local variable.
-In other words, if the expression to the right of the arrow has type {moduleTerm}`IO α`, then the variable has type {moduleTerm}`α` in the remainder of the {moduleTerm}`do` block.
-{moduleTerm (anchor := setup)}`IO.getStdin` and {moduleTerm (anchor := setup)}`IO.getStdout` are {moduleTerm (anchor := sig)}`IO` actions in order to allow {moduleTerm (anchor := setup)}`stdin` and {moduleTerm (anchor := setup)}`stdout` to be locally overridden in a program, which can be convenient.
-If they were global variables as in C, then there would be no meaningful way to override them, but {moduleName}`IO` actions can return different values each time they are executed.
+يحصلان على {term "file handle"}[المقبضين] {moduleTerm (anchor := setup)}`stdin` و {moduleTerm (anchor := setup)}`stdout` بتنفيذ إجراءَي {term "library"}[المكتبة] {moduleTerm (anchor := setup)}`IO.getStdin` و {moduleTerm (anchor := setup)}`IO.getStdout` على الترتيب.
+وفي كتلة {moduleTerm}`do`، لـ {moduleTerm}`let` معنى مختلف قليلًا عن معناها في تعبير عادي.
+فعادةً، لا يمكن استعمال {term "local definition"}[التعريف المحلي] في {moduleTerm}`let` إلا في {term "expression"}[تعبير] واحد، يلي التعريف المحلي مباشرةً.
+أما في كتلة {moduleTerm}`do`، فإن {term "binding"}[الربوط] المحلية التي تُدخلها {moduleTerm}`let` متاحة في كل التعليمات في بقية كتلة {moduleTerm}`do`، لا في التعليمة التالية فقط.
+وإضافةً إلى ذلك، تربط {moduleTerm}`let` عادةً الاسم الذي يجري تعريفه بتعريفه باستعمال {lit}`:=`، بينما تستعمل بعض ربوط {moduleTerm}`let` في {moduleTerm}`do` سهمًا متّجهًا إلى اليسار ({lit}`←` أو {lit}`<-`) بدلًا من ذلك.
+واستعمال السهم يعني أن قيمة التعبير إجراء {moduleTerm}`IO` يجب تنفيذه، مع حفظ نتيجة الإجراء في {term "local variable"}[المتغيّر المحلي].
+بعبارة أخرى، إذا كان نوع التعبير على يمين السهم {moduleTerm}`IO α`، فإن نوع المتغيّر هو {moduleTerm}`α` في بقية كتلة {moduleTerm}`do`.
+و {moduleTerm (anchor := setup)}`IO.getStdin` و {moduleTerm (anchor := setup)}`IO.getStdout` إجراءات {moduleTerm (anchor := sig)}`IO` لكي يمكن {term "override"}[تجاوز] {moduleTerm (anchor := setup)}`stdin` و {moduleTerm (anchor := setup)}`stdout` محليًا في برنامج، وهو أمر قد يكون مريحًا.
+ولو كانا {term "global variable"}[متغيّرين عامّين] كما في C، لما كانت ثمة طريقة ذات معنى لتجاوزهما، لكن إجراءات {moduleName}`IO` يمكن أن تُرجع قيمًا مختلفة في كل مرة تُنفَّذ.
 
-The next part of the {moduleTerm}`do` block is responsible for asking the user for their name:
+والجزء التالي من كتلة {moduleTerm}`do` مسؤول عن سؤال المستخدم عن اسمه:
 
 ```module (anchor:=question)
   stdout.putStrLn "How would you like to be addressed?"
@@ -203,12 +208,12 @@ The next part of the {moduleTerm}`do` block is responsible for asking the user f
   let name := input.dropEndWhile Char.isWhitespace
 ```
 
-The first line writes the question to {moduleTerm (anchor := setup)}`stdout`, the second line requests input from {moduleTerm (anchor := setup)}`stdin`, and the third line removes the trailing newline (plus any other trailing whitespace) from the input line.
-The definition of {moduleTerm (anchor := question)}`name` uses {lit}`:=`, rather than {lit}`←`, because {moduleTerm}`String.dropEndWhile` is an ordinary function on strings, rather than an {moduleTerm (anchor := sig)}`IO` action.
+يكتب السطر الأول السؤال إلى {moduleTerm (anchor := setup)}`stdout`، ويطلب السطر الثاني {term "input"}[مُدخَلًا] من {moduleTerm (anchor := setup)}`stdin`، ويحذف السطر الثالث محرف السطر الجديد في آخر سطر المُدخَل (وأي {term "whitespace"}[فواصل] أخرى في آخره).
+ويستعمل تعريف {moduleTerm (anchor := question)}`name` الرمز {lit}`:=`، لا {lit}`←`، لأن {moduleTerm}`String.dropEndWhile` دالة عادية على السلاسل النصية، لا إجراء {moduleTerm (anchor := sig)}`IO`.
 
-Finally, the last line in the program is:
+وأخيرًا، السطر الأخير في البرنامج هو:
 ```module (anchor:=answer)
   stdout.putStrLn s!"Hello, {name}!"
 ```
 
-It uses {ref "string-interpolation"}[string interpolation] to insert the provided name into a greeting string, writing the result to {moduleTerm (anchor := setup)}`stdout`.
+وهو يستعمل {ref "string-interpolation"}[استيفاء السلاسل النصية] لإدراج الاسم المعطى في سلسلة نصية للتحيّة، ويكتب النتيجة إلى {moduleTerm (anchor := setup)}`stdout`.

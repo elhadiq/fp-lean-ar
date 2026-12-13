@@ -15,14 +15,15 @@ example_module Examples.HelloWorld
 
 
 
-#doc (Manual) "Step By Step" =>
+#doc (Manual) "خطوة خطوة" =>
 %%%
 tag := "step-by-step"
+file := "step-by-step"
 %%%
 
 :::paragraph
-A {moduleTerm}`do` block can be executed one line at a time.
-Start with the program from the prior section:
+يمكن {term "execution"}[تنفيذ] كتلة {moduleTerm}`do` سطرًا سطرًا.
+ابدأ بالبرنامج من القسم السابق:
 
 ```anchor block1
   let stdin ← IO.getStdin
@@ -34,13 +35,14 @@ Start with the program from the prior section:
 ```
 :::
 
-# Standard IO
+# الدخل والخرج القياسيان
 %%%
 tag := "stdio"
+file := "stdio"
 %%%
 
 :::paragraph
-The first line is {anchor line1}`let stdin ← IO.getStdin`, while the remainder is:
+السطر الأول هو {anchor line1}`let stdin ← IO.getStdin`، والباقي هو:
 ```anchor block2
   let stdout ← IO.getStdout
   stdout.putStrLn "How would you like to be addressed?"
@@ -50,24 +52,25 @@ The first line is {anchor line1}`let stdin ← IO.getStdin`, while the remainder
 ```
 :::
 
-To execute a {kw}`let` statement that uses a {anchorTerm block2}`←`, start by evaluating the expression to the right of the arrow (in this case, {moduleTerm}`IO.getStdin`).
-Because this expression is just a variable, its value is looked up.
-The resulting value is a built-in primitive {moduleTerm}`IO` action.
-The next step is to execute this {moduleTerm}`IO` action, resulting in a value that represents the standard input stream, which has type {moduleTerm}`IO.FS.Stream`.
-Standard input is then associated with the name to the left of the arrow (here {anchorTerm line1}`stdin`) for the remainder of the {moduleTerm}`do` block.
+لتنفيذ {term "statement (programming)"}[تعليمة] {kw}`let` تستعمل {anchorTerm block2}`←`، ابدأ {term "evaluation"}[بتقييم] {term "expression"}[التعبير] الواقع على يمين السهم (وهو في هذه الحالة {moduleTerm}`IO.getStdin`).
+ولأن هذا التعبير مجرّد {term "variable"}[متغيّر]، يُبحث عن قيمته.
+والقيمة الناتجة {term "IO action"}[إجراء] {moduleTerm}`IO` {term "primitive"}[أصلي] مضمَّن.
+والخطوة التالية تنفيذ إجراء {moduleTerm}`IO` هذا، مما ينتج قيمة تمثّل {term "stream"}[دفق] {term "standard input"}[الدخل القياسي]، نوعها {moduleTerm}`IO.FS.Stream`.
+ثم يُربط الدخل القياسي بالاسم الواقع على يسار السهم (وهو هنا {anchorTerm line1}`stdin`) في بقية كتلة {moduleTerm}`do`.
 
-Executing the second line, {anchor line2}`let stdout ← IO.getStdout`, proceeds similarly.
-First, the expression {moduleTerm}`IO.getStdout` is evaluated, yielding an {moduleTerm}`IO` action that will return the standard output.
-Next, this action is executed, actually returning the standard output.
-Finally, this value is associated with the name {anchorTerm line2}`stdout` for the remainder of the {moduleTerm}`do` block.
+ويجري تنفيذ السطر الثاني، {anchor line2}`let stdout ← IO.getStdout`، بالطريقة نفسها.
+فأولًا، يُقيَّم التعبير {moduleTerm}`IO.getStdout`، فينتج إجراء {moduleTerm}`IO` سيُرجع {term "standard output"}[الخرج القياسي].
+ثم يُنفَّذ هذا الإجراء، فيُرجع الخرج القياسي فعلًا.
+وأخيرًا، تُربط هذه القيمة بالاسم {anchorTerm line2}`stdout` في بقية كتلة {moduleTerm}`do`.
 
-# Asking a Question
+# طرح سؤال
 %%%
 tag := "asking-a-question"
+file := "asking-a-question"
 %%%
 
 :::paragraph
-Now that {anchorTerm line1}`stdin` and {anchorTerm line2}`stdout` have been found, the remainder of the block consists of a question and an answer:
+والآن بعد أن وُجد {anchorTerm line1}`stdin` و {anchorTerm line2}`stdout`، تتألّف بقية الكتلة من سؤال وجواب:
 ```anchor block3
   stdout.putStrLn "How would you like to be addressed?"
   let input ← stdin.getLine
@@ -76,22 +79,22 @@ Now that {anchorTerm line1}`stdin` and {anchorTerm line2}`stdout` have been foun
 ```
 :::
 
-The first statement in the block, {anchor line3}`stdout.putStrLn "How would you like to be addressed?"`, consists of an expression.
-To execute an expression, it is first evaluated.
-In this case, {moduleTerm}`IO.FS.Stream.putStrLn` has type {moduleTerm}`IO.FS.Stream → String → IO Unit`.
-This means that it is a function that accepts a stream and a string, returning an {moduleTerm}`IO` action.
-The expression uses {ref "behind-the-scenes"}[accessor notation] for a function call.
-This function is applied to two arguments: the standard output stream and a string.
-The value of the expression is an {moduleTerm}`IO` action that will write the string and a newline character to the output stream.
-Having found this value, the next step is to execute it, which causes the string and newline to actually be written to {anchorTerm setup}`stdout`.
-Statements that consist only of expressions do not introduce any new variables.
+تتألّف {term "statement (programming)"}[التعليمة] الأولى في الكتلة، {anchor line3}`stdout.putStrLn "How would you like to be addressed?"`، من {term "expression"}[تعبير].
+ولتنفيذ تعبير، يُقيَّم أولًا.
+وفي هذه الحالة، نوع {moduleTerm}`IO.FS.Stream.putStrLn` هو {moduleTerm}`IO.FS.Stream → String → IO Unit`.
+وهذا يعني أنها {term "function"}[دالة] تقبل {term "stream"}[دفقًا] و{term "string"}[سلسلة نصية]، وتُرجع إجراء {moduleTerm}`IO`.
+ويستعمل التعبير {ref "behind-the-scenes"}[ترميز الوصول] {term "function call"}[لاستدعاء دالة].
+وتُطبَّق هذه الدالة على {term "argument"}[وسيطين]: دفق الخرج القياسي وسلسلة نصية.
+وقيمة التعبير إجراء {moduleTerm}`IO` سيكتب السلسلة النصية ومحرف سطر جديد إلى دفق الخرج.
+وبعد إيجاد هذه القيمة، تكون الخطوة التالية تنفيذها، مما يؤدّي إلى كتابة السلسلة النصية ومحرف السطر الجديد فعلًا إلى {anchorTerm setup}`stdout`.
+والتعليمات التي لا تتألّف إلا من تعابير لا تُدخل أي {term "variable"}[متغيّرات] جديدة.
 
-The next statement in the block is {anchor line4}`let input ← stdin.getLine`.
-{moduleTerm}`IO.FS.Stream.getLine` has type {moduleTerm}`IO.FS.Stream → IO String`, which means that it is a function from a stream to an {moduleTerm}`IO` action that will return a string.
-Once again, this is an example of accessor notation.
-This {moduleTerm}`IO` action is executed, and the program waits until the user has typed a complete line of input.
-Assume the user writes “{lit}`David`”.
-The resulting line ({lit}`"David\n"`) is associated with {anchorTerm block5}`input`, where the escape sequence {lit}`\n` denotes the newline character.
+والتعليمة التالية في الكتلة هي {anchor line4}`let input ← stdin.getLine`.
+ونوع {moduleTerm}`IO.FS.Stream.getLine` هو {moduleTerm}`IO.FS.Stream → IO String`، مما يعني أنها دالة من دفق إلى إجراء {moduleTerm}`IO` سيُرجع سلسلة نصية.
+ومرة أخرى، هذا مثال على ترميز الوصول.
+فيُنفَّذ إجراء {moduleTerm}`IO` هذا، وينتظر البرنامج حتى يكتب المستخدم سطر {term "input"}[مُدخَل] كاملًا.
+لنفترض أن المستخدم كتب «{lit}`David`».
+فيُربط السطر الناتج ({lit}`"David\n"`) بـ {anchorTerm block5}`input`، حيث تدلّ سلسلة الهروب {lit}`\n` على محرف السطر الجديد.
 
 ```anchor block5
   let name := input.dropEndWhile Char.isWhitespace
@@ -99,72 +102,74 @@ The resulting line ({lit}`"David\n"`) is associated with {anchorTerm block5}`inp
 ```
 
 :::paragraph
-The next line, {anchor line5}`let name := input.dropEndWhile Char.isWhitespace`, is a {kw}`let` statement.
-Unlike the other {kw}`let` statements in this program, it uses {anchorTerm block5}`:=` instead of {anchorTerm line4}`←`.
-This means that the expression will be evaluated, but the resulting value need not be an {moduleTerm}`IO` action and will not be executed.
-In this case, {moduleName}`String.dropEndWhile` takes a string and a {ref "string-matching"}[pattern] and returns a {tech}[string slice] from which all substrings at the end of the string that match the pattern have been removed.
-For example,
+والسطر التالي، {anchor line5}`let name := input.dropEndWhile Char.isWhitespace`، تعليمة {kw}`let`.
+وعلى خلاف تعليمات {kw}`let` الأخرى في هذا البرنامج، فإنها تستعمل {anchorTerm block5}`:=` بدلًا من {anchorTerm line4}`←`.
+وهذا يعني أن التعبير سيُقيَّم، لكن القيمة الناتجة لا يلزم أن تكون إجراء {moduleTerm}`IO` ولن تُنفَّذ.
+وفي هذه الحالة، تأخذ {moduleName}`String.dropEndWhile` سلسلة نصية و{ref "string-matching"}[نمطًا] وتُرجع {tech (key := "string slices")}[شريحة سلسلة نصية] حُذفت منها كل {term "substring"}[السلاسل الفرعية] المطابِقة للنمط في نهاية السلسلة النصية.
+فمثلًا،
 
 ```anchorTerm dropBang (module := Examples.HelloWorld)
 #eval "Hello!!!".dropEndWhile (· == '!')
 ```
 
-yields
+يعطي
 
 ```anchorInfo dropBang (module := Examples.HelloWorld)
 Hello
 ```
 
-and
+و
 
 ```anchorTerm dropNonLetter (module := Examples.HelloWorld)
 #eval "Hello...   ".dropEndWhile (fun c => not (c.isAlphanum))
 ```
 
-yields
+يعطي
 
 ```anchorInfo dropNonLetter (module := Examples.HelloWorld)
 Hello
 ```
 
-in which all non-alphanumeric characters have been removed from the right side of the string.
-In the current line of the program, whitespace characters (including the newline) are removed from the right side of the input string, resulting in {lit}`David`, which is associated with {anchorTerm block5}`name` for the remainder of the block.
+حيث حُذفت كل {term "character"}[المحارف] غير الأبجدية الرقمية من الجهة اليمنى للسلسلة النصية.
+وفي السطر الحالي من البرنامج، تُحذف محارف {term "whitespace"}[الفواصل] (ومنها محرف السطر الجديد) من الجهة اليمنى لسلسلة المُدخَل، فينتج {lit}`David`، الذي يُربط بـ {anchorTerm block5}`name` في بقية الكتلة.
 :::
 
-# Greeting the User
+# تحيّة المستخدم
 %%%
 tag := "greeting"
+file := "greeting"
 %%%
 
 :::paragraph
-All that remains to be executed in the {moduleTerm}`do` block is a single statement:
+كل ما بقي لتنفيذه في كتلة {moduleTerm}`do` {term "statement (programming)"}[تعليمة] واحدة:
 ```anchor line6
   stdout.putStrLn s!"Hello, {name}!"
 ```
 :::
 
-The string argument to {anchorTerm line6}`putStrLn` is constructed via string interpolation, yielding the string {moduleTerm (module := Examples.HelloWorld)}`"Hello, David!"`.
-Because this statement is an expression, it is evaluated to yield an {moduleTerm}`IO` action that will print this string with a newline to standard output.
-Once the expression has been evaluated, the resulting {moduleTerm}`IO` action is executed, resulting in the greeting.
+يُبنى {term "argument"}[الوسيط] النصّي لـ {anchorTerm line6}`putStrLn` {term "string interpolation"}[باستيفاء السلاسل النصية]، فينتج السلسلة النصية {moduleTerm (module := Examples.HelloWorld)}`"Hello, David!"`.
+ولأن هذه التعليمة {term "expression"}[تعبير]، فإنها تُقيَّم لتنتج {term "IO action"}[إجراء] {moduleTerm}`IO` سيطبع هذه السلسلة النصية مع سطر جديد إلى {term "standard output"}[الخرج القياسي].
+وبعد تقييم التعبير، يُنفَّذ إجراء {moduleTerm}`IO` الناتج، فتظهر التحيّة.
 
-# {lit}`IO` Actions as Values
+# إجراءات {lit}`IO` بوصفها قيمًا
 %%%
 tag := "actions-as-values"
+file := "actions-as-values"
 %%%
 
 
-In the above description, it can be difficult to see why the distinction between evaluating expressions and executing {moduleTerm}`IO` actions is necessary.
-After all, each action is executed immediately after it is produced.
-Why not simply carry out the effects during evaluation, as is done in other languages?
+في الوصف أعلاه، قد يصعب أن نرى لماذا يلزم التمييز بين {term "evaluation"}[تقييم] التعابير و{term "execution"}[تنفيذ] {term "IO action"}[إجراءات] {moduleTerm}`IO`.
+فكل إجراء في النهاية يُنفَّذ مباشرةً بعد إنتاجه.
+فلماذا لا تُنفَّذ {term "effect"}[الآثار] ببساطة في أثناء التقييم، كما يحدث في اللغات الأخرى؟
 
-The answer is twofold.
-First off, separating evaluation from execution means that programs must be explicit about which functions can have side effects.
-Because the parts of the program that do not have effects are much more amenable to mathematical reasoning, whether in the heads of programmers or using Lean's facilities for formal proof, this separation can make it easier to avoid bugs.
-Secondly, not all {moduleTerm}`IO` actions need be executed at the time that they come into existence.
-The ability to mention an action without carrying it out allows ordinary functions to be used as control structures.
+للجواب شقّان.
+فأولًا، فصل التقييم عن التنفيذ يعني أن على البرامج أن تصرّح بالدوال التي يمكن أن تكون لها {term "side effect"}[آثار جانبية].
+ولأن أجزاء البرنامج التي لا آثار لها أطوع بكثير للاستدلال الرياضي، سواء في أذهان المبرمجين أو باستعمال إمكانات Lean في {term "formal proof"}[البرهان الصوري]، فإن هذا الفصل قد يسهّل تجنّب الأخطاء البرمجية.
+وثانيًا، لا يلزم تنفيذ كل إجراءات {moduleTerm}`IO` لحظة ظهورها إلى الوجود.
+والقدرة على ذكر إجراء دون القيام به تتيح استعمال الدوال العادية {term "control structure"}[بنى تحكّم].
 
 :::paragraph
-For example, the function {anchorName twice (module:=Examples.HelloWorld)}`twice` takes an {moduleTerm}`IO` action as its argument, returning a new action that will execute the argument action twice.
+فمثلًا، تأخذ {term "function"}[الدالة] {anchorName twice (module:=Examples.HelloWorld)}`twice` إجراء {moduleTerm}`IO` {term "argument"}[وسيطًا] لها، وتُرجع إجراءً جديدًا سينفّذ الإجراء الوسيط مرتين.
 
 ```anchor twice (module := Examples.HelloWorld)
 def twice (action : IO Unit) : IO Unit := do
@@ -172,21 +177,21 @@ def twice (action : IO Unit) : IO Unit := do
   action
 ```
 
-Executing
+تنفيذ
 
 ```anchorTerm twiceShy (module := Examples.HelloWorld)
 twice (IO.println "shy")
 ```
 
-results in
+يؤدّي إلى طباعة
 
 ```anchorInfo twiceShy (module := Examples.HelloWorld)
 shy
 shy
 ```
 
-being printed.
-This can be generalized to a version that runs the underlying action any number of times:
+على الشاشة.
+ويمكن تعميم هذا إلى نسخة تشغّل الإجراء الأساسي أي عدد من المرات:
 
 ```anchor nTimes (module := Examples.HelloWorld)
 def nTimes (action : IO Unit) : Nat → IO Unit
@@ -198,11 +203,11 @@ def nTimes (action : IO Unit) : Nat → IO Unit
 :::
 
 :::paragraph
-In the base case for {moduleTerm (module := Examples.HelloWorld)}`Nat.zero`, the result is {moduleTerm (module := Examples.HelloWorld)}`pure ()`.
-The function {moduleTerm (module := Examples.HelloWorld)}`pure` creates an {moduleTerm (module := Examples.HelloWorld)}`IO` action that has no side effects, but returns {moduleTerm (module := Examples.HelloWorld)}`pure`'s argument, which in this case is the constructor for {moduleTerm (module := Examples.HelloWorld)}`Unit`.
-As an action that does nothing and returns nothing interesting, {moduleTerm (module := Examples.HelloWorld)}`pure ()` is at the same time utterly boring and very useful.
-In the recursive step, a {moduleTerm (module := Examples.HelloWorld)}`do` block is used to create an action that first executes {moduleTerm (module := Examples.HelloWorld)}`action` and then executes the result of the recursive call.
-Executing {anchor nTimes3 (module := Examples.HelloWorld)}`#eval nTimes (IO.println "Hello") 3` causes the following output:
+في {term "base case"}[الحالة القاعدية] لـ {moduleTerm (module := Examples.HelloWorld)}`Nat.zero`، تكون النتيجة {moduleTerm (module := Examples.HelloWorld)}`pure ()`.
+وتُنشئ الدالة {moduleTerm (module := Examples.HelloWorld)}`pure` إجراء {moduleTerm (module := Examples.HelloWorld)}`IO` لا {term "side effect"}[آثار جانبية] له، لكنه يُرجع وسيط {moduleTerm (module := Examples.HelloWorld)}`pure`، وهو في هذه الحالة {term "constructor"}[مُنشئ] {moduleTerm (module := Examples.HelloWorld)}`Unit`.
+وبوصفه إجراءً لا يفعل شيئًا ولا يُرجع شيئًا ذا شأن، فإن {moduleTerm (module := Examples.HelloWorld)}`pure ()` مملّ تمامًا ومفيد جدًا في آنٍ معًا.
+وفي الخطوة العودية، تُستعمل كتلة {moduleTerm (module := Examples.HelloWorld)}`do` لإنشاء إجراء ينفّذ أولًا {moduleTerm (module := Examples.HelloWorld)}`action` ثم ينفّذ نتيجة {term "recursive call"}[الاستدعاء العودي].
+وتنفيذ {anchor nTimes3 (module := Examples.HelloWorld)}`#eval nTimes (IO.println "Hello") 3` يؤدّي إلى {term "output"}[المُخرَج] الآتي:
 
 ```anchorInfo nTimes3 (module := Examples.HelloWorld)
 Hello
@@ -213,8 +218,8 @@ Hello
 :::
 
 :::paragraph
-In addition to using functions as control structures, the fact that {moduleTerm (module := Examples.HelloWorld)}`IO` actions are first-class values means that they can be saved in data structures for later execution.
-For instance, the function {moduleName (module := Examples.HelloWorld)}`countdown` takes a {moduleTerm (module := Examples.HelloWorld)}`Nat` and returns a list of unexecuted {moduleTerm (module := Examples.HelloWorld)}`IO` actions, one for each {moduleTerm (module := Examples.HelloWorld)}`Nat`:
+وإلى جانب استعمال الدوال {term "control structure"}[بنى تحكّم]، فإن كون إجراءات {moduleTerm (module := Examples.HelloWorld)}`IO` {term "value"}[قيمًا] {term "first-class"}[من الدرجة الأولى] يعني أنه يمكن حفظها في {term "data structure"}[بنى البيانات] لتنفيذها لاحقًا.
+فمثلًا، تأخذ الدالة {moduleName (module := Examples.HelloWorld)}`countdown` عددًا من النوع {moduleTerm (module := Examples.HelloWorld)}`Nat` وتُرجع {term "list"}[قائمة] من إجراءات {moduleTerm (module := Examples.HelloWorld)}`IO` غير المنفَّذة، إجراءً لكل {moduleTerm (module := Examples.HelloWorld)}`Nat`:
 
 ```anchor countdown (module := Examples.HelloWorld)
 def countdown : Nat → List (IO Unit)
@@ -222,14 +227,14 @@ def countdown : Nat → List (IO Unit)
   | n + 1 => IO.println s!"{n + 1}" :: countdown n
 ```
 
-This function has no side effects, and does not print anything.
-For example, it can be applied to an argument, and the length of the resulting list of actions can be checked:
+ليس لهذه الدالة {term "side effect"}[آثار جانبية]، ولا تطبع شيئًا.
+فمثلًا، يمكن تطبيقها على وسيط، ثم التحقّق من {term "length"}[طول] قائمة الإجراءات الناتجة:
 
 ```anchor from5  (module := Examples.HelloWorld)
 def from5 : List (IO Unit) := countdown 5
 ```
 
-This list contains six elements (one for each number, plus a {moduleTerm (module := Examples.HelloWorld)}`"Blast off!"` action for zero):
+تحتوي هذه القائمة على ستة {term "element"}[عناصر] (عنصر لكل عدد، إضافةً إلى إجراء {moduleTerm (module := Examples.HelloWorld)}`"Blast off!"` للصفر):
 
 ```anchorTerm from5length (module := Examples.HelloWorld)
 #eval from5.length
@@ -242,7 +247,7 @@ This list contains six elements (one for each number, plus a {moduleTerm (module
 :::
 
 :::paragraph
-The function {moduleTerm (module := Examples.HelloWorld)}`runActions` takes a list of actions and constructs a single action that runs them all in order:
+تأخذ الدالة {moduleTerm (module := Examples.HelloWorld)}`runActions` قائمة من الإجراءات وتبني إجراءً واحدًا يشغّلها كلها بالترتيب:
 
 ```anchor runActions (module := Examples.HelloWorld)
 def runActions : List (IO Unit) → IO Unit
@@ -252,15 +257,15 @@ def runActions : List (IO Unit) → IO Unit
     runActions actions
 ```
 
-Its structure is essentially the same as that of {moduleName (module := Examples.HelloWorld)}`nTimes`, except instead of having one action that is executed for each {moduleName (module := Examples.HelloWorld)}`Nat.succ`, the action under each {moduleName (module := Examples.HelloWorld)}`List.cons` is to be executed.
-Similarly, {moduleName (module := Examples.HelloWorld)}`runActions` does not itself run the actions.
-It creates a new action that will run them, and that action must be placed in a position where it will be executed as a part of {moduleName (module := Examples.HelloWorld)}`main`:
+وبنيتها في جوهرها مثل بنية {moduleName (module := Examples.HelloWorld)}`nTimes`، إلا أنه بدلًا من وجود إجراء واحد يُنفَّذ لكل {moduleName (module := Examples.HelloWorld)}`Nat.succ`، يُنفَّذ الإجراء الواقع تحت كل {moduleName (module := Examples.HelloWorld)}`List.cons`.
+وبالمثل، لا تشغّل {moduleName (module := Examples.HelloWorld)}`runActions` الإجراءات بنفسها.
+بل تُنشئ إجراءً جديدًا سيشغّلها، ويجب وضع هذا الإجراء في موضع يُنفَّذ فيه جزءًا من {moduleName (module := Examples.HelloWorld)}`main`:
 
 ```anchor main (module := Examples.HelloWorld)
 def main : IO Unit := runActions from5
 ```
 
-Running this program results in the following output:
+ويؤدّي تشغيل هذا البرنامج إلى المُخرَج الآتي:
 
 ```commands countdownFromFive ""
 $ countdown
@@ -275,8 +280,8 @@ Blast off!
 :::
 
 :::paragraph
-What happens when this program is run?
-The first step is to evaluate {moduleName (module := Examples.HelloWorld)}`main`. That occurs as follows:
+ماذا يحدث حين يُشغَّل هذا البرنامج؟
+الخطوة الأولى تقييم {moduleName (module := Examples.HelloWorld)}`main`. ويجري ذلك كما يأتي:
 
 ```anchorEvalSteps evalMain  (module := Examples.HelloWorld)
 main
@@ -302,18 +307,19 @@ do IO.println "5"
    pure ()
 ```
 
-The resulting {moduleTerm (module := Examples.HelloWorld)}`IO` action is a {moduleTerm (module := Examples.HelloWorld)}`do` block.
-Each step of the {moduleTerm (module := Examples.HelloWorld)}`do` block is then executed, one at a time, yielding the expected output.
-The final step, {moduleTerm (module := Examples.HelloWorld)}`pure ()`, does not have any effects, and it is only present because the definition of {moduleTerm (module := Examples.HelloWorld)}`runActions` needs a base case.
+وإجراء {moduleTerm (module := Examples.HelloWorld)}`IO` الناتج كتلة {moduleTerm (module := Examples.HelloWorld)}`do`.
+ثم تُنفَّذ كل خطوة من خطوات كتلة {moduleTerm (module := Examples.HelloWorld)}`do`، واحدةً تلو الأخرى، فينتج المُخرَج المتوقَّع.
+والخطوة الأخيرة، {moduleTerm (module := Examples.HelloWorld)}`pure ()`، ليس لها أي {term "effect"}[آثار]، ولا وجود لها إلا لأن تعريف {moduleTerm (module := Examples.HelloWorld)}`runActions` يحتاج إلى {term "base case"}[حالة قاعدية].
 :::
 
-# Exercise
+# تمرين
 %%%
 tag := "step-by-step-exercise"
+file := "step-by-step-exercise"
 %%%
 
 :::paragraph
-Step through the execution of the following program on a piece of paper:
+تتبّع خطوةً خطوة على ورقة {term "execution"}[تنفيذ] البرنامج الآتي:
 
 ```anchor ExMain (module := Examples.HelloWorld)
 def main : IO Unit := do
@@ -322,7 +328,7 @@ def main : IO Unit := do
   englishGreeting
 ```
 
-While stepping through the program's execution, identify when an expression is being evaluated and when an {moduleTerm (module := Examples.HelloWorld)}`IO` action is being executed.
-When executing an {moduleTerm (module := Examples.HelloWorld)}`IO` action results in a side effect, write it down.
-After doing this, run the program with Lean and double-check that your predictions about the side effects were correct.
+وفي أثناء تتبّع تنفيذ البرنامج، حدِّد متى يُقيَّم {term "expression"}[تعبير] ومتى يُنفَّذ {term "IO action"}[إجراء] {moduleTerm (module := Examples.HelloWorld)}`IO`.
+وحين يؤدّي تنفيذ إجراء {moduleTerm (module := Examples.HelloWorld)}`IO` إلى {term "side effect"}[أثر جانبي]، اكتبه.
+وبعد ذلك، شغّل البرنامج بـ Lean وتحقّق من صحة توقّعاتك عن الآثار الجانبية.
 :::
