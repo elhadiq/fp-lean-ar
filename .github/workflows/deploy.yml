@@ -13,7 +13,8 @@ permissions: {}
 jobs:
   deploy:
     name: Deploy to Netlify
-    if: github.event.workflow_run.conclusion == 'success'
+    # The Netlify credentials exist only upstream; this fork publishes with pages.yml
+    if: github.repository == 'leanprover/fp-lean' && github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     # This concurrency group setting ensures that there's no races between jobs
     # for production or a given PR's preview
