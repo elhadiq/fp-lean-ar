@@ -14,58 +14,61 @@ set_option pp.rawOnError true
 
 
 
-#doc (Manual) "Type Classes and Polymorphism" =>
+#doc (Manual) "فئات الأنواع وتعدد الأشكال" =>
 %%%
 tag := "tc-polymorphism"
+file := "tc-polymorphism"
 %%%
 
-It can be useful to write functions that work for _any_ overloading of a given function.
-For example, {anchorTerm printlnType}`IO.println` works for any type that has an instance of {anchorTerm printlnType}`ToString`.
-This is indicated using square brackets around the required instance: the type of {anchorTerm printlnType}`IO.println` is {anchorTerm printlnType}`{α : Type} → [ToString α] → α → IO Unit`.
-This type says that {anchorTerm printlnType}`IO.println` accepts an argument of type {anchorTerm printlnType}`α`, which Lean should determine automatically, and that there must be a {anchorTerm printlnType}`ToString` instance available for {anchorTerm printlnType}`α`.
-It returns an {anchorTerm printlnType}`IO` action.
+قد يكون من المفيد كتابة {term "function"}[دوال] تعمل مع _أي_ {term "overloading"}[تحميل زائد] لدالة معيّنة.
+فمثلًا، تعمل {anchorTerm printlnType}`IO.println` مع أي {term "type"}[نوع] له {term "instance"}[مثيل] لـ {anchorTerm printlnType}`ToString`.
+ويُشار إلى ذلك بوضع {term "square brackets"}[قوسين مربّعين] حول المثيل المطلوب: نوع {anchorTerm printlnType}`IO.println` هو {anchorTerm printlnType}`{α : Type} → [ToString α] → α → IO Unit`.
+ويقول هذا النوع إن {anchorTerm printlnType}`IO.println` تقبل {term "argument"}[وسيطًا] من النوع {anchorTerm printlnType}`α`، الذي ينبغي أن يحدّده Lean تلقائيًا، وإنه يجب أن يكون هناك مثيل {anchorTerm printlnType}`ToString` متاح من أجل {anchorTerm printlnType}`α`.
+وهي تُرجع {term "IO action"}[إجراء] {anchorTerm printlnType}`IO`.
 
 
-# Checking Polymorphic Functions' Types
+# فحص أنواع الدوال متعددة الأشكال
 %%%
 tag := "checking-polymorphic-types"
+file := "checking-polymorphic-types"
 %%%
 
-Checking the type of a function that takes implicit arguments or uses type classes requires the use of some additional syntax.
-Simply writing
+يتطلّب فحص نوع دالة تأخذ {term "implicit argument"}[وسائط ضمنية] أو تستعمل {term "type class"}[فئات أنواع] استعمال بعض الصياغة الإضافية.
+فمجرد كتابة
 ```anchor printlnMetas
 #check (IO.println)
 ```
-yields a type with metavariables:
+ينتج نوعًا فيه {term "metavariable"}[متغيّرات وصفية]:
 ```anchorInfo printlnMetas
 IO.println : ?m.2620 → IO Unit
 ```
-This is because Lean does its best to discover implicit arguments, and the presence of metavariables indicates that it did not yet discover enough type information to do so.
-To understand the signature of a function, this feature can be suppressed with an at-sign ({anchorTerm printlnNoMetas}`@`) before the function's name:
+وذلك لأن Lean يبذل قصارى جهده لاكتشاف الوسائط الضمنية، ووجود المتغيّرات الوصفية يدلّ على أنه لم يكتشف بعدُ ما يكفي من معلومات الأنواع ليفعل ذلك.
+ولفهم {term "type signature"}[بصمة] دالة، يمكن تعطيل هذه الميزة بوضع علامة {anchorTerm printlnNoMetas}`@` قبل اسم الدالة:
 ```anchor printlnNoMetas
 #check @IO.println
 ```
 ```anchorInfo printlnNoMetas
 @IO.println : {α : Type u_1} → [ToString α] → α → IO Unit
 ```
-There is a {lit}`u_1` after {lit}`Type`, which uses a feature of Lean that has not yet been introduced.
-For now, ignore these parameters to {lit}`Type`.
+هناك {lit}`u_1` بعد {lit}`Type`، وهو يستعمل ميزة من ميزات Lean لم تُقدَّم بعد.
+تجاهل في الوقت الحالي هذه {term "parameter"}[المعاملات] لـ {lit}`Type`.
 
-# Defining Polymorphic Functions with Instance Implicits
+# تعريف دوال متعددة الأشكال بوسائط المثيلات الضمنية
 %%%
 tag := "defining-polymorphic-functions-with-instance-implicits"
+file := "defining-polymorphic-functions-with-instance-implicits"
 %%%
 
 :::paragraph
-A function that sums all entries in a list needs two instances: {moduleName}`Add` allows the entries to be added, and an {moduleName}`OfNat` instance for {anchorTerm ListSum}`0` provides a sensible value to return for the empty list:
+تحتاج الدالة التي تجمع كل عناصر قائمة إلى مثيلين: {moduleName}`Add` يسمح بجمع العناصر، ومثيل {moduleName}`OfNat` من أجل {anchorTerm ListSum}`0` يوفّر قيمة معقولة تُرجَع من أجل القائمة الفارغة:
 
 ```anchor ListSum
 def List.sumOfContents [Add α] [OfNat α 0] : List α → α
   | [] => 0
   | x :: xs => x + xs.sumOfContents
 ```
-This function can be also defined with a {anchorTerm ListSumZ}`Zero α` requirement instead of {anchorTerm ListSum}`OfNat α 0`.
-Both are equivalent, but {anchorTerm ListSumZ}`Zero α` can be easier to read:
+ويمكن أيضًا تعريف هذه الدالة باشتراط {anchorTerm ListSumZ}`Zero α` بدلًا من {anchorTerm ListSum}`OfNat α 0`.
+والصيغتان متكافئتان، لكن {anchorTerm ListSumZ}`Zero α` قد تكون أسهل قراءةً:
 
 ```anchor ListSumZ
 def List.sumOfContents [Add α] [Zero α] : List α → α
@@ -76,7 +79,7 @@ def List.sumOfContents [Add α] [Zero α] : List α → α
 
 :::paragraph
 
-This function can be used for a list of {anchorTerm fourNats}`Nat`s:
+يمكن استعمال هذه الدالة مع قائمة من قيم {anchorTerm fourNats}`Nat`:
 
 ```anchor fourNats
 def fourNats : List Nat := [1, 2, 3, 4]
@@ -87,7 +90,7 @@ def fourNats : List Nat := [1, 2, 3, 4]
 ```anchorInfo fourNatsSum
 10
 ```
-but not for a list of {anchorTerm fourPos}`Pos` numbers:
+لكن ليس مع قائمة من أعداد {anchorTerm fourPos}`Pos`:
 
 ```anchor fourPos
 def fourPos : List Pos := [1, 2, 3, 4]
@@ -101,97 +104,99 @@ failed to synthesize instance of type class
 
 Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
 ```
-The Lean standard library includes this function, where it is called {moduleName}`List.sum`.
+وتتضمّن {term "standard library"}[المكتبة المعيارية] في Lean هذه الدالة، واسمها فيها {moduleName}`List.sum`.
 
 :::
 
-Specifications of required instances in square brackets are called _instance implicits_.
-Behind the scenes, every type class defines a structure that has a field for each overloaded operation.
-Instances are values of that structure type, with each field containing an implementation.
-At a call site, Lean is responsible for finding an instance value to pass for each instance implicit argument.
-The most important difference between ordinary implicit arguments and instance implicits is the strategy that Lean uses to find an argument value.
-In the case of ordinary implicit arguments, Lean uses a technique called _unification_ to find a single unique argument value that would allow the program to pass the type checker.
-This process relies only on the specific types involved in the function's definition and the call site.
-For instance implicits, Lean instead consults a built-in table of instance values.
+تُسمّى مواصفات المثيلات المطلوبة بين قوسين مربّعين _وسائط المثيلات الضمنية_ (instance implicits).
+وخلف الكواليس، تعرّف كل فئة أنواع {term "structure"}[بنية] فيها {term "field"}[حقل] لكل عملية محمّلة تحميلًا زائدًا.
+والمثيلات قيم من نوع تلك البنية، يحتوي كل حقل فيها على {term "implementation"}[تنفيذ].
+وفي موضع الاستدعاء، يتولّى Lean مسؤولية إيجاد قيمة مثيل تُمرَّر لكل وسيط مثيل ضمني.
+وأهم فرق بين الوسائط الضمنية العادية ووسائط المثيلات الضمنية هو الاستراتيجية التي يستعملها Lean لإيجاد قيمة الوسيط.
+ففي حالة الوسائط الضمنية العادية، يستعمل Lean تقنية تُسمّى _{term "unification"}[التوحيد]_ لإيجاد قيمة وسيط وحيدة تسمح للبرنامج باجتياز {term "type checker"}[فاحص الأنواع].
+وهذه العملية لا تعتمد إلا على الأنواع المحدّدة الداخلة في تعريف الدالة وفي موضع الاستدعاء.
+أما في وسائط المثيلات الضمنية، فإن Lean يرجع بدلًا من ذلك إلى جدول مدمج من قيم المثيلات.
 
-Just as the {anchorTerm OfNatPos}`OfNat` instance for {anchorName OfNatPos}`Pos` took a natural number {anchorName OfNatPos}`n` as an automatic implicit argument, instances may also take instance implicit arguments themselves.
-The {ref "polymorphism"}[section on polymorphism] presented a polymorphic point type:
+وكما أخذ مثيل {anchorTerm OfNatPos}`OfNat` من أجل {anchorName OfNatPos}`Pos` عددًا طبيعيًا {anchorName OfNatPos}`n` وسيطًا ضمنيًا تلقائيًا، يمكن للمثيلات نفسها أيضًا أن تأخذ وسائط مثيلات ضمنية.
+وقد عرض {ref "polymorphism"}[القسم الخاص بتعدد الأشكال] نوع نقطة متعدد الأشكال:
 
 ```anchor PPoint
 structure PPoint (α : Type) where
   x : α
   y : α
 ```
-Addition of points should add the underlying {anchorName PPoint}`x` and {anchorName PPoint}`y` fields.
-Thus, an {anchorName AddPPoint}`Add` instance for {anchorName AddPPoint}`PPoint` requires an {anchorName AddPPoint}`Add` instance for whatever type these fields have.
-In other words, the {anchorName AddPPoint}`Add` instance for {anchorName AddPPoint}`PPoint` requires a further {anchorName AddPPoint}`Add` instance for {anchorName AddPPoint}`α`:
+وينبغي أن يجمع جمعُ النقاط الحقلين الأساسيين {anchorName PPoint}`x` و{anchorName PPoint}`y`.
+ومن ثَمّ، يتطلّب مثيل {anchorName AddPPoint}`Add` من أجل {anchorName AddPPoint}`PPoint` مثيل {anchorName AddPPoint}`Add` من أجل أيّ نوع كان لهذين الحقلين.
+وبعبارة أخرى، يتطلّب مثيل {anchorName AddPPoint}`Add` من أجل {anchorName AddPPoint}`PPoint` مثيل {anchorName AddPPoint}`Add` إضافيًا من أجل {anchorName AddPPoint}`α`:
 
 ```anchor AddPPoint
 instance [Add α] : Add (PPoint α) where
   add p1 p2 := { x := p1.x + p2.x, y := p1.y + p2.y }
 ```
-When Lean encounters an addition of two points, it searches for and finds this instance.
-It then performs a further search for the {anchorTerm AddPPoint}`Add α` instance.
+وحين يصادف Lean جمع نقطتين، فإنه يبحث عن هذا المثيل ويجده.
+ثم يُجري بحثًا إضافيًا عن المثيل {anchorTerm AddPPoint}`Add α`.
 
-The instance values that are constructed in this way are values of the type class's structure type.
-A successful recursive instance search results in a structure value that has a reference to another structure value.
-An instance of {anchorTerm AddPPointNat}`Add (PPoint Nat)` contains a reference to the instance of {anchorTerm AddPPointNat}`Add Nat` that was found.
+وقيم المثيلات المُنشأة بهذه الطريقة قيم من نوع بنية فئة الأنواع.
+والبحث العودي الناجح عن مثيل ينتج قيمة بنية فيها {term "reference"}[مرجع] إلى قيمة بنية أخرى.
+فمثيل {anchorTerm AddPPointNat}`Add (PPoint Nat)` يحتوي على مرجع إلى مثيل {anchorTerm AddPPointNat}`Add Nat` الذي عُثر عليه.
 
-This recursive search process means that type classes offer significantly more power than plain overloaded functions.
-A library of polymorphic instances is a set of code building blocks that the compiler will assemble on its own, given nothing but the desired type.
-Polymorphic functions that take instance arguments are latent requests to the type class mechanism to assemble helper functions behind the scenes.
-The API's clients are freed from the burden of plumbing together all of the necessary parts by hand.
+وعملية البحث العودي هذه تعني أن فئات الأنواع توفّر قوة أكبر بكثير من الدوال المحمّلة تحميلًا زائدًا البسيطة.
+فمكتبة من المثيلات متعددة الأشكال مجموعةٌ من لبنات بناء الشفرة سيجمّعها {term "compiler"}[المترجم] بنفسه، دون أن يُعطى سوى النوع المطلوب.
+والدوال متعددة الأشكال التي تأخذ وسائط مثيلات طلباتٌ كامنة إلى آلية فئات الأنواع لتجميع دوال مساعدة خلف الكواليس.
+ويتحرّر عملاء {term "API"}[واجهة البرمجة] من عبء وصل كل الأجزاء اللازمة معًا يدويًا.
 
 
-# Methods and Implicit Arguments
+# الطرائق والوسائط الضمنية
 %%%
 tag := "method-implicit-params"
+file := "method-implicit-params"
 %%%
 
-The type of {anchorTerm ofNatType}`OfNat.ofNat` may be surprising.
-It is {anchorTerm ofNatType}`: {α : Type} → (n : Nat) → [OfNat α n] → α`, in which the {anchorTerm ofNatType}`Nat` argument {anchorTerm ofNatType}`n` occurs as an explicit function parameter.
-In the declaration of the method, however, {anchorName OfNat}`ofNat` simply has type {anchorName ofNatType}`α`.
-This seeming discrepancy is because declaring a type class really results in the following:
+قد يكون نوع {anchorTerm ofNatType}`OfNat.ofNat` مفاجئًا.
+فهو {anchorTerm ofNatType}`: {α : Type} → (n : Nat) → [OfNat α n] → α`، حيث يظهر الوسيط {anchorTerm ofNatType}`n` من النوع {anchorTerm ofNatType}`Nat` معاملًا صريحًا للدالة.
+لكن في {term "declaration"}[تصريح] {term "method"}[الطريقة]، نوع {anchorName OfNat}`ofNat` هو ببساطة {anchorName ofNatType}`α`.
+وسبب هذا التناقض الظاهري أن التصريح بفئة أنواع ينتج في الحقيقة ما يأتي:
 
- * A structure type to contain the implementation of each overloaded operation
- * A namespace with the same name as the class
- * For each method, a function in the class's namespace that retrieves its implementation from an instance
+ * نوع بنية يحتوي على تنفيذ كل عملية محمّلة تحميلًا زائدًا
+ * {term "namespace"}[فضاء أسماء] يحمل اسم الفئة نفسه
+ * لكل طريقة، دالة في فضاء أسماء الفئة تستخرج تنفيذها من مثيل
 
-This is analogous to the way that declaring a new structure also declares accessor functions.
-The primary difference is that a structure's accessors take the structure value as an explicit parameter, while the type class methods take the instance value as an instance implicit to be found automatically by Lean.
+وهذا مماثل للطريقة التي يصرّح بها التصريحُ ببنية جديدة أيضًا بدوال {term "accessor"}[الوصول].
+والفرق الأساسي أن دوال الوصول في البنية تأخذ قيمة البنية معاملًا صريحًا، بينما تأخذ طرائق فئة الأنواع قيمة المثيل وسيطَ مثيل ضمنيًا يجده Lean تلقائيًا.
 
-In order for Lean to find an instance, its parameters must be available.
-This means that each parameter to the type class must be a parameter to the method that occurs before the instance.
-It is most convenient when these parameters are implicit, because Lean does the work of discovering their values.
-For example, {anchorTerm addType}`Add.add` has the type {anchorTerm addType}`{α : Type} → [Add α] → α → α → α`.
-In this case, the type parameter {anchorTerm addType}`α` can be implicit because the arguments to {anchorTerm addType}`Add.add` provide information about which type the user intended.
-This type can then be used to search for the {anchorTerm addType}`Add` instance.
+ولكي يجد Lean مثيلًا، يجب أن تكون معاملاته متاحة.
+وهذا يعني أن كل معامل لفئة الأنواع يجب أن يكون معاملًا للطريقة يقع قبل المثيل.
+ويكون الأمر أكثر راحة حين تكون هذه المعاملات ضمنية، لأن Lean يتولّى عمل اكتشاف قيمها.
+فمثلًا، نوع {anchorTerm addType}`Add.add` هو {anchorTerm addType}`{α : Type} → [Add α] → α → α → α`.
+وفي هذه الحالة، يمكن أن يكون معامل النوع {anchorTerm addType}`α` ضمنيًا لأن وسائط {anchorTerm addType}`Add.add` توفّر معلومات عن النوع الذي قصده المستعمل.
+ثم يمكن استعمال هذا النوع للبحث عن مثيل {anchorTerm addType}`Add`.
 
-In the case of {anchorName ofNatType}`OfNat.ofNat`, however, the particular {moduleName}`Nat` literal to be decoded does not appear as part of any other parameter's type.
-This means that Lean would have no information to use when attempting to figure out the implicit parameter {anchorName ofNatType}`n`.
-The result would be a very inconvenient API.
-Thus, in these cases, Lean uses an explicit parameter for the class's method.
+أما في حالة {anchorName ofNatType}`OfNat.ofNat`، فإن {term "literal"}[القيمة الحرفية] المعيّنة من النوع {moduleName}`Nat` المراد فكّها لا تظهر جزءًا من نوع أي معامل آخر.
+وهذا يعني أن Lean لن تكون لديه أي معلومات يستعملها حين يحاول استنتاج المعامل الضمني {anchorName ofNatType}`n`.
+وستكون النتيجة واجهة برمجة غير مريحة إطلاقًا.
+ولذلك، في هذه الحالات، يستعمل Lean معاملًا صريحًا لطريقة الفئة.
 
 
 
-# Exercises
+# تمارين
 %%%
 tag := "type-class-polymorphism-exercises"
+file := "type-class-polymorphism-exercises"
 %%%
 
-## Even Number Literals
-%%%
-tag := none
-%%%
-
-
-Write an instance of {anchorName ofNatType}`OfNat` for the even number datatype from the {ref "even-numbers-ex"}[previous section's exercises] that uses recursive instance search.
-
-## Recursive Instance Search Depth
+## القيم الحرفية للأعداد الزوجية
 %%%
 tag := none
 %%%
 
-There is a limit to how many times the Lean compiler will attempt a recursive instance search.
-This places a limit on the size of even number literals defined in the previous exercise.
-Experimentally determine what the limit is.
+
+اكتب مثيلًا لـ {anchorName ofNatType}`OfNat` من أجل نوع بيانات الأعداد الزوجية من {ref "even-numbers-ex"}[تمارين القسم السابق] يستعمل البحث العودي عن المثيلات.
+
+## عمق البحث العودي عن المثيلات
+%%%
+tag := none
+%%%
+
+هناك حدّ لعدد المرّات التي سيحاول فيها مترجم Lean إجراء بحث عودي عن مثيل.
+وهذا يضع حدًّا لحجم القيم الحرفية للأعداد الزوجية المعرَّفة في التمرين السابق.
+حدّد تجريبيًا ما هذا الحدّ.

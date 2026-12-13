@@ -12,24 +12,25 @@ set_option verso.exampleModule "Examples.Classes"
 
 set_option pp.rawOnError true
 
-#doc (Manual) "Positive Numbers" =>
+#doc (Manual) "الأعداد الموجبة" =>
 %%%
 tag := "positive-numbers"
+file := "positive-numbers"
 %%%
 
-In some applications, only positive numbers make sense.
-For example, compilers and interpreters typically use one-indexed line and column numbers for source positions, and a datatype that represents only non-empty lists will never report a length of zero.
-Rather than relying on natural numbers, and littering the code with assertions that the number is not zero, it can be useful to design a datatype that represents only positive numbers.
+في بعض التطبيقات، لا معنى إلا {term "positive number"}[للأعداد الموجبة].
+فمثلًا، تستعمل {term "compiler"}[المترجمات] و{term "interpreter"}[المفسِّرات] عادةً أرقام أسطر وأعمدة تبدأ من الواحد لمواضع الشفرة المصدرية، و{term "datatype"}[نوع البيانات] الذي لا يمثّل إلا القوائم غير الفارغة لن يُبلغ أبدًا عن طول يساوي صفرًا.
+وبدلًا من الاعتماد على {term "natural numbers"}[الأعداد الطبيعية] وملء الشفرة {term "assertion"}[بتوكيدات] أن العدد ليس صفرًا، قد يكون من المفيد تصميم نوع بيانات لا يمثّل إلا الأعداد الموجبة.
 
-One way to represent positive numbers is very similar to {anchorTerm chapterIntro}`Nat`, except with {anchorTerm Pos}`one` as the base case instead of {anchorTerm Nat.zero}`zero`:
+من طرق تمثيل الأعداد الموجبة طريقة شديدة الشبه بـ {anchorTerm chapterIntro}`Nat`، إلا أن {anchorTerm Pos}`one` هو {term "base case"}[الحالة القاعدية] بدلًا من {anchorTerm Nat.zero}`zero`:
 
 ```anchor Pos
 inductive Pos : Type where
   | one : Pos
   | succ : Pos → Pos
 ```
-This datatype represents exactly the intended set of values, but it is not very convenient to use.
-For example, numeric literals are rejected:
+يمثّل نوع البيانات هذا مجموعة القيم المقصودة تمامًا، لكنه ليس مريحًا جدًا في الاستعمال.
+فمثلًا، تُرفض {term "literal"}[القيم الحرفية] العددية:
 ```anchor sevenOops
 def seven : Pos := 7
 ```
@@ -42,13 +43,13 @@ due to the absence of the instance above
 
 Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
 ```
-Instead, the constructors must be used directly:
+بل يجب استعمال {term "constructor"}[المُنشئات] مباشرةً:
 ```anchor seven
 def seven : Pos :=
   Pos.succ (Pos.succ (Pos.succ (Pos.succ (Pos.succ (Pos.succ Pos.one)))))
 ```
 
-Similarly, addition and multiplication are not easy to use:
+وبالمثل، ليس استعمال {term "addition"}[الجمع] و{term "multiplication"}[الضرب] سهلًا:
 ```anchor fourteenOops
 def fourteen : Pos := seven + seven
 ```
@@ -68,58 +69,59 @@ failed to synthesize instance of type class
 Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
 ```
 
-Each of these error messages begins with {lit}`failed to synthesize`.
-This indicates that the error is due to an overloaded operation that has not been implemented, and it describes the type class that must be implemented.
+تبدأ كل رسالة من رسائل الخطأ هذه بـ {lit}`failed to synthesize` (تعذّر تركيب).
+وهذا يدلّ على أن الخطأ سببه عملية {term "overloading"}[محمّلة تحميلًا زائدًا] لم تُنفَّذ، ويصف {term "type class"}[فئة الأنواع] التي يجب تنفيذها.
 
-# Classes and Instances
+# الفئات والمثيلات
 %%%
 tag := "classes-and-instances"
+file := "classes-and-instances"
 %%%
 
-A type class consists of a name, some parameters, and a collection of {deftech}_methods_.
-The parameters describe the types for which overloadable operations are being defined, and the methods are the names and type signatures of the overloadable operations.
-Once again, there is a terminology clash with object-oriented languages.
-In object-oriented programming, a method is essentially a function that is connected to a particular object in memory, with special access to the object's private state.
-Objects are interacted with via their methods.
-In Lean, the term “method” refers to an operation that has been declared to be overloadable, with no special connection to objects or values or private fields.
+تتألّف فئة الأنواع من اسم، وبعض {term "parameter"}[المعاملات]، ومجموعة من {deftech (key := "methods")}_الطرائق_.
+تصف المعاملات الأنواع التي تُعرَّف لها العمليات القابلة للتحميل الزائد، والطرائق هي أسماء العمليات القابلة للتحميل الزائد و{term "type signature"}[بصمات أنواعها].
+ومرة أخرى، ثمة تعارض في المصطلحات مع اللغات {term "object-oriented programming"}[كائنية التوجه].
+ففي البرمجة كائنية التوجه، {term "method"}[الطريقة] في جوهرها {term "function"}[دالة] مرتبطة {term "object (OOP)"}[بكائن] معيّن في {term "memory"}[الذاكرة]، ولها وصول خاص إلى الحالة الخاصة بالكائن.
+ويُتفاعَل مع الكائنات عبر طرائقها.
+أما في Lean، فمصطلح «طريقة» يشير إلى عملية صُرِّح بأنها قابلة للتحميل الزائد، دون أي ارتباط خاص بالكائنات أو القيم أو {term "field"}[الحقول] الخاصة.
 
-One way to overload addition is to define a type class named {anchorName Plus}`Plus`, with an addition method named {anchorName Plus}`plus`.
-Once an instance of {anchorTerm Plus}`Plus` for {anchorTerm chapterIntro}`Nat` has been defined, it becomes possible to add two {anchorTerm chapterIntro}`Nat`s using {anchorName plusNatFiveThree}`Plus.plus`:
+من طرق التحميل الزائد للجمع تعريف فئة أنواع اسمها {anchorName Plus}`Plus`، فيها طريقة جمع اسمها {anchorName Plus}`plus`.
+وبعد تعريف {term "instance"}[مثيل] لـ {anchorTerm Plus}`Plus` من أجل {anchorTerm chapterIntro}`Nat`، يصبح ممكنًا جمع عددين من النوع {anchorTerm chapterIntro}`Nat` باستعمال {anchorName plusNatFiveThree}`Plus.plus`:
 ```anchor plusNatFiveThree
 #eval Plus.plus 5 3
 ```
 ```anchorInfo plusNatFiveThree
 8
 ```
-Adding more instances allows {anchorName plusNatFiveThree}`Plus.plus` to take more types of arguments.
+وإضافة مزيد من المثيلات تسمح لـ {anchorName plusNatFiveThree}`Plus.plus` بأن تأخذ {term "argument"}[وسائط] من أنواع أكثر.
 
-In the following type class declaration, {anchorName Plus}`Plus` is the name of the class, {anchorTerm Plus}`α : Type` is the only argument, and {anchorTerm Plus}`plus : α → α → α` is the only method:
+في {term "declaration"}[تصريح] فئة الأنواع الآتي، {anchorName Plus}`Plus` اسم الفئة، و{anchorTerm Plus}`α : Type` هو الوسيط الوحيد، و{anchorTerm Plus}`plus : α → α → α` هي الطريقة الوحيدة:
 
 ```anchor Plus
 class Plus (α : Type) where
   plus : α → α → α
 ```
-This declaration says that there is a type class {anchorName Plus}`Plus` that overloads operations with respect to a type {anchorName Plus}`α`.
-In particular, there is one overloaded operation called {anchorName Plus}`plus` that takes two {anchorName Plus}`α`s and returns an {anchorName Plus}`α`.
+يقول هذا التصريح إن هناك فئة أنواع {anchorName Plus}`Plus` تحمّل العمليات تحميلًا زائدًا بالنسبة إلى نوع {anchorName Plus}`α`.
+وعلى وجه التحديد، هناك عملية واحدة محمّلة تحميلًا زائدًا اسمها {anchorName Plus}`plus` تأخذ قيمتين من النوع {anchorName Plus}`α` وتُرجع قيمة من النوع {anchorName Plus}`α`.
 
-Type classes are first class, just as types are first class.
-In particular, a type class is another kind of type.
-The type of {anchorTerm PlusType}`Plus` is {anchorTerm PlusType}`Type → Type`, because it takes a type as an argument ({anchorName Plus}`α`) and results in a new type that describes the overloading of {anchorName Plus}`Plus`'s operation for {anchorName Plus}`α`.
+فئات الأنواع {term "first-class"}[من الدرجة الأولى]، كما أن الأنواع من الدرجة الأولى.
+وعلى وجه التحديد، فئة الأنواع صنف آخر من الأنواع.
+ونوع {anchorTerm PlusType}`Plus` هو {anchorTerm PlusType}`Type → Type`، لأنها تأخذ نوعًا وسيطًا ({anchorName Plus}`α`) وتنتج نوعًا جديدًا يصف التحميل الزائد لعملية {anchorName Plus}`Plus` من أجل {anchorName Plus}`α`.
 
 
-To overload {anchorName PlusNat}`plus` for a particular type, write an instance:
+لتحميل {anchorName PlusNat}`plus` تحميلًا زائدًا لنوع معيّن، اكتب مثيلًا:
 
 ```anchor PlusNat
 instance : Plus Nat where
   plus := Nat.add
 ```
-The colon after {anchorTerm PlusNat}`instance` indicates that {anchorTerm PlusNat}`Plus Nat` is indeed a type.
-Each method of class {anchorName Plus}`Plus` should be assigned a value using {anchorTerm PlusNat}`:=`.
-In this case, there is only one method: {anchorName PlusNat}`plus`.
+تدلّ النقطتان بعد {anchorTerm PlusNat}`instance` على أن {anchorTerm PlusNat}`Plus Nat` نوع فعلًا.
+وينبغي أن تُسنَد إلى كل طريقة من طرائق الفئة {anchorName Plus}`Plus` قيمةٌ باستعمال {anchorTerm PlusNat}`:=`.
+وفي هذه الحالة، ليس هناك إلا طريقة واحدة: {anchorName PlusNat}`plus`.
 
-By default, type class methods are defined in a namespace with the same name as the type class.
-It can be convenient to {anchorTerm openPlus}`open` the namespace so that users don't need to type the name of the class first.
-Parentheses in an {kw}`open` command indicate that only the indicated names from the namespace are to be made accessible:
+افتراضيًا، تُعرَّف طرائق فئات الأنواع في {term "namespace"}[فضاء أسماء] يحمل اسم فئة الأنواع نفسه.
+وقد يكون من المريح فتح فضاء الأسماء بـ {anchorTerm openPlus}`open` حتى لا يحتاج المستعملون إلى كتابة اسم الفئة أولًا.
+ويدلّ {term "parentheses"}[القوسان] في أمر {kw}`open` على أنه لن يُتاح من فضاء الأسماء إلا الأسماء المذكورة:
 
 ```anchor openPlus
 open Plus (plus)
@@ -131,7 +133,7 @@ open Plus (plus)
 8
 ```
 
-Defining an addition function for {anchorName PlusPos}`Pos` and an instance of {anchorTerm PlusPos}`Plus Pos` allows {anchorName PlusPos}`plus` to be used to add both {anchorName PlusPos}`Pos` and {anchorTerm chapterIntro}`Nat` values:
+وتعريف دالة جمع لـ {anchorName PlusPos}`Pos` ومثيل لـ {anchorTerm PlusPos}`Plus Pos` يسمح باستعمال {anchorName PlusPos}`plus` لجمع قيم من النوعين {anchorName PlusPos}`Pos` و{anchorTerm chapterIntro}`Nat` كليهما:
 
 ```anchor PlusPos
 def Pos.plus : Pos → Pos → Pos
@@ -144,7 +146,7 @@ instance : Plus Pos where
 def fourteen : Pos := plus seven seven
 ```
 
-Because there is not yet an instance of {anchorTerm PlusFloat}`Plus Float`, attempting to add two floating-point numbers with {anchorName plusFloatFail}`plus` fails with a familiar message:
+ولأنه لا يوجد بعدُ مثيل لـ {anchorTerm PlusFloat}`Plus Float`، فإن محاولة جمع {term "floating-point number"}[عددين بفاصلة عائمة] باستعمال {anchorName plusFloatFail}`plus` تفشل برسالة مألوفة:
 ```anchor plusFloatFail
 #eval plus 5.2 917.25861
 ```
@@ -154,22 +156,23 @@ failed to synthesize instance of type class
 
 Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
 ```
-These errors mean that Lean was unable to find an instance for a given type class.
+وتعني هذه الأخطاء أن Lean لم يتمكّن من إيجاد مثيل لفئة أنواع معطاة.
 
-# Overloaded Addition
+# الجمع المحمَّل تحميلًا زائدًا
 %%%
 tag := "overloaded-addition"
+file := "overloaded-addition"
 %%%
 
-Lean's built-in addition operator is syntactic sugar for a type class called {anchorName chapterIntro}`HAdd`, which flexibly allows the arguments to addition to have different types.
-{anchorName chapterIntro}`HAdd` is short for _heterogeneous addition_.
-For example, an {anchorName chapterIntro}`HAdd` instance can be written to allow a {anchorName chapterIntro}`Nat` to be added to a {anchorName fiveZeros}`Float`, resulting in a new {anchorName fiveZeros}`Float`.
-When a programmer writes {anchorTerm plusDesugar}`x + y`, it is interpreted as meaning {anchorTerm plusDesugar}`HAdd.hAdd x y`.
+مؤثِّر الجمع المدمج في Lean {term "syntactic sugar"}[سكر نحوي] لفئة أنواع اسمها {anchorName chapterIntro}`HAdd`، تسمح بمرونة بأن تكون وسائط الجمع من أنواع مختلفة.
+و{anchorName chapterIntro}`HAdd` اختصار لـ _الجمع غير المتجانس_ (heterogeneous addition).
+فمثلًا، يمكن كتابة مثيل لـ {anchorName chapterIntro}`HAdd` يسمح بجمع {anchorName chapterIntro}`Nat` مع {anchorName fiveZeros}`Float`، فتكون النتيجة {anchorName fiveZeros}`Float` جديدًا.
+وحين يكتب المبرمج {anchorTerm plusDesugar}`x + y`، يُفسَّر ذلك بمعنى {anchorTerm plusDesugar}`HAdd.hAdd x y`.
 
-While an understanding of the full generality of {anchorName chapterIntro}`HAdd` relies on features that are discussed in {ref "out-params"}[another section in this chapter], there is a simpler type class called {anchorName AddPos}`Add` that does not allow the types of the arguments to be mixed.
-The Lean libraries are set up so that an instance of {anchorName AddPos}`Add` will be found when searching for an instance of {anchorName chapterIntro}`HAdd` in which both arguments have the same type.
+ومع أن فهم {anchorName chapterIntro}`HAdd` بكامل عموميتها يعتمد على ميزات تُناقَش في {ref "out-params"}[قسم آخر من هذا الفصل]، فهناك فئة أنواع أبسط اسمها {anchorName AddPos}`Add` لا تسمح بخلط أنواع الوسائط.
+وقد هُيّئت مكتبات Lean بحيث يُعثَر على مثيل لـ {anchorName AddPos}`Add` عند البحث عن مثيل لـ {anchorName chapterIntro}`HAdd` يكون فيه الوسيطان من النوع نفسه.
 
-Defining an instance of {anchorTerm AddPos}`Add Pos` allows {anchorTerm AddPos}`Pos` values to use ordinary addition syntax:
+وتعريف مثيل لـ {anchorTerm AddPos}`Add Pos` يسمح لقيم {anchorTerm AddPos}`Pos` باستعمال صياغة الجمع العادية:
 
 ```anchor AddPos
 instance : Add Pos where
@@ -179,17 +182,18 @@ instance : Add Pos where
 def fourteen : Pos := seven + seven
 ```
 
-# Conversion to Strings
+# التحويل إلى سلاسل نصية
 %%%
 tag := "conversion-to-strings"
+file := "conversion-to-strings"
 %%%
 
-Another useful built-in class is called {anchorName UglyToStringPos}`ToString`.
-Instances of {anchorName UglyToStringPos}`ToString` provide a standard way of converting values from a given type into strings.
-For example, a {anchorName UglyToStringPos}`ToString` instance is used when a value occurs in an interpolated string, and it determines how the {anchorName printlnType}`IO.println` function used at the {ref "running-a-program"}[beginning of the description of {anchorName readFile}`IO`] will display a value.
+ومن الفئات المدمجة المفيدة الأخرى فئة اسمها {anchorName UglyToStringPos}`ToString`.
+توفّر مثيلات {anchorName UglyToStringPos}`ToString` طريقة معيارية لتحويل قيم نوع معطى إلى {term "string"}[سلاسل نصية].
+فمثلًا، يُستعمل مثيل {anchorName UglyToStringPos}`ToString` حين تقع قيمة داخل سلسلة نصية مُقحَمة، وهو يحدّد كيف ستعرض الدالة {anchorName printlnType}`IO.println`، المستعملة في {ref "running-a-program"}[بداية وصف {anchorName readFile}`IO`]، قيمةً ما.
 
-For example, one way to convert a {anchorName Pos}`Pos` into a {anchorName readFile}`String` is to reveal its inner structure.
-The function {anchorName posToStringStructure}`posToString` takes a {anchorName posToStringStructure}`Bool` that determines whether to parenthesize uses of {anchorName posToStringStructure}`Pos.succ`, which should be {anchorName CoeBoolProp}`true` in the initial call to the function and {anchorName posToStringStructure}`false` in all recursive calls.
+فمثلًا، من طرق تحويل {anchorName Pos}`Pos` إلى {anchorName readFile}`String` إظهار بنيتها الداخلية.
+تأخذ الدالة {anchorName posToStringStructure}`posToString` قيمة {anchorName posToStringStructure}`Bool` تحدّد هل تُحاط استعمالات {anchorName posToStringStructure}`Pos.succ` بقوسين، وينبغي أن تكون {anchorName CoeBoolProp}`true` في الاستدعاء الأول للدالة و{anchorName posToStringStructure}`false` في كل الاستدعاءات العودية.
 
 ```anchor posToStringStructure
 def posToString (atTop : Bool) (p : Pos) : String :=
@@ -198,13 +202,13 @@ def posToString (atTop : Bool) (p : Pos) : String :=
   | Pos.one => "Pos.one"
   | Pos.succ n => paren s!"Pos.succ {posToString false n}"
 ```
-Using this function for a {anchorName UglyToStringPos}`ToString` instance:
+واستعمال هذه الدالة لمثيل {anchorName UglyToStringPos}`ToString`:
 
 ```anchor UglyToStringPos
 instance : ToString Pos where
   toString := posToString true
 ```
-results in informative, yet overwhelming, output:
+ينتج خرجًا مفيدًا، لكنه مُرهِق:
 ```anchor sevenLong
 #eval s!"There are {seven}"
 ```
@@ -212,8 +216,8 @@ results in informative, yet overwhelming, output:
 "There are Pos.succ (Pos.succ (Pos.succ (Pos.succ (Pos.succ (Pos.succ Pos.one)))))"
 ```
 
-On the other hand, every positive number has a corresponding {anchorTerm chapterIntro}`Nat`.
-Converting it to a {anchorTerm chapterIntro}`Nat` and then using the {anchorTerm chapterIntro}`ToString Nat` instance (that is, the overloading of {anchorName UglyToStringPos}`ToString` for {anchorTerm chapterIntro}`Nat`) is a quick way to generate much shorter output:
+ومن جهة أخرى، لكل عدد موجب {anchorTerm chapterIntro}`Nat` مقابل.
+وتحويله إلى {anchorTerm chapterIntro}`Nat` ثم استعمال المثيل {anchorTerm chapterIntro}`ToString Nat` (أي التحميل الزائد لـ {anchorName UglyToStringPos}`ToString` من أجل {anchorTerm chapterIntro}`Nat`) طريقة سريعة لتوليد خرج أقصر بكثير:
 
 ```anchor posToNat
 def Pos.toNat : Pos → Nat
@@ -230,19 +234,20 @@ instance : ToString Pos where
 ```anchorInfo sevenShort
 "There are 7"
 ```
-When more than one instance is defined, the most recent takes precedence.
-Additionally, if a type has a {anchorName UglyToStringPos}`ToString` instance, then it can be used to display the result of {kw}`#eval` so {anchorTerm sevenEvalStr}`#eval seven` outputs {anchorInfo sevenEvalStr}`7`.
+وحين يُعرَّف أكثر من مثيل واحد، تكون {term "precedence"}[الأسبقية] للأحدث.
+وفوق ذلك، إذا كان لنوع مثيل {anchorName UglyToStringPos}`ToString`، فيمكن استعماله لعرض نتيجة {kw}`#eval`، فيُخرج {anchorTerm sevenEvalStr}`#eval seven` القيمة {anchorInfo sevenEvalStr}`7`.
 
-# Overloaded Multiplication
+# الضرب المحمَّل تحميلًا زائدًا
 %%%
 tag := "overloaded-multiplication"
+file := "overloaded-multiplication"
 %%%
 
-For multiplication, there is a type class called {anchorName MulPPoint}`HMul` that allows mixed argument types, just like {anchorName chapterIntro}`HAdd`.
-Just as {anchorTerm plusDesugar}`x + y` is interpreted as {anchorTerm plusDesugar}[`HAdd.hAdd x y`], {anchorTerm timesDesugar}`x * y` is interpreted as {anchorTerm timesDesugar}`HMul.hMul x y`.
-For the common case of multiplication of two arguments with the same type, a {anchorName PosMul}`Mul` instance suffices.
+للضرب، هناك فئة أنواع اسمها {anchorName MulPPoint}`HMul` تسمح بخلط أنواع الوسائط، تمامًا مثل {anchorName chapterIntro}`HAdd`.
+وكما يُفسَّر {anchorTerm plusDesugar}`x + y` على أنه {anchorTerm plusDesugar}[`HAdd.hAdd x y`]، يُفسَّر {anchorTerm timesDesugar}`x * y` على أنه {anchorTerm timesDesugar}`HMul.hMul x y`.
+وفي الحالة الشائعة لضرب وسيطين من النوع نفسه، يكفي مثيل لـ {anchorName PosMul}`Mul`.
 
-An instance of {anchorTerm PosMul}`Mul` allows ordinary multiplication syntax to be used with {anchorName PosMul}`Pos`:
+ويسمح مثيل لـ {anchorTerm PosMul}`Mul` باستعمال صياغة الضرب العادية مع {anchorName PosMul}`Pos`:
 
 ```anchor PosMul
 def Pos.mul : Pos → Pos → Pos
@@ -252,7 +257,7 @@ def Pos.mul : Pos → Pos → Pos
 instance : Mul Pos where
   mul := Pos.mul
 ```
-With this instance, multiplication works as expected:
+وبهذا المثيل، يعمل الضرب كما هو متوقَّع:
 ```anchor muls
 #eval [seven * Pos.one,
        seven * seven,
@@ -262,41 +267,42 @@ With this instance, multiplication works as expected:
 [7, 49, 14]
 ```
 
-# Literal Numbers
+# الأعداد الحرفية
 %%%
 tag := "literal-numbers"
+file := "literal-numbers"
 %%%
 
-It is quite inconvenient to write out a sequence of constructors for positive numbers.
-One way to work around the problem would be to provide a function to convert a {anchorTerm chapterIntro}`Nat` into a {anchorName Pos}`Pos`.
-However, this approach has downsides.
-First off, because {anchorName PosMul}`Pos` cannot represent {anchorTerm nats}`0`, the resulting function would either convert a {anchorTerm chapterIntro}`Nat` to a bigger number, or it would return {anchorTerm PosStuff}`Option Pos`.
-Neither is particularly convenient for users.
-Secondly, the need to call the function explicitly would make programs that use positive numbers much less convenient to write than programs that use {anchorTerm chapterIntro}`Nat`.
-Having a trade-off between precise types and convenient APIs means that the precise types become less useful.
+من المزعج جدًا كتابة سلسلة من المُنشئات للأعداد الموجبة.
+ومن طرق الالتفاف على المشكلة توفير دالة تحوّل {anchorTerm chapterIntro}`Nat` إلى {anchorName Pos}`Pos`.
+لكن لهذا النهج عيوبًا.
+أولًا، لأن {anchorName PosMul}`Pos` لا يستطيع تمثيل {anchorTerm nats}`0`، فإن الدالة الناتجة إما أن تحوّل {anchorTerm chapterIntro}`Nat` إلى عدد أكبر، وإما أن تُرجع {anchorTerm PosStuff}`Option Pos`.
+ولا شيء من الخيارين مريح للمستعملين.
+ثانيًا، الحاجة إلى استدعاء الدالة صراحةً ستجعل كتابة البرامج التي تستعمل الأعداد الموجبة أقل راحة بكثير من كتابة البرامج التي تستعمل {anchorTerm chapterIntro}`Nat`.
+والمفاضلة بين الأنواع الدقيقة و{term "API"}[واجهات البرمجة] المريحة تعني أن الأنواع الدقيقة تصبح أقل فائدة.
 
-There are three type classes that are used to overload numeric literals: {anchorName Zero}`Zero`, {anchorName One}`One`, and {anchorName OfNat}`OfNat`.
-Because many types have values that are naturally written with {anchorTerm nats}`0`, the {anchorName Zero}`Zero` class allow these specific values to be overridden.
-It is defined as follows:
+هناك ثلاث فئات أنواع تُستعمل للتحميل الزائد للقيم الحرفية العددية: {anchorName Zero}`Zero` و{anchorName One}`One` و{anchorName OfNat}`OfNat`.
+ولأن لكثير من الأنواع قيمًا تُكتب طبيعيًا بـ {anchorTerm nats}`0`، تسمح الفئة {anchorName Zero}`Zero` بإعادة تعريف هذه القيم المحدّدة.
+وهي معرَّفة كما يأتي:
 
 ```anchor Zero
 class Zero (α : Type) where
   zero : α
 ```
-Because {anchorTerm nats}`0` is not a positive number, there should be no instance of {anchorTerm PosStuff}`Zero Pos`.
+ولأن {anchorTerm nats}`0` ليس عددًا موجبًا، ينبغي ألّا يوجد مثيل لـ {anchorTerm PosStuff}`Zero Pos`.
 
-Similarly, many types have values that are naturally written with {anchorTerm nats}`1`.
-The {anchorName One}`One` class allows these to be overridden:
+وبالمثل، لكثير من الأنواع قيم تُكتب طبيعيًا بـ {anchorTerm nats}`1`.
+وتسمح الفئة {anchorName One}`One` بإعادة تعريفها:
 ```anchor One
 class One (α : Type) where
   one : α
 ```
-An instance of {anchorTerm OnePos}`One Pos` makes perfect sense:
+ومثيل لـ {anchorTerm OnePos}`One Pos` منطقي تمامًا:
 ```anchor OnePos
 instance : One Pos where
   one := Pos.one
 ```
-With this instance, {anchorTerm onePos}`1` can be used for {anchorTerm OnePos}`Pos.one`:
+وبهذا المثيل، يمكن استعمال {anchorTerm onePos}`1` بدلًا من {anchorTerm OnePos}`Pos.one`:
 ```anchor onePos
 #eval (1 : Pos)
 ```
@@ -304,23 +310,23 @@ With this instance, {anchorTerm onePos}`1` can be used for {anchorTerm OnePos}`P
 1
 ```
 
-In Lean, natural number literals are interpreted using a type class called {anchorName OfNat}`OfNat`:
+في Lean، تُفسَّر القيم الحرفية للأعداد الطبيعية باستعمال فئة أنواع اسمها {anchorName OfNat}`OfNat`:
 
 ```anchor OfNat
 class OfNat (α : Type) (_ : Nat) where
   ofNat : α
 ```
-This type class takes two arguments: {anchorTerm OfNat}`α` is the type for which a natural number is overloaded, and the unnamed {anchorTerm chapterIntro}`Nat` argument is the actual literal number that was encountered in the program.
-The method {anchorName OfNat}`ofNat` is then used as the value of the numeric literal.
-Because the class contains the {anchorTerm chapterIntro}`Nat` argument, it becomes possible to define only instances for those values where the number makes sense.
+تأخذ فئة الأنواع هذه وسيطين: {anchorTerm OfNat}`α` هو النوع الذي يُحمَّل له العدد الطبيعي تحميلًا زائدًا، والوسيط {anchorTerm chapterIntro}`Nat` غير المسمّى هو العدد الحرفي الفعلي الذي ورد في البرنامج.
+ثم تُستعمل الطريقة {anchorName OfNat}`ofNat` قيمةً للقيمة الحرفية العددية.
+ولأن الفئة تحتوي على الوسيط {anchorTerm chapterIntro}`Nat`، يصبح ممكنًا تعريف مثيلات لتلك القيم التي يكون للعدد فيها معنى فقط.
 
-{anchorTerm OfNat}`OfNat` demonstrates that the arguments to type classes do not need to be types.
-Because types in Lean are first-class participants in the language that can be passed as arguments to functions and given definitions with {kw}`def` and {kw}`abbrev`, there is no barrier that prevents non-type arguments in positions where a less-flexible language could not permit them.
-This flexibility allows overloaded operations to be provided for particular values as well as particular types.
-Additionally, it allows the Lean standard library to arrange for there to be a {anchorTerm ListSumZ}`Zero α` instance whenever there's an {anchorTerm ListSum}`OfNat α 0` instance, and vice versa.
-Similarly, an instance of {anchorTerm OneExamples}`One α` implies an instance of {anchorTerm OneExamples}`OfNat α 1`, just as an instance of {anchorTerm OneExamples}`OfNat α 1` implies an instance of {anchorTerm OneExamples}`One α`.
+تُبيّن {anchorTerm OfNat}`OfNat` أن وسائط فئات الأنواع لا يُشترط أن تكون أنواعًا.
+فلأن الأنواع في Lean مشاركون من الدرجة الأولى في اللغة، يمكن تمريرها وسائط إلى الدوال وإعطاؤها تعريفات بـ {kw}`def` و{kw}`abbrev`، فلا يوجد حاجز يمنع الوسائط غير النوعية في مواضع لا تستطيع لغة أقل مرونة أن تسمح بها فيها.
+وهذه المرونة تسمح بتوفير عمليات محمّلة تحميلًا زائدًا لقيم معيّنة ولأنواع معيّنة على السواء.
+وفوق ذلك، تسمح للمكتبة المعيارية في Lean بترتيب وجود مثيل {anchorTerm ListSumZ}`Zero α` كلما وُجد مثيل {anchorTerm ListSum}`OfNat α 0`، والعكس بالعكس.
+وبالمثل، وجود مثيل لـ {anchorTerm OneExamples}`One α` يستلزم وجود مثيل لـ {anchorTerm OneExamples}`OfNat α 1`، كما أن وجود مثيل لـ {anchorTerm OneExamples}`OfNat α 1` يستلزم وجود مثيل لـ {anchorTerm OneExamples}`One α`.
 
-A sum type that represents natural numbers less than four can be defined as follows:
+ويمكن تعريف {term "sum type"}[نوع مجموع] يمثّل الأعداد الطبيعية الأصغر من أربعة كما يأتي:
 
 ```anchor LT4
 inductive LT4 where
@@ -329,7 +335,7 @@ inductive LT4 where
   | two
   | three
 ```
-While it would not make sense to allow _any_ literal number to be used for this type, numbers less than four clearly make sense:
+ومع أنه لا معنى للسماح باستعمال _أي_ عدد حرفي لهذا النوع، فللأعداد الأصغر من أربعة معنى واضح:
 
 ```anchor LT4ofNat
 instance : OfNat LT4 0 where
@@ -344,7 +350,7 @@ instance : OfNat LT4 2 where
 instance : OfNat LT4 3 where
   ofNat := LT4.three
 ```
-With these instances, the following examples work:
+وبهذه المثيلات، تعمل الأمثلة الآتية:
 ```anchor LT4three
 #eval (3 : LT4)
 ```
@@ -357,7 +363,7 @@ LT4.three
 ```anchorInfo LT4zero
 LT4.zero
 ```
-On the other hand, out-of-bounds literals are still not allowed:
+ومن جهة أخرى، لا تزال القيم الحرفية الخارجة عن الحدود غير مسموح بها:
 ```anchor LT4four
 #eval (4 : LT4)
 ```
@@ -371,10 +377,10 @@ due to the absence of the instance above
 Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
 ```
 
-For {anchorName PosMul}`Pos`, the {anchorTerm OfNat}`OfNat` instance should work for _any_ {anchorTerm chapterIntro}`Nat` other than {anchorName PosStuff}`Nat.zero`.
-Another way to phrase this is to say that for all natural numbers {anchorTerm posrec}`n`, the instance should work for {anchorTerm posrec}`n + 1`.
-Just as names like {anchorTerm posrec}`α` automatically become implicit arguments to functions that Lean fills out on its own, instances can take automatic implicit arguments.
-In this instance, the argument {anchorTerm OfNatPos}`n` stands for any {anchorTerm chapterIntro}`Nat`, and the instance is defined for a {anchorTerm chapterIntro}`Nat` that's one greater:
+بالنسبة إلى {anchorName PosMul}`Pos`، ينبغي أن يعمل مثيل {anchorTerm OfNat}`OfNat` من أجل _أي_ {anchorTerm chapterIntro}`Nat` غير {anchorName PosStuff}`Nat.zero`.
+وصياغة أخرى لهذا أن نقول إنه من أجل كل الأعداد الطبيعية {anchorTerm posrec}`n`، ينبغي أن يعمل المثيل من أجل {anchorTerm posrec}`n + 1`.
+وكما أن أسماءً مثل {anchorTerm posrec}`α` تصبح تلقائيًا {term "implicit argument"}[وسائط ضمنية] للدوال يملؤها Lean بنفسه، يمكن للمثيلات أن تأخذ وسائط ضمنية تلقائية.
+وفي هذا المثيل، يمثّل الوسيط {anchorTerm OfNatPos}`n` أي {anchorTerm chapterIntro}`Nat`، والمثيل معرَّف من أجل {anchorTerm chapterIntro}`Nat` أكبر منه بواحد:
 
 ```anchor OfNatPos
 instance : OfNat Pos (n + 1) where
@@ -384,8 +390,8 @@ instance : OfNat Pos (n + 1) where
       | k + 1 => Pos.succ (natPlusOne k)
     natPlusOne n
 ```
-Because {anchorTerm OfNatPos}`n` stands for a {anchorTerm chapterIntro}`Nat` that's one less than what the user wrote, the helper function {anchorName OfNatPos}`natPlusOne` returns a {anchorName OfNatPos}`Pos` that's one greater than its argument.
-This makes it possible to use natural number literals for positive numbers, but not for zero:
+ولأن {anchorTerm OfNatPos}`n` يمثّل {anchorTerm chapterIntro}`Nat` أصغر بواحد مما كتبه المستعمل، فإن الدالة المساعدة {anchorName OfNatPos}`natPlusOne` تُرجع {anchorName OfNatPos}`Pos` أكبر بواحد من وسيطها.
+وهذا يجعل ممكنًا استعمال القيم الحرفية للأعداد الطبيعية من أجل الأعداد الموجبة، لكن ليس من أجل الصفر:
 
 ```anchor eight
 def eight : Pos := 8
@@ -403,40 +409,44 @@ due to the absence of the instance above
 Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
 ```
 
-# Exercises
+# تمارين
 %%%
 tag := "positive-numbers-exercises"
+file := "positive-numbers-exercises"
 %%%
 
-## Another Representation
+## تمثيل آخر
 %%%
 tag := "positive-numbers-another-representation"
+file := "positive-numbers-another-representation"
 %%%
 
-An alternative way to represent a positive number is as the successor of some {anchorTerm chapterIntro}`Nat`.
-Replace the definition of {anchorName PosStuff}`Pos` with a structure whose constructor is named {anchorName AltPos}`succ` that contains a {anchorTerm chapterIntro}`Nat`:
+من الطرق البديلة لتمثيل العدد الموجب تمثيله بوصفه تالي {anchorTerm chapterIntro}`Nat` ما.
+استبدل بتعريف {anchorName PosStuff}`Pos` بنيةً مُنشئها اسمه {anchorName AltPos}`succ` وتحتوي على {anchorTerm chapterIntro}`Nat`:
 
 ```anchor AltPos
 structure Pos where
   succ ::
   pred : Nat
 ```
-Define instances of {moduleName}`Add`, {moduleName}`Mul`, {anchorName UglyToStringPos}`ToString`, and {moduleName}`OfNat` that allow this version of {anchorName AltPos}`Pos` to be used conveniently.
+عرّف مثيلات لـ {moduleName}`Add` و{moduleName}`Mul` و{anchorName UglyToStringPos}`ToString` و{moduleName}`OfNat` تسمح باستعمال هذه النسخة من {anchorName AltPos}`Pos` بسهولة.
 
-## Even Numbers
+## الأعداد الزوجية
 %%%
 tag := "even-numbers-ex"
+file := "even-numbers-ex"
 %%%
 
-Define a datatype that represents only even numbers. Define instances of {moduleName}`Add`, {moduleName}`Mul`, and {anchorName UglyToStringPos}`ToString` that allow it to be used conveniently.
-{moduleName}`OfNat` requires a feature that is introduced in {ref "tc-polymorphism"}[the next section].
+عرّف نوع بيانات لا يمثّل إلا الأعداد الزوجية. وعرّف مثيلات لـ {moduleName}`Add` و{moduleName}`Mul` و{anchorName UglyToStringPos}`ToString` تسمح باستعماله بسهولة.
+تتطلّب {moduleName}`OfNat` ميزة تُقدَّم في {ref "tc-polymorphism"}[القسم التالي].
 
-## HTTP Requests
+## طلبات HTTP
 %%%
 tag := "http-request-ex"
+file := "http-request-ex"
 %%%
 
-An HTTP request begins with an identification of a HTTP method, such as {lit}`GET` or {lit}`POST`, along with a URI and an HTTP version.
-Define an inductive type that represents an interesting subset of the HTTP methods, and a structure that represents HTTP responses.
-Responses should have a {anchorName UglyToStringPos}`ToString` instance that makes it possible to debug them.
-Use a type class to associate different {moduleName}`IO` actions with each HTTP method, and write a test harness as an {moduleName}`IO` action that calls each method and prints the result.
+يبدأ طلب HTTP بتعيين طريقة HTTP، مثل {lit}`GET` أو {lit}`POST`، مع URI وإصدار HTTP.
+عرّف نوعًا استقرائيًا يمثّل مجموعة جزئية مثيرة للاهتمام من طرائق HTTP، وبنيةً تمثّل استجابات HTTP.
+ينبغي أن يكون للاستجابات مثيل {anchorName UglyToStringPos}`ToString` يجعل {term "debugging"}[تنقيحها] ممكنًا.
+استعمل فئة أنواع لربط إجراءات {moduleName}`IO` مختلفة بكل طريقة HTTP، واكتب أداة اختبار على شكل إجراء {moduleName}`IO` يستدعي كل طريقة ويطبع النتيجة.

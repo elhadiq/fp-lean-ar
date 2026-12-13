@@ -14,31 +14,33 @@ set_option verso.exampleModule "Examples.Classes"
 
 set_option pp.rawOnError true
 
-#doc (Manual) "Standard Classes" =>
+#doc (Manual) "الفئات المعيارية" =>
 %%%
 tag := "standard-classes"
+file := "standard-classes"
 %%%
 
 
-This section presents a variety of operators and functions that can be overloaded using type classes in Lean.
-Each operator or function corresponds to a method of a type class.
-Unlike C++, infix operators in Lean are defined as abbreviations for named functions; this means that overloading them for new types is not done using the operator itself, but rather using the underlying name (such as {moduleName}`HAdd.hAdd`).
+يعرض هذا القسم مجموعة متنوّعة من {term "operator"}[المؤثِّرات] و{term "function"}[الدوال] التي يمكن تحميلها تحميلًا زائدًا باستعمال {term "type class"}[فئات الأنواع] في Lean.
+وكل مؤثِّر أو دالة يقابل {term "method"}[طريقة] من طرائق فئة أنواع.
+وخلافًا لـ C++‎، تُعرَّف المؤثِّرات {term "infix"}[الوسطية] في Lean اختصاراتٍ لدوال مسمّاة؛ وهذا يعني أن تحميلها تحميلًا زائدًا لأنواع جديدة لا يتمّ باستعمال المؤثِّر نفسه، بل باستعمال الاسم الذي يقف خلفه (مثل {moduleName}`HAdd.hAdd`).
 
-# Arithmetic
+# الحساب
 %%%
 tag := "arithmetic-classes"
+file := "arithmetic-classes"
 %%%
 
-Most arithmetic operators are available in a heterogeneous form, where the arguments may have different type and an output parameter decides the type of the resulting expression.
-For each heterogeneous operator, there is a corresponding homogeneous version that can be found by removing the letter {lit}`h`, so that {moduleName}`HAdd.hAdd` becomes {moduleName}`Add.add`.
-The following arithmetic operators are overloaded:
+معظم المؤثِّرات الحسابية متاحة بصيغة غير متجانسة، حيث يمكن أن تكون {term "argument"}[الوسائط] من أنواع مختلفة ويحدّد معامل خرج نوع {term "expression"}[التعبير] الناتج.
+ولكل مؤثِّر غير متجانس نسخة متجانسة مقابلة يمكن الوصول إليها بحذف الحرف {lit}`h`، فيصبح {moduleName}`HAdd.hAdd` هو {moduleName}`Add.add`.
+والمؤثِّرات الحسابية الآتية محمّلة تحميلًا زائدًا:
 
 :::table +header
 
 *
- -  Expression
- -  Desugaring
- -  Class Name
+ -  التعبير
+ -  الصيغة بعد إزالة التحلية
+ -  اسم الفئة
 *
  -  {anchorTerm plusDesugar}`x + y`
  -  {anchorTerm plusDesugar}`HAdd.hAdd x y`
@@ -71,21 +73,22 @@ The following arithmetic operators are overloaded:
 
 :::
 
-# Bitwise Operators
+# مؤثِّرات البتات
 %%%
 tag := "bitwise-classes"
+file := "bitwise-classes"
 %%%
 
-Lean contains a number of standard bitwise operators that are overloaded using type classes.
-There are instances for fixed-width types such as {anchorTerm UInt8}`UInt8`, {anchorTerm UInt16}`UInt16`, {anchorTerm UInt32}`UInt32`, {anchorTerm UInt64}`UInt64`, and {anchorTerm USize}`USize`.
-The latter is the size of words on the current platform, typically 32 or 64 bits.
-The following bitwise operators are overloaded:
+يحتوي Lean على عدد من {term "bitwise operator"}[مؤثِّرات البتات] المعيارية المحمّلة تحميلًا زائدًا باستعمال فئات الأنواع.
+وهناك {term "instance"}[مثيلات] للأنواع ذات العرض الثابت مثل {anchorTerm UInt8}`UInt8` و{anchorTerm UInt16}`UInt16` و{anchorTerm UInt32}`UInt32` و{anchorTerm UInt64}`UInt64` و{anchorTerm USize}`USize`.
+والأخير هو حجم {term "word"}[الكلمات] في المنصّة الحالية، وهو عادةً 32 أو 64 بتًّا.
+ومؤثِّرات البتات الآتية محمّلة تحميلًا زائدًا:
 
 :::table +header
 *
- -  Expression
- -  Desugaring
- -  Class Name
+ -  التعبير
+ -  الصيغة بعد إزالة التحلية
+ -  اسم الفئة
 
 *
  -  {anchorTerm bAndDesugar}`x &&& y`
@@ -114,63 +117,64 @@ The following bitwise operators are overloaded:
 
 :::
 
-Because the names {anchorName chapterIntro}`And` and {anchorName chapterIntro}`Or` are already taken as the names of logical connectives, the homogeneous versions of {anchorName chapterIntro}`HAnd` and {anchorName chapterIntro}`HOr` are called {anchorName moreOps}`AndOp` and {anchorName moreOps}`OrOp` rather than {anchorName chapterIntro}`And` and {anchorName chapterIntro}`Or`.
+ولأن الاسمين {anchorName chapterIntro}`And` و{anchorName chapterIntro}`Or` محجوزان أصلًا اسمين {term "logical connective"}[للروابط المنطقية]، فإن النسختين المتجانستين من {anchorName chapterIntro}`HAnd` و{anchorName chapterIntro}`HOr` تُسمّيان {anchorName moreOps}`AndOp` و{anchorName moreOps}`OrOp` بدلًا من {anchorName chapterIntro}`And` و{anchorName chapterIntro}`Or`.
 
-# Equality and Ordering
+# المساواة والترتيب
 %%%
 tag := "equality-and-ordering"
+file := "equality-and-ordering"
 %%%
 
-Testing equality of two values typically uses the {moduleName}`BEq` class, which is short for “Boolean equality”.
-Due to Lean's use as a theorem prover, there are really two kinds of equality operators in Lean:
- * {deftech}_Boolean equality_ is the same kind of equality that is found in other programming languages. It is a function that takes two values and returns a {anchorName CoeBoolProp}`Bool`. Boolean equality is written with two equals signs, just as in Python and C#. Because Lean is a pure functional language, there's no separate notions of reference vs value equality—pointers cannot be observed directly.
- * {deftech}_Propositional equality_ is the mathematical statement that two things are equal. Propositional equality is not a function; rather, it is a mathematical statement that admits proof. It is written with a single equals sign. A statement of propositional equality is like a type that classifies evidence of this equality.
+يستعمل اختبار تساوي قيمتين عادةً الفئة {moduleName}`BEq`، وهي اختصار لـ «المساواة البوليانية» (Boolean equality).
+وبسبب استعمال Lean {term "theorem prover"}[مُثبِتًا للمبرهنات]، يوجد في Lean في الحقيقة نوعان من مؤثِّرات المساواة:
+ * {deftech (key := "Boolean equality")}_المساواة البوليانية_ هي نوع المساواة نفسه الموجود في {term "programming language"}[لغات البرمجة] الأخرى. وهي دالة تأخذ قيمتين وتُرجع {anchorName CoeBoolProp}`Bool`. وتُكتب المساواة البوليانية بعلامتَي مساواة، تمامًا كما في Python وC#‎. ولأن Lean لغة دالية نقية، لا توجد مفاهيم منفصلة لمساواة المراجع مقابل مساواة القيم، فلا يمكن ملاحظة {term "pointer"}[المؤشّرات] مباشرةً.
+ * {deftech (key := "Propositional equality")}_المساواة القضوية_ هي العبارة الرياضية التي تقول إن شيئين متساويان. والمساواة القضوية ليست دالة؛ بل هي عبارة رياضية تقبل {term "proof"}[البرهان]. وتُكتب بعلامة مساواة واحدة. وعبارة المساواة القضوية تشبه نوعًا يصنّف الأدلة على هذه المساواة.
 
-Both notions of equality are important, and used for different purposes.
-Boolean equality is useful in programs, when a decision needs to be made about whether two values are equal.
-For example, {anchorTerm boolEqTrue}`"Octopus" ==  "Cuttlefish"` evaluates to {anchorTerm boolEqTrue}`false`, and {anchorTerm boolEqFalse}`"Octopodes" ==  "Octo".append "podes"` evaluates to {anchorTerm boolEqFalse}`true`.
-Some values, such as functions, cannot be checked for equality.
-For example, {anchorTerm functionEq}`(fun (x : Nat) => 1 + x) == (Nat.succ ·)` yields the error:
+كلا مفهومَي المساواة مهمّ، ويُستعملان لأغراض مختلفة.
+فالمساواة البوليانية مفيدة في البرامج، حين يلزم اتخاذ قرار بشأن تساوي قيمتين.
+فمثلًا، يُقيَّم {anchorTerm boolEqTrue}`"Octopus" ==  "Cuttlefish"` إلى {anchorTerm boolEqTrue}`false`، ويُقيَّم {anchorTerm boolEqFalse}`"Octopodes" ==  "Octo".append "podes"` إلى {anchorTerm boolEqFalse}`true`.
+وبعض القيم، مثل الدوال، لا يمكن فحص تساويها.
+فمثلًا، ينتج {anchorTerm functionEq}`(fun (x : Nat) => 1 + x) == (Nat.succ ·)` الخطأ:
 ```anchorError functionEq
 failed to synthesize instance of type class
   BEq (Nat → Nat)
 
 Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
 ```
-As this message indicates, {lit}`==` is overloaded using a type class.
-The expression {anchorTerm beqDesugar}`x == y` is actually shorthand for {anchorTerm beqDesugar}`BEq.beq x y`.
+وكما تدلّ هذه الرسالة، فإن {lit}`==` محمَّل تحميلًا زائدًا باستعمال فئة أنواع.
+فالتعبير {anchorTerm beqDesugar}`x == y` هو في الحقيقة اختصار لـ {anchorTerm beqDesugar}`BEq.beq x y`.
 
-Propositional equality is a mathematical statement rather than an invocation of a program.
-Because propositions are like types that describe evidence for some statement, propositional equality has more in common with types like {anchorName readFile}`String` and {anchorTerm moreOps}`Nat → List Int` than it does with Boolean equality.
-This means that it can't automatically be checked.
-However, the equality of any two expressions can be stated in Lean, so long as they have the same type.
-The statement {anchorTerm functionEqProp}`(fun (x : Nat) => 1 + x) = (Nat.succ ·)` is a perfectly reasonable statement.
-From the perspective of mathematics, two functions are equal if they map equal inputs to equal outputs, so this statement is even true, though it requires a one-line proof to convince Lean of this fact.
+المساواة القضوية عبارة رياضية وليست استدعاءً لبرنامج.
+ولأن {term "proposition"}[القضايا] تشبه أنواعًا تصف الأدلة على عبارة ما، فإن المساواة القضوية أكثر شبهًا بأنواع مثل {anchorName readFile}`String` و{anchorTerm moreOps}`Nat → List Int` منها بالمساواة البوليانية.
+وهذا يعني أنه لا يمكن فحصها تلقائيًا.
+لكن يمكن التعبير في Lean عن تساوي أي تعبيرين، ما داما من النوع نفسه.
+فالعبارة {anchorTerm functionEqProp}`(fun (x : Nat) => 1 + x) = (Nat.succ ·)` عبارة معقولة تمامًا.
+ومن منظور الرياضيات، تتساوى دالتان إذا كانتا تربطان المُدخَلات المتساوية بمُخرَجات متساوية، فهذه العبارة صحيحة أيضًا، وإن كانت تتطلّب برهانًا من سطر واحد لإقناع Lean بهذه الحقيقة.
 
-Generally speaking, when using Lean as a programming language, it's easiest to stick to Boolean functions rather than propositions.
-However, as the names {moduleName}`true` and {moduleName}`false` for {moduleName}`Bool`'s constructors suggest, this difference is sometimes blurred.
-Some propositions are _decidable_, which means that they can be checked just like a Boolean function.
-The function that checks whether the proposition is true or false is called a _decision procedure_, and it returns _evidence_ of the truth or falsity of the proposition.
-Some examples of decidable propositions include equality and inequality of natural numbers, equality of strings, and “ands” and “ors” of propositions that are themselves decidable.
+بوجه عام، حين يُستعمل Lean لغةَ برمجة، يكون الأسهل الالتزام بالدوال البوليانية بدلًا من القضايا.
+لكن، كما يوحي الاسمان {moduleName}`true` و{moduleName}`false` لمُنشئَي {moduleName}`Bool`، فإن هذا الفرق يصبح أحيانًا غير واضح.
+فبعض القضايا _{term "decidable"}[قابلة للتقرير]_، أي يمكن فحصها تمامًا مثل دالة بوليانية.
+والدالة التي تفحص هل القضية صحيحة أو خاطئة تُسمّى _{term "decision procedure"}[إجراء تقرير]_، وهي تُرجع _دليلًا_ على صحة القضية أو خطئها.
+ومن أمثلة القضايا القابلة للتقرير تساوي الأعداد الطبيعية وعدم تساويها، وتساوي السلاسل النصية، و«العطف» و«الفصل» بين قضايا هي نفسها قابلة للتقرير.
 
 :::paragraph
-In Lean, {kw}`if` works with decidable propositions.
-For example, {anchorTerm twoLessFour}`2 < 4` is a proposition:
+في Lean، تعمل {kw}`if` مع القضايا القابلة للتقرير.
+فمثلًا، {anchorTerm twoLessFour}`2 < 4` قضية:
 ```anchor twoLessFour
 #check 2 < 4
 ```
 ```anchorInfo twoLessFour
 2 < 4 : Prop
 ```
-Nonetheless, it is perfectly acceptable to write it as the condition in an {kw}`if`.
-For example, {anchorTerm ifProp}`if 2 < 4 then 1 else 2` has type {moduleName}`Nat` and evaluates to {anchorTerm ifProp}`1`.
+ومع ذلك، من المقبول تمامًا كتابتها شرطًا في {kw}`if`.
+فمثلًا، نوع {anchorTerm ifProp}`if 2 < 4 then 1 else 2` هو {moduleName}`Nat` ويُقيَّم إلى {anchorTerm ifProp}`1`.
 :::
 
-Not all propositions are decidable.
-If they were, then computers would be able to prove any true proposition just by running the decision procedure, and mathematicians would be out of a job.
-More specifically, decidable propositions have an instance of the {anchorName DecLTLEPos}`Decidable` type class, which contains the decision procedure.
-Trying to use a proposition that isn't decidable as if it were a {anchorName CoeBoolProp}`Bool` results in a failure to find the {anchorName DecLTLEPos}`Decidable` instance.
-For example, {anchorTerm funEqDec}`if (fun (x : Nat) => 1 + x) = (Nat.succ ·) then "yes" else "no"` results in:
+ليست كل القضايا قابلة للتقرير.
+فلو كانت كذلك، لاستطاعت الحواسيب إثبات أي قضية صحيحة بمجرد تشغيل إجراء التقرير، ولفقد الرياضيون عملهم.
+وعلى وجه التحديد، للقضايا القابلة للتقرير مثيل لفئة الأنواع {anchorName DecLTLEPos}`Decidable`، الذي يحتوي على إجراء التقرير.
+ومحاولة استعمال قضية غير قابلة للتقرير كما لو كانت {anchorName CoeBoolProp}`Bool` تؤدّي إلى الفشل في إيجاد مثيل {anchorName DecLTLEPos}`Decidable`.
+فمثلًا، يؤدّي {anchorTerm funEqDec}`if (fun (x : Nat) => 1 + x) = (Nat.succ ·) then "yes" else "no"` إلى:
 ```anchorError funEqDec
 failed to synthesize instance of type class
   Decidable ((fun x => 1 + x) = fun x => x.succ)
@@ -178,13 +182,13 @@ failed to synthesize instance of type class
 Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
 ```
 
-The following propositions, that are usually decidable, are overloaded with type classes:
+القضايا الآتية، التي تكون عادةً قابلة للتقرير، محمّلة تحميلًا زائدًا بفئات الأنواع:
 
 :::table +header
 *
- -  Expression
- -  Desugaring
- -  Class Name
+ -  التعبير
+ -  الصيغة بعد إزالة التحلية
+ -  اسم الفئة
 *
  -  {anchorTerm ltDesugar}`x < y`
  -  {anchorTerm ltDesugar}`LT.lt x y`
@@ -203,9 +207,9 @@ The following propositions, that are usually decidable, are overloaded with type
  -  {moduleName}`LE`
 :::
 
-Because defining new propositions hasn't yet been demonstrated, it may be difficult to define completely new instances of {moduleName}`LT` and {moduleName}`LE`.
-However, they can be defined in terms of existing instances.
-{moduleName}`LT` and {moduleName}`LE` instances for {anchorName LTPos}`Pos` can use the existing instances for {moduleName}`Nat`:
+ولأن تعريف قضايا جديدة لم يُعرض بعد، فقد يكون من الصعب تعريف مثيلات جديدة كليًا لـ {moduleName}`LT` و{moduleName}`LE`.
+لكن يمكن تعريفها بدلالة مثيلات موجودة.
+فمثيلا {moduleName}`LT` و{moduleName}`LE` من أجل {anchorName LTPos}`Pos` يمكنهما استعمال المثيلات الموجودة من أجل {moduleName}`Nat`:
 
 ```anchor LTPos
 instance : LT Pos where
@@ -216,9 +220,9 @@ instance : LT Pos where
 instance : LE Pos where
   le x y := LE.le x.toNat y.toNat
 ```
-These propositions are not decidable by default because Lean doesn't unfold the definitions of propositions while synthesizing an instance.
-This can be bridged using the {anchorName DecLTLEPos}`inferInstance` operator, which finds an instance if it exists.
-The type annotations direct {anchorName DecLTLEPos}`inferInstance` to infer instances of {anchorTerm DecLTLEPos}`Decidable (x.toNat < y.toNat)` and {anchorTerm DecLTLEPos}`Decidable (x.toNat ≤ y.toNat)`, which are the unfolded versions:
+هذه القضايا ليست قابلة للتقرير افتراضيًا لأن Lean لا {term "unfolding"}[يفكّ] تعريفات القضايا في أثناء تركيب مثيل.
+ويمكن سدّ هذه الثغرة باستعمال المؤثِّر {anchorName DecLTLEPos}`inferInstance`، الذي يجد مثيلًا إن وُجد.
+وتوجّه {term "type annotation"}[التصريحات بالنوع] {anchorName DecLTLEPos}`inferInstance` إلى استنتاج مثيلات {anchorTerm DecLTLEPos}`Decidable (x.toNat < y.toNat)` و{anchorTerm DecLTLEPos}`Decidable (x.toNat ≤ y.toNat)`، وهما النسختان المفكوكتان:
 
 ```anchor DecLTLEPos
 instance {x : Pos} {y : Pos} : Decidable (x < y) :=
@@ -227,8 +231,8 @@ instance {x : Pos} {y : Pos} : Decidable (x < y) :=
 instance {x : Pos} {y : Pos} : Decidable (x ≤ y) :=
   (inferInstance : Decidable (x.toNat ≤ y.toNat))
 ```
-The type checker confirms that the definitions of the propositions match.
-Confusing them results in an error:
+ويتأكّد {term "type checker"}[فاحص الأنواع] من أن تعريفات القضايا متطابقة.
+والخلط بينها يؤدّي إلى خطأ:
 ```anchor LTLEMismatch
 instance {x : Pos} {y : Pos} : Decidable (x ≤ y) :=
   (inferInstance : Decidable (x.toNat < y.toNat))
@@ -243,19 +247,19 @@ but is expected to have type
 ```
 
 :::paragraph
-Comparing values using {lit}`<`, {lit}`==`, and {lit}`>` can be inefficient.
-Checking first whether one value is less than another, and then whether they are equal, can require two traversals over large data structures.
-To solve this problem, Java and C# have standard {java}`compareTo` and {CSharp}`CompareTo` methods (respectively) that can be overridden by a class in order to implement all three operations at the same time.
-These methods return a negative integer if the receiver is less than the argument, zero if they are equal, and a positive integer if the receiver is greater than the argument.
-Rather than overloading the meaning of integers, Lean has a built-in inductive type that describes these three possibilities:
+قد تكون مقارنة القيم باستعمال {lit}`<` و{lit}`==` و{lit}`>` غير فعّالة.
+ففحص هل قيمة أصغر من أخرى أولًا، ثم هل هما متساويتان، قد يتطلّب اجتيازين لبنى بيانات كبيرة.
+ولحلّ هذه المشكلة، لدى Java وC#‎ طريقتان معياريتان {java}`compareTo` و{CSharp}`CompareTo` (على الترتيب) يمكن {term "override"}[إعادة تعريفهما] في صنف لتنفيذ العمليات الثلاث في الوقت نفسه.
+تُرجع هاتان الطريقتان عددًا صحيحًا سالبًا إذا كان المستقبِل أصغر من الوسيط، وصفرًا إذا كانا متساويين، وعددًا صحيحًا موجبًا إذا كان المستقبِل أكبر من الوسيط.
+وبدلًا من تحميل معنى الأعداد الصحيحة تحميلًا زائدًا، لدى Lean نوع استقرائي مدمج يصف هذه الاحتمالات الثلاثة:
 ```anchor Ordering
 inductive Ordering where
   | lt
   | eq
   | gt
 ```
-The {anchorName OrdPos}`Ord` type class can be overloaded to produce these comparisons.
-For {anchorName OrdPos}`Pos`, an implementation can be:
+ويمكن تحميل فئة الأنواع {anchorName OrdPos}`Ord` تحميلًا زائدًا لإنتاج هذه المقارنات.
+ومن أجل {anchorName OrdPos}`Pos`، يمكن أن يكون التنفيذ:
 ```anchor OrdPos
 def Pos.comp : Pos → Pos → Ordering
   | Pos.one, Pos.one => Ordering.eq
@@ -266,29 +270,30 @@ def Pos.comp : Pos → Pos → Ordering
 instance : Ord Pos where
   compare := Pos.comp
 ```
-In situations where {java}`compareTo` would be the right approach in Java, use {moduleName}`Ord.compare` in Lean.
+وفي الحالات التي يكون فيها {java}`compareTo` النهج الصحيح في Java، استعمل {moduleName}`Ord.compare` في Lean.
 :::
 
-# Hashing
+# التجزئة
 %%%
 tag := "hashing"
+file := "hashing"
 %%%
 
-Java and C# have {java}`hashCode` and {CSharp}`GetHashCode` methods, respectively, that compute a hash of a value for use in data structures such as hash tables.
-The Lean equivalent is a type class called {anchorName Hashable}`Hashable`:
+لدى Java وC#‎ الطريقتان {java}`hashCode` و{CSharp}`GetHashCode`، على الترتيب، اللتان تحسبان {term "hash"}[قيمة تجزئة] لقيمة ما لاستعمالها في بنى بيانات مثل {term "hash table"}[جداول التجزئة].
+والمكافئ في Lean فئة أنواع اسمها {anchorName Hashable}`Hashable`:
 
 ```anchor Hashable
 class Hashable (α : Type) where
   hash : α → UInt64
 ```
-If two values are considered equal according to a {moduleName}`BEq` instance for their type, then they should have the same hashes.
-In other words, if {anchorTerm HashableSpec}`x == y` then {anchorTerm HashableSpec}`hash x == hash y`.
-If {anchorTerm HashableSpec}`x ≠ y`, then {anchorTerm HashableSpec}`hash x` won't necessarily differ from {anchorTerm HashableSpec}`hash y` (after all, there are infinitely more {moduleName}`Nat` values than there are {moduleName}`UInt64` values), but data structures built on hashing will have better performance if unequal values are likely to have unequal hashes.
-This is the same expectation as in Java and C#.
+إذا عُدّت قيمتان متساويتين بحسب مثيل {moduleName}`BEq` لنوعهما، فينبغي أن تكون لهما قيمة التجزئة نفسها.
+وبعبارة أخرى، إذا كان {anchorTerm HashableSpec}`x == y` فإن {anchorTerm HashableSpec}`hash x == hash y`.
+وإذا كان {anchorTerm HashableSpec}`x ≠ y`، فلا يلزم أن يختلف {anchorTerm HashableSpec}`hash x` عن {anchorTerm HashableSpec}`hash y` (فعدد قيم {moduleName}`Nat` في النهاية أكثر بما لا نهاية له من عدد قيم {moduleName}`UInt64`)، لكن بنى البيانات المبنيّة على التجزئة سيكون أداؤها أفضل إذا كان مرجّحًا أن تكون للقيم غير المتساوية قيم تجزئة غير متساوية.
+وهذا هو التوقّع نفسه في Java وC#‎.
 
-The standard library contains a function {anchorTerm mixHash}`mixHash` with type {anchorTerm mixHash}`UInt64 → UInt64 → UInt64` that can be used to combine hashes for different fields for a constructor.
-A reasonable hash function for an inductive datatype can be written by assigning a unique number to each constructor, and then mixing that number with the hashes of each field.
-For example, a {anchorName HashablePos}`Hashable` instance for {anchorName HashablePos}`Pos` can be written:
+تحتوي {term "standard library"}[المكتبة المعيارية] على دالة {anchorTerm mixHash}`mixHash` نوعها {anchorTerm mixHash}`UInt64 → UInt64 → UInt64` يمكن استعمالها لدمج قيم تجزئة {term "field"}[الحقول] المختلفة {term "constructor"}[لمُنشئ] ما.
+ويمكن كتابة دالة تجزئة معقولة {term "inductive datatype"}[لنوع بيانات استقرائي] بإسناد عدد فريد إلى كل مُنشئ، ثم مزج هذا العدد مع قيم تجزئة كل حقل.
+فمثلًا، يمكن كتابة مثيل {anchorName HashablePos}`Hashable` من أجل {anchorName HashablePos}`Pos`:
 
 ```anchor HashablePos
 def hashPos : Pos → UInt64
@@ -300,15 +305,15 @@ instance : Hashable Pos where
 ```
 
 :::paragraph
-{anchorTerm HashableNonEmptyList}`Hashable` instances for polymorphic types can use recursive instance search.
-Hashing a {anchorTerm HashableNonEmptyList}`NonEmptyList α` is only possible when {anchorName HashableNonEmptyList}`α` can be hashed:
+يمكن لمثيلات {anchorTerm HashableNonEmptyList}`Hashable` من أجل الأنواع متعددة الأشكال أن تستعمل البحث العودي عن المثيلات.
+فتجزئة {anchorTerm HashableNonEmptyList}`NonEmptyList α` لا تكون ممكنة إلا حين يمكن تجزئة {anchorName HashableNonEmptyList}`α`:
 ```anchor HashableNonEmptyList
 instance [Hashable α] : Hashable (NonEmptyList α) where
   hash xs := mixHash (hash xs.head) (hash xs.tail)
 ```
 :::
 :::paragraph
-Binary trees use both recursion and recursive instance search in the implementations of {anchorName TreeHash}`BEq` and {anchorName TreeHash}`Hashable`:
+تستعمل {term "binary tree"}[الأشجار الثنائية] كلًّا من {term "recursion"}[العودية] والبحث العودي عن المثيلات في تنفيذَي {anchorName TreeHash}`BEq` و{anchorName TreeHash}`Hashable`:
 
 ```anchor TreeHash
 inductive BinTree (α : Type) where
@@ -340,29 +345,30 @@ instance [Hashable α] : Hashable (BinTree α) where
 ```
 :::
 
-# Deriving Standard Classes
+# اشتقاق الفئات المعيارية
 %%%
 tag := "deriving-standard-classes"
+file := "deriving-standard-classes"
 %%%
 
-Instance of classes like {moduleName}`BEq` and {moduleName}`Hashable` are often quite tedious to implement by hand.
-Lean includes a feature called _instance deriving_ that allows the compiler to automatically construct well-behaved instances of many type classes.
-In fact, the {anchorTerm Firewood (module := Examples.Intro)}`deriving Repr` phrase in the definition of {anchorName Firewood (module:=Examples.Intro)}`Firewood` in the {ref "polymorphism"}[first section on polymorphism] is an example of instance deriving.
+غالبًا ما يكون تنفيذ مثيلات فئات مثل {moduleName}`BEq` و{moduleName}`Hashable` يدويًا مملًّا جدًا.
+ويتضمّن Lean ميزة تُسمّى _اشتقاق المثيلات_ (instance deriving) تسمح {term "compiler"}[للمترجم] بإنشاء مثيلات حسنة السلوك لكثير من فئات الأنواع تلقائيًا.
+وفي الواقع، العبارة {anchorTerm Firewood (module := Examples.Intro)}`deriving Repr` في تعريف {anchorName Firewood (module:=Examples.Intro)}`Firewood` في {ref "polymorphism"}[القسم الأول عن تعدد الأشكال] مثال على اشتقاق المثيلات.
 
-Instances can be derived in two ways.
-The first can be used when defining a structure or inductive type.
-In this case, add {kw}`deriving` to the end of the type declaration followed by the names of the classes for which instances should be derived.
-For a type that is already defined, a standalone {kw}`deriving` command can be used.
-Write {kw}`deriving instance`{lit}` C1, C2, ... `{kw}`for`{lit}` T` to derive instances of {lit}`C1, C2, ...` for the type {lit}`T` after the fact.
+يمكن اشتقاق المثيلات بطريقتين.
+الأولى يمكن استعمالها عند تعريف {term "structure"}[بنية] أو نوع استقرائي.
+وفي هذه الحالة، أضف {kw}`deriving` إلى نهاية التصريح بالنوع متبوعةً بأسماء الفئات التي ينبغي اشتقاق مثيلات لها.
+ومن أجل نوع معرَّف مسبقًا، يمكن استعمال أمر {kw}`deriving` مستقل.
+اكتب {kw}`deriving instance`{lit}` C1, C2, ... `{kw}`for`{lit}` T` لاشتقاق مثيلات {lit}`C1, C2, ...` للنوع {lit}`T` بعد تعريفه.
 
-{moduleName}`BEq` and {moduleName}`Hashable` instances can be derived for {anchorName BEqHashableDerive}`Pos` and {anchorName BEqHashableDerive}`NonEmptyList` using a very small amount of code:
+يمكن اشتقاق مثيلات {moduleName}`BEq` و{moduleName}`Hashable` من أجل {anchorName BEqHashableDerive}`Pos` و{anchorName BEqHashableDerive}`NonEmptyList` باستعمال قدر ضئيل جدًا من الشفرة:
 
 ```anchor BEqHashableDerive
 deriving instance BEq, Hashable for Pos
 deriving instance BEq, Hashable for NonEmptyList
 ```
 
-Instances can be derived for at least the following classes:
+يمكن اشتقاق مثيلات للفئات الآتية على الأقل:
 
  * {moduleName}`Inhabited`
  * {moduleName}`BEq`
@@ -370,27 +376,28 @@ Instances can be derived for at least the following classes:
  * {moduleName}`Hashable`
  * {moduleName}`Ord`
 
-In some cases, however, the derived {moduleName}`Ord` instance may not produce precisely the ordering desired in an application.
-When this is the case, it's fine to write an {moduleName}`Ord` instance by hand.
-The collection of classes for which instances can be derived can be extended by advanced users of Lean.
+لكن في بعض الحالات، قد لا ينتج مثيل {moduleName}`Ord` المشتقّ الترتيب المطلوب في تطبيق ما بدقّة.
+وحين يكون الأمر كذلك، لا بأس بكتابة مثيل {moduleName}`Ord` يدويًا.
+ويمكن لمستعملي Lean المتقدّمين توسيع مجموعة الفئات التي يمكن اشتقاق مثيلات لها.
 
-Aside from the clear advantages in programmer productivity and code readability, deriving instances also makes code easier to maintain, because the instances are updated as the definitions of types evolve.
-When reviewing changes to code, modifications that involve updates to datatypes are much easier to read without line after line of formulaic modifications to equality tests and hash computation.
+وإلى جانب المزايا الواضحة في إنتاجية المبرمج وقابلية قراءة الشفرة، يجعل اشتقاق المثيلات الشفرة أيضًا أسهل صيانةً، لأن المثيلات تُحدَّث مع تطوّر تعريفات الأنواع.
+وعند مراجعة التغييرات في الشفرة، تكون التعديلات المتضمّنة تحديثات لأنواع البيانات أسهل قراءةً بكثير دون سطر بعد سطر من التعديلات النمطية على اختبارات المساواة وحساب التجزئة.
 
-# Appending
+# الإلحاق
 %%%
 tag := "append-class"
+file := "append-class"
 %%%
 
-Many datatypes have some sort of append operator.
-In Lean, appending two values is overloaded with the type class {anchorName HAppend}`HAppend`, which is a heterogeneous operation like that used for arithmetic operations:
+لكثير من {term "datatype"}[أنواع البيانات] مؤثِّر إلحاق من نوع ما.
+وفي Lean، يُحمَّل إلحاق قيمتين تحميلًا زائدًا بفئة الأنواع {anchorName HAppend}`HAppend`، وهي عملية غير متجانسة مثل تلك المستعملة للعمليات الحسابية:
 
 ```anchor HAppend
 class HAppend (α : Type) (β : Type) (γ : outParam Type) where
   hAppend : α → β → γ
 ```
-The syntax {anchorTerm desugarHAppend}`xs ++ ys` desugars to {anchorTerm desugarHAppend}`HAppend.hAppend xs ys`.
-For homogeneous cases, it's enough to implement an instance of {moduleName}`Append`, which follows the usual pattern:
+والصياغة {anchorTerm desugarHAppend}`xs ++ ys` تُزال تحليتها إلى {anchorTerm desugarHAppend}`HAppend.hAppend xs ys`.
+ومن أجل الحالات المتجانسة، يكفي تنفيذ مثيل لـ {moduleName}`Append`، الذي يتبع النمط المعتاد:
 
 ```anchor AppendNEList
 instance : Append (NonEmptyList α) where
@@ -398,11 +405,11 @@ instance : Append (NonEmptyList α) where
     { head := xs.head, tail := xs.tail ++ ys.head :: ys.tail }
 ```
 
-After defining the above instance,
+بعد تعريف المثيل أعلاه،
 ```anchor appendSpiders
 #eval idahoSpiders ++ idahoSpiders
 ```
-has the following output:
+يكون خرجه كما يأتي:
 ```anchorInfo appendSpiders
 { head := "Banded Garden Spider",
   tail := ["Long-legged Sac Spider",
@@ -416,71 +423,72 @@ has the following output:
            "Cat-faced Spider"] }
 ```
 
-Similarly, a definition of {moduleName}`HAppend` allows non-empty lists to be appended to ordinary lists:
+وبالمثل، تعريف لـ {moduleName}`HAppend` يسمح بإلحاق القوائم غير الفارغة بالقوائم العادية:
 
 ```anchor AppendNEListList
 instance : HAppend (NonEmptyList α) (List α) (NonEmptyList α) where
   hAppend xs ys :=
     { head := xs.head, tail := xs.tail ++ ys }
 ```
-With this instance available,
+ومع إتاحة هذا المثيل،
 ```anchor appendSpidersList
 #eval idahoSpiders ++ ["Trapdoor Spider"]
 ```
-results in
+ينتج
 ```anchorInfo appendSpidersList
 { head := "Banded Garden Spider",
   tail := ["Long-legged Sac Spider", "Wolf Spider", "Hobo Spider", "Cat-faced Spider", "Trapdoor Spider"] }
 ```
 
-# Functors
+# الدوالّيات
 %%%
 tag := "Functor"
+file := "Functor"
 %%%
 
-A polymorphic type is a {deftech}_functor_ if it has an overload for a function named {anchorName FunctorDef}`map` that transforms every element contained in it by a function.
-While most languages use this terminology, C#'s equivalent of {anchorName FunctorDef}`map` is called {CSharp}`System.Linq.Enumerable.Select`.
-For example, mapping a function over a list constructs a new list in which each entry from the starting list has been replaced by the result of the function on that entry.
-Mapping a function {anchorName optionFMeta}`f` over an {anchorName optionFMeta}`Option` leaves {anchorName optionFMeta}`none` untouched, and replaces {anchorTerm optionFMeta}`some x` with {anchorTerm optionFMeta}`some (f x)`.
+يكون النوع متعدد الأشكال {deftech (key := "functor")}_دالّيًا_ (functor) إذا كان له تحميل زائد لدالة اسمها {anchorName FunctorDef}`map` تحوّل كل عنصر يحتويه بدالة.
+ومع أن معظم اللغات تستعمل هذا المصطلح، فإن مكافئ {anchorName FunctorDef}`map` في C#‎ اسمه {CSharp}`System.Linq.Enumerable.Select`.
+فمثلًا، تطبيق دالة على قائمة بـ map ينشئ قائمة جديدة يُستبدل فيها بكل عنصر من القائمة الأصلية نتيجةُ تطبيق الدالة على ذلك العنصر.
+وتطبيق دالة {anchorName optionFMeta}`f` بـ map على {anchorName optionFMeta}`Option` يترك {anchorName optionFMeta}`none` كما هو، ويستبدل بـ {anchorTerm optionFMeta}`some x` القيمةَ {anchorTerm optionFMeta}`some (f x)`.
 
-Here are some examples of functors and how their {anchorName FunctorDef}`Functor` instances overload {anchorName FunctorDef}`map`:
- * {anchorTerm mapList}`Functor.map (· + 5) [1, 2, 3]` evaluates to {anchorTerm mapList}`[6, 7, 8]`
- * {anchorTerm mapOption}`Functor.map toString (some (List.cons 5 List.nil))` evaluates to {anchorTerm mapOption}`some "[5]"`
- * {anchorTerm mapListList}`Functor.map List.reverse [[1, 2, 3], [4, 5, 6]]` evaluates to {anchorTerm mapListList}`[[3, 2, 1], [6, 5, 4]]`
+إليك بعض الأمثلة على الدالّيات وكيف تحمّل مثيلاتُ {anchorName FunctorDef}`Functor` الخاصة بها {anchorName FunctorDef}`map` تحميلًا زائدًا:
+ * يُقيَّم {anchorTerm mapList}`Functor.map (· + 5) [1, 2, 3]` إلى {anchorTerm mapList}`[6, 7, 8]`
+ * يُقيَّم {anchorTerm mapOption}`Functor.map toString (some (List.cons 5 List.nil))` إلى {anchorTerm mapOption}`some "[5]"`
+ * يُقيَّم {anchorTerm mapListList}`Functor.map List.reverse [[1, 2, 3], [4, 5, 6]]` إلى {anchorTerm mapListList}`[[3, 2, 1], [6, 5, 4]]`
 
-Because {anchorName mapList}`Functor.map` is a bit of a long name for this common operation, Lean also provides an infix operator for mapping a function, namely {lit}`<$>`.
-The prior examples can be rewritten as follows:
- * {anchorTerm mapInfixList}`(· + 5) <$> [1, 2, 3]` evaluates to {anchorTerm mapInfixList}`[6, 7, 8]`
- * {anchorTerm mapInfixOption}`toString <$> (some (List.cons 5 List.nil))` evaluates to {anchorTerm mapInfixOption}`some "[5]"`
- * {anchorTerm mapInfixListList}`List.reverse <$> [[1, 2, 3], [4, 5, 6]]` evaluates to {anchorTerm mapInfixListList}`[[3, 2, 1], [6, 5, 4]]`
+ولأن {anchorName mapList}`Functor.map` اسم طويل نوعًا ما لهذه العملية الشائعة، يوفّر Lean أيضًا مؤثِّرًا وسطيًا لتطبيق دالة بـ map، هو {lit}`<$>`.
+ويمكن إعادة كتابة الأمثلة السابقة كما يأتي:
+ * يُقيَّم {anchorTerm mapInfixList}`(· + 5) <$> [1, 2, 3]` إلى {anchorTerm mapInfixList}`[6, 7, 8]`
+ * يُقيَّم {anchorTerm mapInfixOption}`toString <$> (some (List.cons 5 List.nil))` إلى {anchorTerm mapInfixOption}`some "[5]"`
+ * يُقيَّم {anchorTerm mapInfixListList}`List.reverse <$> [[1, 2, 3], [4, 5, 6]]` إلى {anchorTerm mapInfixListList}`[[3, 2, 1], [6, 5, 4]]`
 
-An instance of {anchorTerm FunctorNonEmptyList}`Functor` for {anchorTerm FunctorNonEmptyList}`NonEmptyList` requires specifying the {anchorName FunctorNonEmptyList}`map` function.
+يتطلّب مثيل {anchorTerm FunctorNonEmptyList}`Functor` من أجل {anchorTerm FunctorNonEmptyList}`NonEmptyList` تحديد الدالة {anchorName FunctorNonEmptyList}`map`.
 
 ```anchor FunctorNonEmptyList
 instance : Functor NonEmptyList where
   map f xs := { head := f xs.head, tail := f <$> xs.tail }
 ```
-Here, {anchorTerm FunctorNonEmptyList}`map` uses the {anchorTerm FunctorNonEmptyList}`Functor` instance for {moduleName}`List` to map the function over the tail.
-This instance is defined for {anchorTerm FunctorNonEmptyList}`NonEmptyList` rather than for {anchorTerm FunctorNonEmptyListA}`NonEmptyList α` because the argument type {anchorTerm FunctorNonEmptyListA}`α` plays no role in resolving the type class.
-A {anchorTerm FunctorNonEmptyList}`NonEmptyList` can have a function mapped over it _no matter what the type of entries is_.
-If {anchorTerm FunctorNonEmptyListA}`α` were a parameter to the class, then it would be possible to make versions of {anchorTerm FunctorNonEmptyList}`Functor` that only worked for {anchorTerm FunctorNonEmptyListA}`NonEmptyList Nat`, but part of being a functor is that {anchorName FunctorNonEmptyList}`map` works for any entry type.
+هنا، تستعمل {anchorTerm FunctorNonEmptyList}`map` مثيل {anchorTerm FunctorNonEmptyList}`Functor` من أجل {moduleName}`List` لتطبيق الدالة على الذيل.
+وهذا المثيل معرَّف من أجل {anchorTerm FunctorNonEmptyList}`NonEmptyList` بدلًا من {anchorTerm FunctorNonEmptyListA}`NonEmptyList α` لأن نوع الوسيط {anchorTerm FunctorNonEmptyListA}`α` لا دور له في حلّ فئة الأنواع.
+فيمكن تطبيق دالة على {anchorTerm FunctorNonEmptyList}`NonEmptyList` _أيًّا كان نوع العناصر_.
+ولو كان {anchorTerm FunctorNonEmptyListA}`α` معاملًا للفئة، لأمكن صنع نسخ من {anchorTerm FunctorNonEmptyList}`Functor` لا تعمل إلا من أجل {anchorTerm FunctorNonEmptyListA}`NonEmptyList Nat`، لكن من مقوّمات كون النوع دالّيًا أن تعمل {anchorName FunctorNonEmptyList}`map` مع أي نوع للعناصر.
 
 :::paragraph
-Here is an instance of {anchorTerm FunctorPPoint}`Functor` for {anchorTerm FunctorPPoint}`PPoint`:
+إليك مثيلًا لـ {anchorTerm FunctorPPoint}`Functor` من أجل {anchorTerm FunctorPPoint}`PPoint`:
 
 ```anchor FunctorPPoint
 instance : Functor PPoint where
   map f p := { x := f p.x, y := f p.y }
 ```
-In this case, {anchorName FunctorPPoint}`f` has been applied to both {anchorName FunctorPPoint}`x` and {anchorName FunctorPPoint}`y`.
+في هذه الحالة، طُبّقت {anchorName FunctorPPoint}`f` على كلٍّ من {anchorName FunctorPPoint}`x` و{anchorName FunctorPPoint}`y`.
 :::
 
-Even when the type contained in a functor is itself a functor, mapping a function only goes down one layer.
-That is, when using  {anchorName FunctorPPoint}`map` on a {anchorTerm NEPP}`NonEmptyList (PPoint Nat)`, the function being mapped should take {anchorTerm NEPP}`PPoint Nat` as its argument rather than {moduleName}`Nat`.
+حتى حين يكون النوع الذي يحتويه الدالّي هو نفسه دالّيًا، فإن تطبيق دالة بـ map لا ينزل إلا طبقة واحدة.
+أي إنه عند استعمال  {anchorName FunctorPPoint}`map` على {anchorTerm NEPP}`NonEmptyList (PPoint Nat)`، ينبغي أن تأخذ الدالة المطبَّقة {anchorTerm NEPP}`PPoint Nat` وسيطًا لها بدلًا من {moduleName}`Nat`.
 
-The definition of the {anchorName FunctorLaws}`Functor` class uses one more language feature that has not yet been discussed: default method definitions.
-Normally, a class will specify some minimal set of overloadable operations that make sense together, and then use polymorphic functions with instance implicit arguments that build on the overloaded operations to provide a larger library of features.
-For example, the function {anchorName concat}`concat` can concatenate any non-empty list whose entries are appendable:
+يستعمل تعريف الفئة {anchorName FunctorLaws}`Functor` ميزة أخرى من ميزات اللغة لم تُناقَش بعد: تعريفات الطرائق الافتراضية.
+عادةً، تحدّد الفئة مجموعة دنيا من العمليات القابلة للتحميل الزائد التي يكون لها معنى معًا، ثم تستعمل دوالّ متعددة الأشكال بوسائط مثيلات ضمنية تبني على العمليات المحمّلة تحميلًا زائدًا لتوفير {term "library"}[مكتبة] أكبر من الميزات.
+فمثلًا، تستطيع الدالة {anchorName concat}`concat` {term "concatenation"}[وصل] أي قائمة غير فارغة عناصرها قابلة للإلحاق:
 
 ```anchor concat
 def concat [Append α] (xs : NonEmptyList α) : α :=
@@ -489,16 +497,16 @@ def concat [Append α] (xs : NonEmptyList α) : α :=
     | (z :: zs) => catList (start ++ z) zs
   catList xs.head xs.tail
 ```
-However, for some classes, there are operations that can be more efficiently implemented with knowledge of the internals of a datatype.
+لكن في بعض الفئات، هناك عمليات يمكن تنفيذها بكفاءة أكبر مع معرفة التفاصيل الداخلية لنوع البيانات.
 
-In these cases, a default method definition can be provided.
-A default method definition provides a default implementation of a method in terms of the other methods.
-However, instance implementors may choose to override this default with something more efficient.
-Default method definitions contain {lit}`:=` in a {kw}`class` definition.
+في هذه الحالات، يمكن توفير تعريف طريقة افتراضي.
+ويوفّر تعريف الطريقة الافتراضي تنفيذًا افتراضيًا لطريقة بدلالة الطرائق الأخرى.
+لكن منفّذي المثيلات قد يختارون إعادة تعريف هذا الافتراضي بشيء أكفأ.
+وتحتوي تعريفات الطرائق الافتراضية على {lit}`:=` في تعريف {kw}`class`.
 
-In the case of {anchorName FunctorDef}`Functor`, some types have a more efficient way of implementing {anchorName FunctorDef}`map` when the function being mapped ignores its argument.
-Functions that ignore their arguments are called _constant functions_ because they always return the same value.
-Here is the definition of {anchorName FunctorDef}`Functor`, in which {anchorName FunctorDef}`mapConst` has a default implementation:
+في حالة {anchorName FunctorDef}`Functor`، لبعض الأنواع طريقة أكفأ لتنفيذ {anchorName FunctorDef}`map` حين تتجاهل الدالة المطبَّقة وسيطها.
+والدوال التي تتجاهل وسائطها تُسمّى _{term "constant function"}[دوال ثابتة]_ لأنها تُرجع دائمًا القيمة نفسها.
+إليك تعريف {anchorName FunctorDef}`Functor`، حيث لـ {anchorName FunctorDef}`mapConst` تنفيذ افتراضي:
 
 ```anchor FunctorDef
 class Functor (f : Type → Type) where
@@ -508,40 +516,42 @@ class Functor (f : Type → Type) where
     map (fun _ => x) coll
 ```
 
-Just as a {anchorName HashableSpec}`Hashable` instance that doesn't respect {moduleName}`BEq` is buggy, a {moduleName}`Functor` instance that moves around the data as it maps the function is also buggy.
-For example, a buggy {moduleName}`Functor` instance for {moduleName}`List` might throw away its argument and always return the empty list, or it might reverse the list.
-A bad {moduleName}`Functor` instance for {moduleName}`PPoint` might place {anchorTerm FunctorPPointBad}`f x` in both the {anchorName FunctorPPointBad}`x` and the {anchorName FunctorPPointBad}`y` fields, or swap them.
-Specifically, {anchorName FunctorDef}`Functor` instances should follow two rules:
- 1. Mapping the identity function should result in the original argument.
- 2. Mapping two composed functions should have the same effect as composing their mapping.
+وكما أن مثيل {anchorName HashableSpec}`Hashable` الذي لا يحترم {moduleName}`BEq` معيب، فإن مثيل {moduleName}`Functor` الذي ينقل البيانات من مواضعها في أثناء تطبيق الدالة معيب أيضًا.
+فمثلًا، قد يرمي مثيل {moduleName}`Functor` معيب من أجل {moduleName}`List` وسيطه ويُرجع دائمًا القائمة الفارغة، أو قد يعكس القائمة.
+وقد يضع مثيل {moduleName}`Functor` سيّئ من أجل {moduleName}`PPoint` القيمة {anchorTerm FunctorPPointBad}`f x` في كلا الحقلين {anchorName FunctorPPointBad}`x` و{anchorName FunctorPPointBad}`y`، أو يبادل بينهما.
+وعلى وجه التحديد، ينبغي أن تتبع مثيلات {anchorName FunctorDef}`Functor` قاعدتين:
+ 1. تطبيق {term "identity function"}[الدالة المطابقة] بـ map ينبغي أن ينتج الوسيط الأصلي.
+ 2. تطبيق دالتين مركّبتين بـ map ينبغي أن يكون له الأثر نفسه الذي لتركيب تطبيقَيهما.
 
-More formally, the first rule says that {anchorTerm FunctorLaws}`id <$> x` equals {anchorTerm FunctorLaws}`x`.
-The second rule says that {anchorTerm FunctorLaws}`map (fun y => f (g y)) x` equals {anchorTerm FunctorLaws}`map f (map g x)`.
-The composition {anchorTerm compDef}`f ∘ g` can also be written {anchorTerm compDef}`fun y => f (g y)`.
-These rules prevent implementations of {anchorName FunctorDef}`map` that move the data around or delete some of it.
+وبعبارة أكثر صورية، تقول القاعدة الأولى إن {anchorTerm FunctorLaws}`id <$> x` يساوي {anchorTerm FunctorLaws}`x`.
+وتقول القاعدة الثانية إن {anchorTerm FunctorLaws}`map (fun y => f (g y)) x` يساوي {anchorTerm FunctorLaws}`map f (map g x)`.
+ويمكن أيضًا كتابة {term "function composition"}[التركيب] {anchorTerm compDef}`f ∘ g` على الصورة {anchorTerm compDef}`fun y => f (g y)`.
+وهاتان القاعدتان تمنعان تنفيذات {anchorName FunctorDef}`map` التي تنقل البيانات من مواضعها أو تحذف بعضها.
 
-# Messages You May Meet
+# رسائل قد تصادفها
 %%%
 tag := "standard-classes-messages"
+file := "standard-classes-messages"
 %%%
 
-Lean is not able to derive instances for all classes.
-For example, the code
+لا يستطيع Lean اشتقاق مثيلات لكل الفئات.
+فمثلًا، الشفرة
 ```anchor derivingNotFound
 deriving instance ToString for NonEmptyList
 ```
-results in the following error:
+تؤدّي إلى الخطأ الآتي:
 ```anchorError derivingNotFound
 No deriving handlers have been implemented for class `ToString`
 ```
-Invoking {anchorTerm derivingNotFound}`deriving instance` causes Lean to consult an internal table of code generators for type class instances.
-If the code generator is found, then it is invoked on the provided type to create the instance.
-This message, however, means that no code generator was found for {anchorName derivingNotFound}`ToString`.
+استدعاء {anchorTerm derivingNotFound}`deriving instance` يجعل Lean يرجع إلى جدول داخلي لمولّدات الشفرة الخاصة بمثيلات فئات الأنواع.
+فإذا عُثر على مولّد الشفرة، استُدعي على النوع المعطى لإنشاء المثيل.
+أما هذه الرسالة فتعني أنه لم يُعثر على مولّد شفرة من أجل {anchorName derivingNotFound}`ToString`.
 
-# Exercises
+# تمارين
 %%%
 tag := "standard-classes-exercises"
+file := "standard-classes-exercises"
 %%%
 
- * Write an instance of {anchorTerm moreOps}`HAppend (List α) (NonEmptyList α) (NonEmptyList α)` and test it.
- * Implement a {anchorTerm FunctorLaws}`Functor` instance for the binary tree datatype.
+ * اكتب مثيلًا لـ {anchorTerm moreOps}`HAppend (List α) (NonEmptyList α) (NonEmptyList α)` واختبره.
+ * نفّذ مثيل {anchorTerm FunctorLaws}`Functor` من أجل نوع بيانات الشجرة الثنائية.

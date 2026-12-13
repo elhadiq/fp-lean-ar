@@ -12,14 +12,15 @@ set_option verso.exampleModule "Examples.Classes"
 
 set_option pp.rawOnError true
 
-#doc (Manual) "Controlling Instance Search" =>
+#doc (Manual) "التحكم في البحث عن المثيلات" =>
 %%%
 tag := "out-params"
+file := "out-params"
 %%%
 
-An instance of the {moduleName}`Add` class is sufficient to allow two expressions with type {moduleName}`Pos` to be conveniently added, producing another {moduleName}`Pos`.
-However, in many cases, it can be useful to be more flexible and allow _heterogeneous_ operator overloading, where the arguments may have different types.
-For example, adding a {moduleName}`Nat` to a {moduleName}`Pos` or a {moduleName}`Pos` to a {moduleName}`Nat` will always yield a {moduleName}`Pos`:
+يكفي {term "instance"}[مثيل] للفئة {moduleName}`Add` للسماح بجمع {term "expression"}[تعبيرين] من النوع {moduleName}`Pos` جمعًا مريحًا، ينتج {moduleName}`Pos` آخر.
+لكن في حالات كثيرة، قد يكون من المفيد أن نكون أكثر مرونة ونسمح {term "operator overloading"}[بالتحميل الزائد للمؤثِّرات] تحميلًا _غير متجانس_، حيث يمكن أن تكون {term "argument"}[الوسائط] من أنواع مختلفة.
+فمثلًا، جمع {moduleName}`Nat` مع {moduleName}`Pos` أو {moduleName}`Pos` مع {moduleName}`Nat` ينتج دائمًا {moduleName}`Pos`:
 
 ```anchor addNatPos
 def addNatPos : Nat → Pos → Pos
@@ -30,16 +31,17 @@ def addPosNat : Pos → Nat → Pos
   | p, 0 => p
   | p, n + 1 => Pos.succ (addPosNat p n)
 ```
-These functions allow natural numbers to be added to positive numbers, but they cannot be used with the {moduleName}`Add` type class, which expects both arguments to {moduleName}`add` to have the same type.
+تسمح هذه {term "function"}[الدوال] بجمع الأعداد الطبيعية مع الأعداد الموجبة، لكن لا يمكن استعمالها مع {term "type class"}[فئة الأنواع] {moduleName}`Add`، التي تتوقّع أن يكون وسيطا {moduleName}`add` من النوع نفسه.
 
-# Heterogeneous Overloadings
+# التحميلات الزائدة غير المتجانسة
 %%%
 tag := "heterogeneous-operators"
+file := "heterogeneous-operators"
 %%%
 
-As mentioned in the section on {ref "overloaded-addition"}[overloaded addition], Lean provides a type class called {anchorName chapterIntro}`HAdd` for overloading addition heterogeneously.
-The {anchorName chapterIntro}`HAdd` class takes three type parameters: the two argument types and the return type.
-Instances of {anchorTerm haddInsts}`HAdd Nat Pos Pos` and {anchorTerm haddInsts}`HAdd Pos Nat Pos` allow ordinary addition notation to be used to mix the types:
+كما ذُكر في القسم الخاص {ref "overloaded-addition"}[بالجمع المحمَّل تحميلًا زائدًا]، يوفّر Lean فئة أنواع اسمها {anchorName chapterIntro}`HAdd` للتحميل الزائد للجمع تحميلًا غير متجانس.
+تأخذ الفئة {anchorName chapterIntro}`HAdd` ثلاثة {term "type parameter"}[معاملات نوعية]: نوعَي الوسيطين و{term "return type"}[نوع الإرجاع].
+ومثيلا {anchorTerm haddInsts}`HAdd Nat Pos Pos` و{anchorTerm haddInsts}`HAdd Pos Nat Pos` يسمحان باستعمال ترميز الجمع العادي لخلط الأنواع:
 
 ```anchor haddInsts
 instance : HAdd Nat Pos Pos where
@@ -48,7 +50,7 @@ instance : HAdd Nat Pos Pos where
 instance : HAdd Pos Nat Pos where
   hAdd := addPosNat
 ```
-Given the above two instances, the following examples work:
+وبهذين المثيلين، تعمل الأمثلة الآتية:
 ```anchor posNatEx
 #eval (3 : Pos) + (5 : Nat)
 ```
@@ -63,7 +65,7 @@ Given the above two instances, the following examples work:
 ```
 
 :::paragraph
-The definition of the {anchorName chapterIntro}`HAdd` type class is very much like the following definition of {moduleName}`HPlus` with the corresponding instances:
+يشبه تعريف فئة الأنواع {anchorName chapterIntro}`HAdd` كثيرًا التعريف الآتي لـ {moduleName}`HPlus` مع المثيلات المقابلة:
 
 ```anchor HPlus
 class HPlus (α : Type) (β : Type) (γ : Type) where
@@ -77,8 +79,8 @@ instance : HPlus Nat Pos Pos where
 instance : HPlus Pos Nat Pos where
   hPlus := addPosNat
 ```
-However, instances of {moduleName}`HPlus` are significantly less useful than instances of {anchorName chapterIntro}`HAdd`.
-When attempting to use these instances with {kw}`#eval`, an error occurs:
+لكن مثيلات {moduleName}`HPlus` أقل فائدة بكثير من مثيلات {anchorName chapterIntro}`HAdd`.
+فعند محاولة استعمال هذه المثيلات مع {kw}`#eval`، يقع خطأ:
 ```anchor hPlusOops
 #eval toString (HPlus.hPlus (3 : Pos) (5 : Nat))
 ```
@@ -90,43 +92,44 @@ Note: Lean will not try to resolve this typeclass instance problem because the t
 
 Hint: Adding type annotations and supplying implicit arguments to functions can give Lean more information for typeclass resolution. For example, if you have a variable `x` that you intend to be a `Nat`, but Lean reports it as having an unresolved type like `?m`, replacing `x` with `(x : Nat)` can get typeclass resolution un-stuck.
 ```
-The message indicates that this happens because there is a metavariable in the type, and Lean has no way to solve it.
+وتدلّ الرسالة على أن هذا يحدث لأن في النوع {term "metavariable"}[متغيّرًا وصفيًا]، وليس لدى Lean سبيل إلى حلّه.
 :::
 
-As discussed in {ref "polymorphism"}[the initial description of polymorphism], metavariables represent unknown parts of a program that could not be inferred.
-When an expression is written following {kw}`#eval`, Lean attempts to determine its type automatically.
-In this case, it could not.
-Because the third type parameter for {anchorName HPlusInstances}`HPlus` was unknown, Lean couldn't carry out type class instance search, but instance search is the only way that Lean could determine the expression's type.
-That is, the {anchorTerm HPlusInstances}`HPlus Pos Nat Pos` instance can only apply if the expression should have type {moduleName}`Pos`, but there's nothing in the program other than the instance itself to indicate that it should have this type.
+كما نوقش في {ref "polymorphism"}[الوصف الأولي لتعدد الأشكال]، تمثّل المتغيّرات الوصفية أجزاءً مجهولة من البرنامج تعذّر {term "type inference"}[استنتاجها].
+وحين يُكتب تعبير بعد {kw}`#eval`، يحاول Lean تحديد نوعه تلقائيًا.
+وفي هذه الحالة، لم يستطع ذلك.
+فلأن المعامل النوعي الثالث لـ {anchorName HPlusInstances}`HPlus` كان مجهولًا، لم يستطع Lean إجراء البحث عن مثيل فئة الأنواع، مع أن البحث عن المثيل هو السبيل الوحيد الذي كان يمكن أن يحدّد به Lean نوع التعبير.
+أي إن المثيل {anchorTerm HPlusInstances}`HPlus Pos Nat Pos` لا يمكن أن ينطبق إلا إذا كان ينبغي أن يكون نوع التعبير {moduleName}`Pos`، لكن لا شيء في البرنامج سوى المثيل نفسه يدلّ على أنه ينبغي أن يكون له هذا النوع.
 
-One solution to the problem is to ensure that all three types are available by adding a type annotation to the whole expression:
+من حلول المشكلة ضمان أن الأنواع الثلاثة كلها متاحة بإضافة {term "type annotation"}[تصريح بالنوع] إلى التعبير كله:
 ```anchor hPlusLotsaTypes
 #eval (HPlus.hPlus (3 : Pos) (5 : Nat) : Pos)
 ```
 ```anchorInfo hPlusLotsaTypes
 8
 ```
-However, this solution is not very convenient for users of the positive number library.
+لكن هذا الحل ليس مريحًا جدًا لمستعملي {term "library"}[مكتبة] الأعداد الموجبة.
 
 
-# Output Parameters
+# معاملات الخرج
 %%%
 tag := "output-parameters"
+file := "output-parameters"
 %%%
 
-This problem can also be solved by declaring {anchorName HPlus}`γ` to be an _output parameter_.
-Most type class parameters are inputs to the search algorithm: they are used to select an instance.
-For example, in an {moduleName}`OfNat` instance, both the type and the natural number are used to select a particular interpretation of a natural number literal.
-However, in some cases, it can be convenient to start the search process even when some of the type parameters are not yet known, and use the instances that are discovered in the search to determine values for metavariables.
-The parameters that aren't needed to start instance search are outputs of the process, which is declared with the {moduleName}`outParam` modifier:
+يمكن أيضًا حلّ هذه المشكلة بالتصريح بأن {anchorName HPlus}`γ` _معامل خرج_ (output parameter).
+فمعظم معاملات فئات الأنواع مُدخَلات إلى خوارزمية البحث: تُستعمل لاختيار مثيل.
+فمثلًا، في مثيل {moduleName}`OfNat`، يُستعمل كلٌّ من النوع والعدد الطبيعي لاختيار تفسير معيّن لقيمة حرفية لعدد طبيعي.
+لكن في بعض الحالات، قد يكون من المريح بدء عملية البحث حتى حين لا تكون بعض المعاملات النوعية معروفة بعد، واستعمال المثيلات المكتشفة في البحث لتحديد قيم المتغيّرات الوصفية.
+والمعاملات التي لا حاجة إليها لبدء البحث عن المثيل مُخرَجات للعملية، ويُصرَّح بها باستعمال المُعدِّل {moduleName}`outParam`:
 
 ```anchor HPlusOut
 class HPlus (α : Type) (β : Type) (γ : outParam Type) where
   hPlus : α → β → γ
 ```
 
-With this output parameter, type class instance search is able to select an instance without knowing {anchorName HPlusOut}`γ` in advance.
-For instance:
+وبمعامل الخرج هذا، يستطيع البحث عن مثيل فئة الأنواع اختيار مثيل دون معرفة {anchorName HPlusOut}`γ` مسبقًا.
+فمثلًا:
 ```anchor hPlusWorks
 #eval HPlus.hPlus (3 : Pos) (5 : Nat)
 ```
@@ -134,37 +137,38 @@ For instance:
 8
 ```
 
-It might be helpful to think of output parameters as defining a kind of function.
-Any given instance of a type class that has one or more output parameters provides Lean with instructions for determining the outputs from the inputs.
-The process of searching for an instance, possibly recursively, ends up being more powerful than mere overloading.
-Output parameters can determine other types in the program, and instance search can assemble a collection of underlying instances into a program that has this type.
+قد يفيد التفكير في معاملات الخرج على أنها تعرّف نوعًا من الدوال.
+فكل مثيل لفئة أنواع لها معامل خرج واحد أو أكثر يزوّد Lean بتعليمات لتحديد المُخرَجات من المُدخَلات.
+وعملية البحث عن مثيل، ربما عوديًا، تصبح في النهاية أقوى من مجرد {term "overloading"}[التحميل الزائد].
+فمعاملات الخرج يمكن أن تحدّد أنواعًا أخرى في البرنامج، والبحث عن المثيلات يستطيع تجميع مجموعة من المثيلات الأساسية في برنامج له هذا النوع.
 
-# Default Instances
+# المثيلات الافتراضية
 %%%
 tag := "default-instances"
+file := "default-instances"
 %%%
 
-Deciding whether a parameter is an input or an output controls the circumstances under which Lean will initiate type class search.
-In particular, type class search does not occur until all inputs are known.
-However, in some cases, output parameters are not enough, and instance search should also occur when some inputs are unknown.
-This is a bit like default values for optional function arguments in Python or Kotlin, except default _types_ are being selected.
+تحديد ما إذا كان المعامل مُدخَلًا أو مُخرَجًا يتحكّم في الظروف التي سيبدأ فيها Lean البحث في فئات الأنواع.
+وعلى وجه التحديد، لا يقع البحث في فئات الأنواع حتى تُعرف كل المُدخَلات.
+لكن في بعض الحالات، لا تكفي معاملات الخرج، وينبغي أن يقع البحث عن المثيلات أيضًا حين تكون بعض المُدخَلات مجهولة.
+وهذا يشبه قليلًا القيم الافتراضية لوسائط الدوال الاختيارية في Python أو Kotlin، إلا أن ما يُختار هنا _أنواع_ افتراضية.
 
-_Default instances_ are instances that are available for instance search _even when not all their inputs are known_.
-When one of these instances can be used, it will be used.
-This can cause programs to successfully type check, rather than failing with errors related to unknown types and metavariables.
-On the other hand, default instances can make instance selection less predictable.
-In particular, if an undesired default instance is selected, then an expression may have a different type than expected, which can cause confusing type errors to occur elsewhere in the program.
-Be selective about where default instances are used!
+_المثيلات الافتراضية_ (default instances) مثيلات متاحة للبحث عن المثيلات _حتى حين لا تكون كل مُدخَلاتها معروفة_.
+وحين يمكن استعمال أحد هذه المثيلات، فإنه سيُستعمل.
+وهذا قد يجعل البرامج تجتاز {term "type checking"}[فحص الأنواع] بنجاح، بدلًا من أن تفشل بأخطاء متعلّقة بأنواع مجهولة ومتغيّرات وصفية.
+ومن جهة أخرى، قد تجعل المثيلات الافتراضية اختيار المثيلات أقل قابلية للتنبّؤ.
+وعلى وجه التحديد، إذا اختير مثيل افتراضي غير مرغوب فيه، فقد يكون للتعبير نوع غير النوع المتوقَّع، وهذا قد يسبّب وقوع أخطاء أنواع مربكة في مواضع أخرى من البرنامج.
+فكن انتقائيًا في المواضع التي تستعمل فيها المثيلات الافتراضية!
 
-One example of where default instances can be useful is an instance of {anchorName HPlusOut}`HPlus` that can be derived from an {moduleName}`Add` instance.
-In other words, ordinary addition is a special case of heterogeneous addition in which all three types happen to be the same.
-This can be implemented using the following instance:
+من الأمثلة على المواضع التي قد تفيد فيها المثيلات الافتراضية مثيلٌ لـ {anchorName HPlusOut}`HPlus` يمكن اشتقاقه من مثيل {moduleName}`Add`.
+وبعبارة أخرى، الجمع العادي حالة خاصة من الجمع غير المتجانس تتصادف فيها الأنواع الثلاثة كلها أن تكون متماثلة.
+ويمكن تنفيذ ذلك باستعمال المثيل الآتي:
 
 ```anchor notDefaultAdd
 instance [Add α] : HPlus α α α where
   hPlus := Add.add
 ```
-With this instance, {anchorName notDefaultAdd}`hPlus` can be used for any addable type, like {moduleName}`Nat`:
+وبهذا المثيل، يمكن استعمال {anchorName notDefaultAdd}`hPlus` مع أي نوع قابل للجمع، مثل {moduleName}`Nat`:
 ```anchor hPlusNatNat
 #eval HPlus.hPlus (3 : Nat) (5 : Nat)
 ```
@@ -172,63 +176,64 @@ With this instance, {anchorName notDefaultAdd}`hPlus` can be used for any addabl
 8
 ```
 
-However, this instance will only be used in situations where the types of both arguments are known.
-For example,
+لكن هذا المثيل لن يُستعمل إلا في الحالات التي يكون فيها نوعا الوسيطين كلاهما معروفين.
+فمثلًا،
 ```anchor plusFiveThree
 #check HPlus.hPlus (5 : Nat) (3 : Nat)
 ```
-yields the type
+ينتج النوع
 ```anchorInfo plusFiveThree
 HPlus.hPlus 5 3 : Nat
 ```
-as expected, but
+كما هو متوقَّع، لكن
 ```anchor plusFiveMeta
 #check HPlus.hPlus (5 : Nat)
 ```
-yields a type that contains two metavariables, one for the remaining argument and one for the return type:
+ينتج نوعًا فيه متغيّران وصفيان، أحدهما للوسيط المتبقّي والآخر لنوع الإرجاع:
 ```anchorInfo plusFiveMeta
 HPlus.hPlus 5 : ?m.15752 → ?m.15754
 ```
 
-In the vast majority of cases, when someone supplies one argument to addition, the other argument will have the same type.
-To make this instance into a default instance, apply the {anchorTerm defaultAdd}`default_instance` attribute:
+في الغالبية العظمى من الحالات، حين يعطي أحدٌ وسيطًا واحدًا للجمع، يكون الوسيط الآخر من النوع نفسه.
+ولجعل هذا المثيل مثيلًا افتراضيًا، طبّق عليه {term "attribute"}[السِّمة] {anchorTerm defaultAdd}`default_instance`:
 
 ```anchor defaultAdd
 @[default_instance]
 instance [Add α] : HPlus α α α where
   hPlus := Add.add
 ```
-With this default instance, the example has a more useful type:
+وبهذا المثيل الافتراضي، يصبح للمثال نوع أكثر فائدة:
 ```anchor plusFive
 #check HPlus.hPlus (5 : Nat)
 ```
-yields
+ينتج
 ```anchorInfo plusFive
 HPlus.hPlus 5 : Nat → Nat
 ```
 
-Each operator that exists in overloadable heterogeneous and homogeneous versions follows the pattern of a default instance that allows the homogeneous version to be used in contexts where the heterogeneous is expected.
-The infix operator is replaced with a call to the heterogeneous version, and the homogeneous default instance is selected when possible.
+كل {term "operator"}[مؤثِّر] موجود بنسختين قابلتين للتحميل الزائد، غير متجانسة ومتجانسة، يتبع نمط مثيل افتراضي يسمح باستعمال النسخة المتجانسة في سياقات يُتوقَّع فيها النسخة غير المتجانسة.
+فيُستبدل بالمؤثِّر {term "infix"}[الوسطي] استدعاءٌ للنسخة غير المتجانسة، ويُختار المثيل الافتراضي المتجانس حين يكون ذلك ممكنًا.
 
-Similarly, simply writing {anchorTerm fiveType}`5` gives a {anchorTerm fiveType}`Nat` rather than a type with a metavariable that is waiting for more information in order to select an {moduleName}`OfNat` instance.
-This is because the {moduleName}`OfNat` instance for {moduleName}`Nat` is a default instance.
+وبالمثل، مجرد كتابة {anchorTerm fiveType}`5` يعطي {anchorTerm fiveType}`Nat` بدلًا من نوع فيه متغيّر وصفي ينتظر مزيدًا من المعلومات لاختيار مثيل {moduleName}`OfNat`.
+وذلك لأن مثيل {moduleName}`OfNat` من أجل {moduleName}`Nat` مثيل افتراضي.
 
-Default instances can also be assigned _priorities_ that affect which will be chosen in situations where more than one might apply.
-For more information on default instance priorities, please consult the Lean manual.
+ويمكن أيضًا أن تُسنَد إلى المثيلات الافتراضية _أولويات_ تؤثّر في أيّها سيُختار في الحالات التي قد ينطبق فيها أكثر من مثيل واحد.
+ولمزيد من المعلومات عن أولويات المثيلات الافتراضية، يُرجى الرجوع إلى دليل Lean.
 
 
-# Exercises
+# تمارين
 %%%
 tag := "out-params-exercises"
+file := "out-params-exercises"
 %%%
 
-Define an instance of {anchorTerm MulPPoint}`HMul (PPoint α) α (PPoint α)` that multiplies both projections by the scalar.
-It should work for any type {anchorName MulPPoint}`α` for which there is a {anchorTerm MulPPoint}`Mul α` instance.
-For example,
+عرّف مثيلًا لـ {anchorTerm MulPPoint}`HMul (PPoint α) α (PPoint α)` يضرب كلا الإسقاطين في {term "scalar"}[العدد القياسي].
+وينبغي أن يعمل من أجل أي نوع {anchorName MulPPoint}`α` يوجد له مثيل {anchorTerm MulPPoint}`Mul α`.
+فمثلًا،
 ```anchor HMulPPoint
 #eval {x := 2.5, y := 3.7 : PPoint Float} * 2.0
 ```
-should yield
+ينبغي أن ينتج
 ```anchorInfo HMulPPoint
 { x := 5.000000, y := 7.400000 }
 ```
