@@ -63,7 +63,7 @@ tag := "propositions-and-proofs"
 file := "propositions-and-proofs"
 %%%
 
-_{term "proposition"}[القضية]_ (proposition) عبارة يمكن أن تكون صادقة أو كاذبة.
+_{term "proposition"}[القضية]_ (proposition) عبارة يمكن أن تكون صحيحة أو خاطئة.
 وكل الجمل الآتية {term "proposition"}[قضايا]:
 
  * $`1 + 1 = 2`
@@ -84,7 +84,7 @@ _{term "proposition"}[القضية]_ (proposition) عبارة يمكن أن تك
 {term "proposition"}[والقضايا] نوعان: قضايا رياضية بحتة، لا تعتمد إلا على {term "definition"}[تعريفاتنا] للمفاهيم، وقضايا هي حقائق عن العالم.
 {term "theorem prover"}[ومُثبِتات المبرهنات] مثل Lean معنيّة بالصنف الأول، وليس لديها ما تقوله عن قدرة البطاريق على الطيران أو عن الوضع القانوني للمدن.
 
-_{term "proof"}[البرهان]_ (proof) حجّة مقنعة على أن {term "proposition"}[قضية] ما صادقة.
+_{term "proof"}[البرهان]_ (proof) حجّة مقنعة على أن {term "proposition"}[قضية] ما صحيحة.
 وفي {term "proposition"}[القضايا] الرياضية، تستعين هذه الحجج {term "definition"}[بتعريفات] المفاهيم المعنيّة وبقواعد الاستدلال المنطقي.
 ومعظم {term "proof"}[البراهين] تُكتب ليفهمها الناس، فتُغفل كثيرًا من التفاصيل المملّة.
 {term "theorem prover"}[ومُثبِتات المبرهنات] بمساعدة الحاسوب مثل Lean مصمَّمة لتتيح لعلماء الرياضيات كتابة {term "proof"}[البراهين] مع إغفال كثير من التفاصيل، وعلى البرمجية أن تملأ الخطوات الصريحة الناقصة.
@@ -96,9 +96,9 @@ _{term "proof"}[البرهان]_ (proof) حجّة مقنعة على أن {term "
 بعبارة أخرى، يحدّد كل {term "type"}[نوع] ما يُعَدّ {term "program"}[برنامجًا] من ذلك {term "type"}[النوع].
 
 وفي Lean، {term "proposition"}[القضايا] هي في الحقيقة {term "type"}[أنواع].
-فهي تحدّد ما يُعَدّ {term "evidence"}[دليلًا] على صدق العبارة.
+فهي تحدّد ما يُعَدّ {term "evidence"}[دليلًا] على صحة العبارة.
 وتُبرهَن {term "proposition"}[القضية] بتقديم هذا {term "evidence"}[الدليل]، الذي يتحقّق منه Lean.
-أما إذا كانت {term "proposition"}[القضية] كاذبة، فسيستحيل بناء هذا {term "evidence"}[الدليل].
+أما إذا كانت {term "proposition"}[القضية] خاطئة، فسيستحيل بناء هذا {term "evidence"}[الدليل].
 
 فمثلًا، يمكن كتابة {term "proposition"}[القضية] $`1 + 1 = 2` في Lean مباشرةً.
 {term "evidence"}[والدليل] على هذه {term "proposition"}[القضية] هو {term "constructor"}[المُنشئ] {moduleTerm}`rfl`، وهو اختصار _{term "reflexivity"}[الانعكاسية]_ (reflexivity).
@@ -109,7 +109,7 @@ _{term "proof"}[البرهان]_ (proof) حجّة مقنعة على أن {term "
 def onePlusOneIsTwo : 1 + 1 = 2 := rfl
 ```
 
-في المقابل، لا {term "proof"}[يبرهن] {moduleTerm}`rfl` {term "proposition"}[القضية] الكاذبة $`1 + 1 = 15`:
+في المقابل، لا {term "proof"}[يبرهن] {moduleTerm}`rfl` {term "proposition"}[القضية] الخاطئة $`1 + 1 = 15`:
 
 ```anchor onePlusOneIsFifteen
 def onePlusOneIsFifteen : 1 + 1 = 15 := rfl
@@ -131,7 +131,7 @@ but is expected to have type
 وحين تُبرهَن {term "proposition"}[قضية]، تُسمّى _{term "theorem"}[مبرهنة]_ (theorem).
 وجرى العرف في Lean على {term "declaration"}[التصريح] {term "theorem"}[بالمبرهنات] باستعمال {term "keyword"}[الكلمة المفتاحية] {kw}`theorem` بدلًا من {kw}`def`.
 وهذا يساعد القرّاء على تمييز {term "declaration"}[التصريحات] المقصود قراءتها {term "proof"}[براهينَ] رياضية من تلك التي هي {term "definition"}[تعريفات].
-وعمومًا، المهم في {term "proof"}[البرهان] أن يوجد {term "evidence"}[دليل] على صدق {term "proposition"}[القضية]، وليس مهمًا على وجه الخصوص _أيّ_ {term "evidence"}[دليل] قُدِّم.
+وعمومًا، المهم في {term "proof"}[البرهان] أن يوجد {term "evidence"}[دليل] على صحة {term "proposition"}[القضية]، وليس مهمًا على وجه الخصوص _أيّ_ {term "evidence"}[دليل] قُدِّم.
 أما في {term "definition"}[التعريفات]، فمن المهم جدًا أيّ {term "value"}[قيمة] بعينها تُختار؛ فتعريفٌ {term "addition"}[للجمع] يُرجع {anchorTerm SomeNats}`0` دائمًا خاطئ بوضوح.
 ولأن تفاصيل {term "proof"}[البرهان] لا تهمّ {term "proof"}[البراهين] اللاحقة، فإن استعمال {term "keyword"}[الكلمة المفتاحية] {kw}`theorem` يتيح قدرًا أكبر من {term "parallelism"}[التوازي] في {term "compiler"}[مترجم] Lean.
 
@@ -166,7 +166,7 @@ theorem onePlusOneIsTwo : 1 + 1 = 2 := by
   decide
 ```
 
-{term "tactic"}[فالتكتيك] {tactic}`decide` يستدعي _{term "decision procedure"}[إجراء بتّ]_ (decision procedure)، وهو {term "program"}[برنامج] يستطيع التحقّق من صدق عبارة أو كذبها، ويُرجع {term "proof"}[برهانًا] مناسبًا في الحالتين.
+{term "tactic"}[فالتكتيك] {tactic}`decide` يستدعي _{term "decision procedure"}[إجراء بتّ]_ (decision procedure)، وهو {term "program"}[برنامج] يستطيع التحقّق من صحة عبارة أو خطئها، ويُرجع {term "proof"}[برهانًا] مناسبًا في الحالتين.
 ويُستعمل أساسًا عند العمل مع {term "value"}[قيم] محدّدة مثل {anchorTerm SomeNats}`1` و {anchorTerm SomeNats}`2`.
 {term "tactic"}[والتكتيكان] المهمّان الآخران في هذا الكتاب هما {tactic}`simp`، اختصار «{term "simplification"}[بسّط]» (simplify)، و {tactic}`grind`، وهما يستطيعان {term "proof"}[برهنة] كثير من {term "theorem"}[المبرهنات] تلقائيًا.
 
@@ -195,8 +195,8 @@ tag := "connectives"
 file := "connectives"
 %%%
 
-تُسمّى اللبنات الأساسية في {term "logic"}[المنطق]، مثل «و» و«أو» و«صادق» و«كاذب» و«ليس»، {deftech}_الروابط المنطقية_.
-ويحدّد كل {term "logical connective"}[رابط] ما يُعَدّ {term "evidence"}[دليلًا] على صدقه.
+تُسمّى اللبنات الأساسية في {term "logic"}[المنطق]، مثل «و» و«أو» و«صحيح» و«خطأ» و«ليس»، {deftech}_الروابط المنطقية_.
+ويحدّد كل {term "logical connective"}[رابط] ما يُعَدّ {term "evidence"}[دليلًا] على صحته.
 فمثلًا، {term "proof"}[لبرهنة] عبارة «_A_ و _B_»، يجب {term "proof"}[برهنة] _A_ و _B_ كليهما.
 وهذا يعني أن {term "evidence"}[الدليل] على «_A_ و _B_» {term "pair"}[زوج] يحتوي على {term "evidence"}[دليل] على _A_ و{term "evidence"}[دليل] على _B_ معًا.
 وبالمثل، يتكوّن {term "evidence"}[الدليل] على «_A_ أو _B_» من {term "evidence"}[دليل] على _A_ أو {term "evidence"}[دليل] على _B_.
@@ -213,7 +213,7 @@ theorem addAndAppend : 1 + 1 = 2 ∧ "Str".append "ing" = "String" := by
 ```
 
 
-وبالمثل، لـ «{anchorTerm OrProp}`A` أو {anchorTerm OrProp}`B`» (وتُكتب {anchorTerm OrProp}`A ∨ B`) {term "constructor"}[مُنشئان]، لأن {term "proof"}[برهان] «{anchorTerm OrProp}`A` أو {anchorTerm OrProp}`B`» لا يتطلّب إلا صدق إحدى {term "proposition"}[القضيتين] المكوِّنتين.
+وبالمثل، لـ «{anchorTerm OrProp}`A` أو {anchorTerm OrProp}`B`» (وتُكتب {anchorTerm OrProp}`A ∨ B`) {term "constructor"}[مُنشئان]، لأن {term "proof"}[برهان] «{anchorTerm OrProp}`A` أو {anchorTerm OrProp}`B`» لا يتطلّب إلا صحة إحدى {term "proposition"}[القضيتين] المكوِّنتين.
 وهما {term "constructor"}[مُنشئان]: {anchorTerm OrIntro1}`Or.inl` ذو {term "type"}[النوع] {anchorTerm OrIntro1}`A → A ∨ B`، و {anchorTerm OrIntro2}`Or.inr` ذو {term "type"}[النوع] {anchorTerm OrIntro2}`B → A ∨ B`.
 
 ويُمثَّل {term "implication"}[الاستلزام] (إذا كانت {anchorTerm impliesDef}`A` فإن {anchorTerm impliesDef}`B`) باستعمال {term "function"}[الدوال].
@@ -237,12 +237,12 @@ theorem andImpliesOr : A ∧ B → A ∨ B :=
   - الصياغة في Lean
   - الدليل
 *
- -  صادق
+ -  صحيح
  -  {anchorName connectiveTable}`True`
  -  {anchorTerm connectiveTable}`True.intro : True`
 
 *
- -  كاذب
+ -  خطأ
  -  {anchorName connectiveTable}`False`
  -  لا دليل
 
@@ -314,7 +314,7 @@ def third (xs : List α) (ok : xs.length > 2) : α := xs[2]
 ```
 
 في هذا المثال، ليس {anchorTerm third}`xs.length > 2` {term "program"}[برنامجًا] يتحقّق _مما إذا كان_ لـ {anchorTerm third}`xs` أكثر من مُدخلتين.
-بل هو {term "proposition"}[قضية] قد تكون صادقة أو كاذبة، ويجب أن يكون {term "argument"}[الوسيط] {anchorTerm third}`ok` {term "evidence"}[دليلًا] على صدقها.
+بل هو {term "proposition"}[قضية] قد تكون صحيحة أو خاطئة، ويجب أن يكون {term "argument"}[الوسيط] {anchorTerm third}`ok` {term "evidence"}[دليلًا] على صحتها.
 
 وحين {term "call"}[تُستدعى] {term "function"}[الدالة] على {term "list"}[قائمة] محدّدة، يكون طولها معروفًا.
 وفي هذه الحالات، يستطيع {anchorTerm thirdCritters}`by decide` بناء {term "evidence"}[الدليل] تلقائيًا:
@@ -377,8 +377,8 @@ none
 tag := "props-proofs-indexing-messages"
 file := "props-proofs-indexing-messages"
 %%%
-إضافةً إلى {term "proof"}[برهنة] صدق عبارة ما، يستطيع {term "tactic"}[التكتيك] {anchorTerm thirdRabbitErr}`decide` أيضًا {term "proof"}[برهنة] كذبها.
-فحين يُطلب منه {term "proof"}[برهنة] أن {term "list"}[لقائمة] ذات {term "element"}[عنصر] واحد أكثر من {term "element"}[عنصرين]، يُرجع {term "error"}[خطأً] يشير إلى أن العبارة كاذبة فعلًا:
+إضافةً إلى {term "proof"}[برهنة] صحة عبارة ما، يستطيع {term "tactic"}[التكتيك] {anchorTerm thirdRabbitErr}`decide` أيضًا {term "proof"}[برهنة] خطئها.
+فحين يُطلب منه {term "proof"}[برهنة] أن {term "list"}[لقائمة] ذات {term "element"}[عنصر] واحد أكثر من {term "element"}[عنصرين]، يُرجع {term "error"}[خطأً] يشير إلى أن العبارة خاطئة فعلًا:
 
 ```anchor thirdRabbitErr
 #eval third ["rabbit"] (by decide)
@@ -438,9 +438,9 @@ Hint: Type class instance resolution failures can be inspected with the `set_opt
 
 ويرجع هذا إلى قيد تقني هو جزء من الحفاظ على صلاحية Lean للاستعمال {term "logic"}[منطقًا] {term "proof"}[لبرهنة] {term "theorem"}[المبرهنات] {term "programming language"}[ولغةَ برمجة] معًا.
 وعلى وجه الخصوص، لا يُسمح {term "crash"}[بالتوقّف القسري] إلا {term "program"}[للبرامج] التي تحتوي {term "type"}[أنواعها] على {term "value"}[قيمة] واحدة على الأقل.
-ذلك لأن {term "proposition"}[القضية] في Lean ضرب من {term "type"}[الأنواع] يصنّف {term "evidence"}[الأدلّة] على صدقها.
-{term "proposition"}[والقضايا] الكاذبة ليس لها مثل هذا {term "evidence"}[الدليل].
-فلو أمكن {term "program"}[لبرنامج] ذي {term "empty type"}[نوع فارغ] أن {term "crash"}[يتوقّف قسرًا]، لأمكن استعمال ذلك {term "program"}[البرنامج] {term "evidence"}[دليلًا] زائفًا على {term "proposition"}[قضية] كاذبة.
+ذلك لأن {term "proposition"}[القضية] في Lean ضرب من {term "type"}[الأنواع] يصنّف {term "evidence"}[الأدلّة] على صحتها.
+{term "proposition"}[والقضايا] الخاطئة ليس لها مثل هذا {term "evidence"}[الدليل].
+فلو أمكن {term "program"}[لبرنامج] ذي {term "empty type"}[نوع فارغ] أن {term "crash"}[يتوقّف قسرًا]، لأمكن استعمال ذلك {term "program"}[البرنامج] {term "evidence"}[دليلًا] زائفًا على {term "proposition"}[قضية] خاطئة.
 
 وداخليًا، يحتوي Lean على جدول {term "type"}[بالأنواع] المعروف أن لها {term "value"}[قيمة] واحدة على الأقل.
 ويقول هذا {term "error"}[الخطأ] إن {term "type"}[نوعًا] اعتباطيًا ما {anchorTerm unsafeThird}`α` ليس بالضرورة في ذلك الجدول.

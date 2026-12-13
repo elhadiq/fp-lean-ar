@@ -14,30 +14,31 @@ example_module Examples.Intro
 set_option verso.exampleProject "../examples"
 set_option verso.exampleModule "Examples.Intro"
 
-#doc (Manual) "Datatypes and Patterns" =>
+#doc (Manual) "أنواع البيانات والأنماط" =>
 %%%
 tag := "datatypes-and-patterns"
+file := "datatypes-and-patterns"
 %%%
 
-Structures enable multiple independent pieces of data to be combined into a coherent whole that is represented by a brand new type.
-Types such as structures that group together a collection of values are called _product types_.
-Many domain concepts, however, can't be naturally represented as structures.
-For instance, an application might need to track user permissions, where some users are document owners, some may edit documents, and others may only read them.
-A calculator has a number of binary operators, such as addition, subtraction, and multiplication.
-Structures do not provide an easy way to encode multiple choices.
+تتيح {term "structure"}[البنى] جمع عدّة قطع مستقلة من البيانات في كلٍّ متماسك يمثّله {term "type"}[نوع] جديد كليًا.
+والأنواع التي تجمع مجموعة من {term "value"}[القيم]، كالبنى، تُسمّى _{term "product type"}[أنواع الجداء]_ (product types).
+غير أن كثيرًا من مفاهيم {term "domain"}[المجال] لا يمكن تمثيلها تمثيلًا طبيعيًا على شكل {term "structure"}[بنى].
+فمثلًا، قد يحتاج {term "application (software)"}[تطبيق] إلى تتبّع {term "permission"}[صلاحيات] المستخدمين، إذ يكون بعضهم مالكي المستندات، وقد يستطيع بعضهم تحرير المستندات، ولا يستطيع آخرون إلا قراءتها.
+وللآلة الحاسبة عدد من {term "binary operator"}[المؤثِّرات الثنائية]، مثل {term "addition"}[الجمع] و{term "subtraction"}[الطرح] و{term "multiplication"}[الضرب].
+ولا توفّر {term "structure"}[البنى] طريقة سهلة لترميز خيارات متعدّدة.
 
-Similarly, while a structure is an excellent way to keep track of a fixed set of fields, many applications require data that may contain an arbitrary number of elements.
-Most classic data structures, such as trees and lists, have a recursive structure, where the tail of a list is itself a list, or where the left and right branches of a binary tree are themselves binary trees.
-In the aforementioned calculator, the structure of expressions themselves is recursive.
-The summands in an addition expression may themselves be multiplication expressions, for instance.
+وبالمثل، مع أن {term "structure"}[البنية] طريقة ممتازة لتتبّع مجموعة ثابتة من {term "field"}[الحقول]، فإن كثيرًا من {term "application (software)"}[التطبيقات] تحتاج إلى بيانات قد تحتوي على عدد اعتباطي من العناصر.
+ومعظم {term "data structure"}[بنى البيانات] الكلاسيكية، مثل {term "tree"}[الأشجار] و{term "list"}[القوائم]، ذات بنية عودية، إذ يكون {term "tail (of list)"}[ذيل] القائمة نفسه قائمة، أو يكون {term "branch"}[الفرعان] الأيسر والأيمن {term "binary tree"}[للشجرة الثنائية] شجرتين ثنائيتين هما أيضًا.
+وفي الآلة الحاسبة المذكورة آنفًا، تكون بنية {term "expression"}[التعابير] نفسها عودية.
+فقد يكون حدّا تعبير {term "addition"}[الجمع] نفسيهما تعبيرَي {term "multiplication"}[ضرب]، مثلًا.
 
-Datatypes that allow choices are called _sum types_ and datatypes that can include instances of themselves are called _recursive datatypes_.
-Recursive sum types are called _inductive datatypes_, because mathematical induction may be used to prove statements about them.
-When programming, inductive datatypes are consumed through pattern matching and recursive functions.
+و{term "datatype"}[أنواع البيانات] التي تسمح بالخيارات تُسمّى _{term "sum type"}[أنواع المجموع]_ (sum types)، و{term "datatype"}[أنواع البيانات] التي يمكن أن تحتوي على {term "instance"}[مثيلات] من نفسها تُسمّى _{term "recursive datatype"}[أنواع البيانات العودية]_ (recursive datatypes).
+و{term "sum type"}[أنواع المجموع] العودية تُسمّى _{term "inductive datatype"}[أنواع البيانات الاستقرائية]_ (inductive datatypes)، لأنه يمكن استعمال {term "mathematical induction"}[الاستقراء الرياضي] لبرهنة عبارات عنها.
+وفي البرمجة، تُستهلك {term "inductive datatype"}[أنواع البيانات الاستقرائية] {term "pattern matching"}[بمطابقة الأنماط] و{term "recursive function"}[بالدوال العودية].
 
 :::paragraph
-Many of the built-in types are actually inductive datatypes in the standard library.
-For instance, {anchorName Bool}`Bool` is an inductive datatype:
+كثير من الأنواع المضمَّنة هي في الحقيقة {term "inductive datatype"}[أنواع بيانات استقرائية] في {term "standard library"}[المكتبة المعيارية].
+فمثلًا، {anchorName Bool}`Bool` {term "inductive datatype"}[نوع بيانات استقرائي]:
 
 ```anchor Bool
 inductive Bool where
@@ -45,27 +46,27 @@ inductive Bool where
   | true : Bool
 ```
 
-This definition has two main parts.
-The first line provides the name of the new type ({anchorName Bool}`Bool`), while the remaining lines each describe a constructor.
-As with constructors of structures, constructors of inductive datatypes are mere inert receivers of and containers for other data, rather than places to insert arbitrary initialization and validation code.
-Unlike structures, inductive datatypes may have multiple constructors.
-Here, there are two constructors, {anchorName Bool}`true` and {anchorName Bool}`false`, and neither takes any arguments.
-Just as a structure declaration places its names in a namespace named after the declared type, an inductive datatype places the names of its constructors in a namespace.
-In the Lean standard library, {anchorName BoolNames}`true` and {anchorName BoolNames}`false` are re-exported from this namespace so that they can be written alone, rather than as {anchorName BoolNames}`Bool.true` and {anchorName BoolNames}`Bool.false`, respectively.
+لهذا {term "definition"}[التعريف] جزءان رئيسيان.
+يعطي السطر الأول اسم {term "type"}[النوع] الجديد ({anchorName Bool}`Bool`)، بينما يصف كلٌّ من الأسطر الباقية {term "constructor"}[مُنشئًا].
+وكما في {term "constructor"}[مُنشئات] {term "structure"}[البنى]، فإن {term "constructor"}[مُنشئات] {term "inductive datatype"}[أنواع البيانات الاستقرائية] مجرّد مستقبِلات خاملة لبيانات أخرى وحاويات لها، لا أماكن لإدراج شفرة {term "initialization"}[تمهيد] و{term "validation"}[تحقّق] اعتباطية.
+وعلى خلاف {term "structure"}[البنى]، قد يكون {term "inductive datatype"}[لأنواع البيانات الاستقرائية] عدّة {term "constructor"}[مُنشئات].
+وهنا يوجد {term "constructor"}[مُنشئان]، {anchorName Bool}`true` و {anchorName Bool}`false`، ولا يأخذ أيٌّ منهما أي {term "argument"}[وسيط].
+وكما يضع {term "declaration"}[تصريح] {term "structure"}[البنية] أسماءه في {term "namespace"}[فضاء أسماء] يحمل اسم {term "type"}[النوع] المصرَّح به، يضع {term "inductive datatype"}[نوع البيانات الاستقرائي] أسماء {term "constructor"}[مُنشئاته] في {term "namespace"}[فضاء أسماء].
+وفي {term "standard library"}[المكتبة المعيارية] لـ Lean، {term "re-export"}[يُعاد تصدير] {anchorName BoolNames}`true` و {anchorName BoolNames}`false` من {term "namespace"}[فضاء الأسماء] هذا حتى يمكن كتابتهما وحدهما، بدلًا من {anchorName BoolNames}`Bool.true` و {anchorName BoolNames}`Bool.false` على الترتيب.
 :::
 
 :::paragraph
-From a data modeling perspective, inductive datatypes are used in many of the same contexts where a sealed abstract class might be used in other languages.
-In languages like C# or Java, one might write a similar definition of {anchorName Bool}`Bool`:
+ومن منظور {term "data modeling"}[نمذجة البيانات]، تُستعمل {term "inductive datatype"}[أنواع البيانات الاستقرائية] في كثير من السياقات نفسها التي قد يُستعمل فيها {term "sealed class"}[صنف مجرد مختوم] في لغات أخرى.
+ففي لغات مثل C# أو Java، قد يكتب المرء {term "definition"}[تعريفًا] مشابهًا لـ {anchorName Bool}`Bool`:
 ```CSharp
 abstract class Bool {}
 class True : Bool {}
 class False : Bool {}
 ```
-However, the specifics of these representations are fairly different. In particular, each non-abstract class creates both a new type and new ways of allocating data. In the object-oriented example, {CSharp}`True` and {CSharp}`False` are both types that are more specific than {CSharp}`Bool`, while the Lean definition introduces only the new type {anchorName Bool}`Bool`.
+غير أن تفاصيل هذين {term "representation"}[التمثيلين] مختلفة إلى حدّ بعيد. وعلى وجه الخصوص، ينشئ كل {term "class (OOP)"}[صنف] غير مجرد {term "type"}[نوعًا] جديدًا وطرقًا جديدة {term "memory allocation"}[لحجز] البيانات معًا. وفي المثال {term "object-oriented programming"}[الكائني التوجه]، كلٌّ من {CSharp}`True` و {CSharp}`False` {term "type"}[نوعٌ] أكثر تخصيصًا من {CSharp}`Bool`، بينما لا يُدخل {term "definition"}[تعريف] Lean إلا {term "type"}[النوع] الجديد {anchorName Bool}`Bool`.
 :::
 
-The type {anchorName Nat}`Nat` of non-negative integers is an inductive datatype:
+{term "type"}[النوع] {anchorName Nat}`Nat` {term "integer"}[للأعداد الصحيحة] غير السالبة {term "inductive datatype"}[نوع بيانات استقرائي]:
 
 ```anchor Nat
 inductive Nat where
@@ -73,19 +74,19 @@ inductive Nat where
   | succ (n : Nat) : Nat
 ```
 
-Here, {anchorName NatNames}`zero` represents 0, while {anchorName NatNames}`succ` represents the successor of some other number.
-The {anchorName Nat}`Nat` mentioned in {anchorName NatNames}`succ`'s declaration is the very type {anchorName Nat}`Nat` that is in the process of being defined.
-_Successor_ means “one greater than”, so the successor of five is six and the successor of 32,185 is 32,186.
-Using this definition, {anchorEvalStep four 1}`4` is represented as {anchorEvalStep four 0}`Nat.succ (Nat.succ (Nat.succ (Nat.succ Nat.zero)))`.
-This definition is almost like the definition of {anchorName even}`Bool` with slightly different names.
-The only real difference is that {anchorName NatNames}`succ` is followed by {anchorTerm Nat}`(n : Nat)`, which specifies that the constructor {anchorName NatNames}`succ` takes an argument of type {anchorName Nat}`Nat` which happens to be named {anchorName Nat}`n`.
-The names {anchorName NatNames}`zero` and {anchorName NatNames}`succ` are in a namespace named after their type, so they must be referred to as {anchorName NatNames}`Nat.zero` and {anchorName NatNames}`Nat.succ`, respectively.
+هنا يمثّل {anchorName NatNames}`zero` العدد 0، بينما يمثّل {anchorName NatNames}`succ` {term "successor"}[تالي] عدد آخر ما.
+و {anchorName Nat}`Nat` المذكور في {term "declaration"}[تصريح] {anchorName NatNames}`succ` هو {term "type"}[النوع] {anchorName Nat}`Nat` نفسه الذي يجري تعريفه.
+و_{term "successor"}[التالي]_ (successor) يعني «أكبر بواحد»، فتالي خمسة هو ستة، وتالي 32,185 هو 32,186.
+وباستعمال هذا {term "definition"}[التعريف]، يُمثَّل {anchorEvalStep four 1}`4` بالشكل {anchorEvalStep four 0}`Nat.succ (Nat.succ (Nat.succ (Nat.succ Nat.zero)))`.
+وهذا {term "definition"}[التعريف] يشبه كثيرًا تعريف {anchorName even}`Bool` مع أسماء مختلفة قليلًا.
+والفرق الحقيقي الوحيد أن {anchorName NatNames}`succ` يتبعه {anchorTerm Nat}`(n : Nat)`، الذي يحدّد أن {term "constructor"}[المُنشئ] {anchorName NatNames}`succ` يأخذ {term "argument"}[وسيطًا] من {term "type"}[النوع] {anchorName Nat}`Nat` اسمه {anchorName Nat}`n`.
+والاسمان {anchorName NatNames}`zero` و {anchorName NatNames}`succ` موجودان في {term "namespace"}[فضاء أسماء] يحمل اسم نوعهما، لذا يجب الإشارة إليهما بـ {anchorName NatNames}`Nat.zero` و {anchorName NatNames}`Nat.succ` على الترتيب.
 
-Argument names, such as {anchorName Nat}`n`, may occur in Lean's error messages and in feedback provided when writing mathematical proofs.
-Lean also has an optional syntax for providing arguments by name.
-Generally, however, the choice of argument name is less important than the choice of a structure field name, as it does not form as large a part of the API.
+وقد تظهر أسماء {term "argument"}[الوسائط]، مثل {anchorName Nat}`n`، في {term "error message"}[رسائل الخطأ] في Lean وفي {term "feedback"}[التغذية الراجعة] المقدَّمة عند كتابة {term "proof"}[البراهين] الرياضية.
+ولدى Lean أيضًا {term "syntax"}[صياغة] اختيارية لتمرير {term "argument"}[الوسائط] بأسمائها.
+لكن اختيار اسم {term "argument"}[الوسيط] عمومًا أقل أهمية من اختيار اسم {term "field"}[حقل] {term "structure"}[البنية]، لأنه لا يشكّل جزءًا كبيرًا من {term "API"}[واجهة برمجة التطبيقات].
 
-In C# or Java, {CSharp}`Nat` could be defined as follows:
+في C# أو Java، يمكن تعريف {CSharp}`Nat` كما يأتي:
 ```CSharp
 abstract class Nat {}
 class Zero : Nat {}
@@ -96,11 +97,11 @@ class Succ : Nat {
     }
 }
 ```
-Just as in the {anchorName Bool}`Bool` example above, this defines more types than the Lean equivalent.
-Additionally, this example highlights how Lean datatype constructors are much more like subclasses of an abstract class than they are like constructors in C# or Java, as the constructor shown here contains initialization code to be executed.
+وكما في مثال {anchorName Bool}`Bool` أعلاه، يعرّف هذا {term "type"}[أنواعًا] أكثر مما يعرّفه مكافئه في Lean.
+ويبيّن هذا المثال أيضًا أن {term "constructor"}[مُنشئات] {term "datatype"}[أنواع البيانات] في Lean أشبه بكثير {term "subclass"}[بالأصناف الفرعية] {term "abstract class"}[لصنف مجرد] منها {term "constructor"}[بالمُنشئات] في C# أو Java، لأن {term "constructor"}[المُنشئ] المعروض هنا يحتوي على شفرة {term "initialization"}[تمهيد] يجب تنفيذها.
 
-Sum types are also similar to using a string tag to encode discriminated unions in TypeScript.
-In TypeScript, {typescript}`Nat` could be defined as follows:
+وتشبه {term "sum type"}[أنواع المجموع] أيضًا استعمال {term "tag"}[وسم] من نوع {term "string"}[سلسلة نصية] لترميز {term "discriminated union"}[الاتحادات المتقطّعة] في TypeScript.
+في TypeScript، يمكن تعريف {typescript}`Nat` كما يأتي:
 ```typescript
 interface Zero {
     tag: "zero";
@@ -113,19 +114,20 @@ interface Succ {
 
 type Nat = Zero | Succ;
 ```
-Just like C# and Java, this encoding ends up with more types than in Lean, because {typescript}`Zero` and {typescript}`Succ` are each a type on their own.
-It also illustrates that Lean constructors correspond to objects in JavaScript or TypeScript that include a tag that identifies the contents.
+وكما في C# و Java، ينتهي هذا الترميز إلى {term "type"}[أنواع] أكثر مما في Lean، لأن كلًّا من {typescript}`Zero` و {typescript}`Succ` {term "type"}[نوع] قائم بذاته.
+ويبيّن أيضًا أن {term "constructor"}[مُنشئات] Lean تقابل في JavaScript أو TypeScript {term "object (OOP)"}[كائنات] تتضمّن {term "tag"}[وسمًا] يحدّد محتواها.
 
-# Pattern Matching
+# مطابقة الأنماط
 %%%
 tag := "pattern-matching"
+file := "pattern-matching"
 %%%
 
-In many languages, these kinds of data are consumed by first using an instance-of operator to check which subclass has been received and then reading the values of the fields that are available in the given subclass.
-The instance-of check determines which code to run, ensuring that the data needed by this code is available, while the fields themselves provide the data.
-In Lean, both of these purposes are simultaneously served by _pattern matching_.
+في لغات كثيرة، تُستهلك هذه الأنواع من البيانات باستعمال {term "operator"}[مؤثِّر] instance-of أولًا للتحقّق من {term "subclass"}[الصنف الفرعي] الذي ورد، ثم بقراءة {term "value"}[قيم] {term "field"}[الحقول] المتاحة في ذلك {term "subclass"}[الصنف الفرعي].
+ففحص instance-of يحدّد الشفرة التي ستُنفَّذ، فيضمن توافر البيانات التي تحتاجها هذه الشفرة، بينما توفّر {term "field"}[الحقول] نفسها البيانات.
+وفي Lean، تتحقّق هاتان الغايتان معًا _{term "pattern matching"}[بمطابقة الأنماط]_ (pattern matching).
 
-An example of a function that uses pattern matching is {anchorName isZero}`isZero`, which is a function that returns {anchorName isZero}`true` when its argument is {anchorName isZero}`Nat.zero`, or false otherwise.
+ومن أمثلة {term "function"}[الدوال] التي تستعمل {term "pattern matching"}[مطابقة الأنماط] {anchorName isZero}`isZero`، وهي {term "function"}[دالة] تُرجع {anchorName isZero}`true` حين يكون {term "argument"}[وسيطها] {anchorName isZero}`Nat.zero`، وتُرجع false في غير ذلك.
 
 ```anchor isZero
 def isZero (n : Nat) : Bool :=
@@ -134,12 +136,12 @@ def isZero (n : Nat) : Bool :=
   | Nat.succ k => false
 ```
 
-The {kw}`match` expression is provided the function's argument {anchorName isZero}`n` for destructuring.
-If {anchorName isZero}`n` was constructed by {anchorName isZero}`Nat.zero`, then the first branch of the pattern match is taken, and the result is {anchorName isZero}`true`.
-If {anchorName isZero}`n` was constructed by {anchorName isZero}`Nat.succ`, then the second branch is taken, and the result is {anchorName isZero}`false`.
+يُعطى {term "expression"}[تعبير] {kw}`match` {term "argument"}[وسيطَ] {term "function"}[الدالة] {anchorName isZero}`n` {term "destructuring"}[لتفكيكه].
+فإن كان {anchorName isZero}`n` قد بُني بـ {anchorName isZero}`Nat.zero`، يُؤخذ {term "branch"}[الفرع] الأول من مطابقة {term "pattern"}[النمط]، وتكون النتيجة {anchorName isZero}`true`.
+وإن كان {anchorName isZero}`n` قد بُني بـ {anchorName isZero}`Nat.succ`، يُؤخذ {term "branch"}[الفرع] الثاني، وتكون النتيجة {anchorName isZero}`false`.
 
 :::paragraph
-Step-by-step, evaluation of {anchorEvalStep isZeroZeroSteps 0}`isZero Nat.zero` proceeds as follows:
+يجري {term "evaluation"}[تقييم] {anchorEvalStep isZeroZeroSteps 0}`isZero Nat.zero` خطوةً خطوة كما يأتي:
 
 ```anchorEvalSteps  isZeroZeroSteps
 isZero Nat.zero
@@ -153,7 +155,7 @@ true
 :::
 
 :::paragraph
-Evaluation of {anchorEvalStep isZeroFiveSteps 0}`isZero 5` proceeds similarly:
+ويجري {term "evaluation"}[تقييم] {anchorEvalStep isZeroFiveSteps 0}`isZero 5` بالطريقة نفسها:
 
 ```anchorEvalSteps  isZeroFiveSteps
 isZero 5
@@ -168,14 +170,14 @@ false
 ```
 :::
 
-The {anchorName isZero}`k` in the second branch of the pattern in {anchorName isZero}`isZero` is not decorative.
-It makes the {anchorName isZero}`Nat` that is the argument to {anchorName isZero}`Nat.succ` visible, with the provided name.
-That smaller number can then be used to compute the final result of the expression.
+ليس {anchorName isZero}`k` في {term "branch"}[الفرع] الثاني من {term "pattern"}[النمط] في {anchorName isZero}`isZero` للزينة.
+فهو يجعل الـ {anchorName isZero}`Nat` الذي هو {term "argument"}[وسيط] {anchorName isZero}`Nat.succ` مرئيًا، بالاسم المعطى.
+ويمكن بعد ذلك استعمال هذا العدد الأصغر لحساب النتيجة النهائية {term "expression"}[للتعبير].
 
 
 :::paragraph
-Just as the successor of some number $`n` is one greater than $`n` (that is, $`n + 1`), the predecessor of a number is one less than it.
-If {anchorName pred}`pred` is a function that finds the predecessor of a {anchorName pred}`Nat`, then it should be the case that the following examples find the expected result:
+وكما أن {term "successor"}[تالي] عدد ما $`n` أكبر من $`n` بواحد (أي $`n + 1`)، فإن {term "predecessor"}[سابق] العدد أصغر منه بواحد.
+فإن كانت {anchorName pred}`pred` {term "function"}[دالة] تجد {term "predecessor"}[سابق] عدد من النوع {anchorName pred}`Nat`، فينبغي أن تعطي الأمثلة الآتية النتيجة المتوقَّعة:
 
 ```anchor  predFive
 #eval pred 5
@@ -195,8 +197,8 @@ If {anchorName pred}`pred` is a function that finds the predecessor of a {anchor
 :::
 
 :::paragraph
-Because {anchorName Nat}`Nat` cannot represent negative numbers, {anchorName NatNames}`Nat.zero` is a bit of a conundrum.
-Usually, when working with {anchorName Nat}`Nat`, operators that would ordinarily produce a negative number are redefined to produce {anchorName NatNames}`zero` itself:
+ولأن {anchorName Nat}`Nat` لا يستطيع تمثيل الأعداد السالبة، فإن {anchorName NatNames}`Nat.zero` يطرح معضلة صغيرة.
+وعادةً، عند العمل مع {anchorName Nat}`Nat`، يُعاد تعريف {term "operator"}[المؤثِّرات] التي كانت ستعطي في العادة عددًا سالبًا لتعطي {anchorName NatNames}`zero` نفسه:
 
 ```anchor predZero
 #eval pred 0
@@ -207,10 +209,10 @@ Usually, when working with {anchorName Nat}`Nat`, operators that would ordinaril
 :::
 
 
-To find the predecessor of a {anchorName pred}`Nat`, the first step is to check which constructor was used to create it.
-If it was {anchorName pred}`Nat.zero`, then the result is {anchorName pred}`Nat.zero`.
-If it was {anchorName pred}`Nat.succ`, then the name {anchorName pred}`k` is used to refer to the {anchorName plus}`Nat` underneath it.
-And this {anchorName pred}`Nat` is the desired predecessor, so the result of the {anchorName pred}`Nat.succ` branch is {anchorName pred}`k`.
+لإيجاد {term "predecessor"}[سابق] عدد من النوع {anchorName pred}`Nat`، تكون الخطوة الأولى التحقّق من {term "constructor"}[المُنشئ] الذي استُعمل لإنشائه.
+فإن كان {anchorName pred}`Nat.zero`، فالنتيجة {anchorName pred}`Nat.zero`.
+وإن كان {anchorName pred}`Nat.succ`، فيُستعمل الاسم {anchorName pred}`k` للإشارة إلى الـ {anchorName plus}`Nat` الذي تحته.
+وهذا الـ {anchorName pred}`Nat` هو {term "predecessor"}[السابق] المطلوب، لذا تكون نتيجة {term "branch"}[الفرع] {anchorName pred}`Nat.succ` هي {anchorName pred}`k`.
 
 ```anchor pred
 def pred (n : Nat) : Nat :=
@@ -220,7 +222,7 @@ def pred (n : Nat) : Nat :=
 ```
 
 :::paragraph
-Applying this function to {anchorTerm predFiveSteps}`5` yields the following steps:
+تطبيق هذه {term "function"}[الدالة] على {anchorTerm predFiveSteps}`5` يعطي الخطوات الآتية:
 
 ```anchorEvalSteps  predFiveSteps
 pred 5
@@ -236,8 +238,8 @@ match Nat.succ 4 with
 :::
 
 :::paragraph
-Pattern matching can be used with structures as well as with sum types.
-For instance, a function that extracts the third dimension from a {anchorName depth}`Point3D` can be written as follows:
+يمكن استعمال {term "pattern matching"}[مطابقة الأنماط] مع {term "structure"}[البنى] كما مع {term "sum type"}[أنواع المجموع].
+فمثلًا، يمكن كتابة {term "function"}[دالة] تستخرج البُعد الثالث من {anchorName depth}`Point3D` كما يأتي:
 
 ```anchor depth
 def depth (p : Point3D) : Float :=
@@ -245,26 +247,27 @@ def depth (p : Point3D) : Float :=
   | { x:= h, y := w, z := d } => d
 ```
 
-In this case, it would have been much simpler to just use the {anchorName fragments}`Point3D.z` accessor, but structure patterns are occasionally the simplest way to write a function.
+في هذه الحالة، كان استعمال {term "accessor function"}[دالة الوصول] {anchorName fragments}`Point3D.z` أبسط بكثير، لكن {term "pattern"}[أنماط] {term "structure"}[البنى] تكون أحيانًا أبسط طريقة لكتابة {term "function"}[دالة].
 :::
 
-# Recursive Functions
+# الدوال العودية
 %%%
 tag := "recursive-functions"
+file := "recursive-functions"
 %%%
 
-Definitions that refer to the name being defined are called _recursive definitions_.
-Inductive datatypes are allowed to be recursive; indeed, {anchorName Nat}`Nat` is an example of such a datatype because {anchorName Nat}`succ` demands another {anchorName Nat}`Nat`.
-Recursive datatypes can represent arbitrarily large data, limited only by technical factors like available memory.
-Just as it would be impossible to write down one constructor for each natural number in the datatype definition, it is also impossible to write down a pattern match case for each possibility.
+{term "definition"}[التعريفات] التي تشير إلى الاسم الذي يجري تعريفه تُسمّى _{term "recursive definition"}[التعريفات العودية]_ (recursive definitions).
+ويُسمح {term "inductive datatype"}[لأنواع البيانات الاستقرائية] بأن تكون عودية؛ بل إن {anchorName Nat}`Nat` مثال على نوع بيانات كهذا لأن {anchorName Nat}`succ` يتطلّب {anchorName Nat}`Nat` آخر.
+ويمكن {term "recursive datatype"}[لأنواع البيانات العودية] أن تمثّل بيانات كبيرة كِبَرًا اعتباطيًا، لا يحدّها إلا عوامل تقنية مثل {term "memory"}[الذاكرة] المتاحة.
+وكما يستحيل كتابة {term "constructor"}[مُنشئ] لكل {term "natural numbers"}[عدد طبيعي] في تعريف {term "datatype"}[نوع البيانات]، يستحيل أيضًا كتابة حالة مطابقة {term "pattern"}[نمط] لكل احتمال.
 
 :::paragraph
-Recursive datatypes are nicely complemented by recursive functions.
-A simple recursive function over {anchorName even}`Nat` checks whether its argument is even.
-In this case, {anchorName even}`Nat.zero` is even.
-Non-recursive branches of the code like this one are called _base cases_.
-The successor of an odd number is even, and the successor of an even number is odd.
-This means that a number built with {anchorName even}`Nat.succ` is even if and only if its argument is not even.
+وتكمّل {term "recursive function"}[الدوالُّ العودية] {term "recursive datatype"}[أنواعَ البيانات العودية] تكميلًا حسنًا.
+ومن {term "recursive function"}[الدوال العودية] البسيطة على {anchorName even}`Nat` دالة تتحقّق مما إذا كان {term "argument"}[وسيطها] {term "even number"}[زوجيًا].
+في هذه الحالة، {anchorName even}`Nat.zero` زوجي.
+وتُسمّى {term "branch"}[فروع] الشفرة غير العودية مثل هذا الفرع _{term "base case"}[الحالات القاعدية]_ (base cases).
+و{term "successor"}[تالي] {term "odd number"}[العدد الفردي] زوجي، وتالي {term "even number"}[العدد الزوجي] فردي.
+وهذا يعني أن العدد المبني بـ {anchorName even}`Nat.succ` زوجي إذا وفقط إذا كان {term "argument"}[وسيطه] غير زوجي.
 
 ```anchor even
 def even (n : Nat) : Bool :=
@@ -276,16 +279,16 @@ def even (n : Nat) : Bool :=
 :::
 
 
-This pattern of thought is typical for writing recursive functions on {anchorName even}`Nat`.
-First, identify what to do for {anchorName even}`Nat.zero`.
-Then, determine how to transform a result for an arbitrary {anchorName even}`Nat` into a result for its successor, and apply this transformation to the result of the recursive call.
-This pattern is called _structural recursion_.
+وهذا النمط من التفكير معتاد في كتابة {term "recursive function"}[الدوال العودية] على {anchorName even}`Nat`.
+أولًا، حدِّد ما يجب فعله مع {anchorName even}`Nat.zero`.
+ثم حدِّد كيف تحوّل نتيجةً لعدد {anchorName even}`Nat` اعتباطي إلى نتيجة {term "successor"}[لتاليه]، وطبِّق هذا التحويل على نتيجة {term "recursive call"}[الاستدعاء العودي].
+ويُسمّى هذا النمط _{term "structural recursion"}[العودية البنيوية]_ (structural recursion).
 
 :::paragraph
-Unlike many languages, Lean ensures by default that every recursive function will eventually reach a base case.
-From a programming perspective, this rules out accidental infinite loops.
-But this feature is especially important when proving theorems, where infinite loops cause major difficulties.
-A consequence of this is that Lean will not accept a version of {anchorName even}`even` that attempts to invoke itself recursively on the original number:
+وعلى خلاف لغات كثيرة، يضمن Lean افتراضيًا أن كل {term "recursive function"}[دالة عودية] ستصل في النهاية إلى {term "base case"}[حالة قاعدية].
+ومن منظور البرمجة، يمنع هذا {term "infinite loop"}[الحلقات اللانهائية] العرضية.
+لكن هذه الميزة مهمة خصوصًا عند {term "proof"}[برهنة] {term "theorem"}[المبرهنات]، إذ تسبّب {term "infinite loop"}[الحلقات اللانهائية] صعوبات كبيرة.
+ومن نتائج ذلك أن Lean لن يقبل نسخة من {anchorName even}`even` تحاول استدعاء نفسها عوديًا على العدد الأصلي:
 
 ```anchor evenLoops
 def evenLoops (n : Nat) : Bool :=
@@ -293,7 +296,7 @@ def evenLoops (n : Nat) : Bool :=
   | Nat.zero => true
   | Nat.succ k => not (evenLoops n)
 ```
-The important part of the error message is that Lean could not determine that the recursive function always reaches a base case (because it doesn't).
+والجزء المهم من {term "error message"}[رسالة الخطأ] أن Lean لم يستطع التحقّق من أن {term "recursive function"}[الدالة العودية] تصل دائمًا إلى {term "base case"}[حالة قاعدية] (لأنها لا تصل).
 
 ```anchorError evenLoops
 fail to show termination for
@@ -310,9 +313,9 @@ well-founded recursion cannot be used, `evenLoops` does not take any (non-fixed)
 :::
 
 :::paragraph
-Even though addition takes two arguments, only one of them needs to be inspected.
-To add zero to a number $`n`, just return $`n`.
-To add the successor of $`k` to $`n`, take the successor of the result of adding $`k` to $`n`.
+ومع أن {term "addition"}[الجمع] يأخذ {term "argument"}[وسيطين]، فلا يلزم فحص إلا أحدهما.
+لجمع الصفر إلى عدد $`n`، يكفي إرجاع $`n`.
+ولجمع {term "successor"}[تالي] $`k` إلى $`n`، خذ تالي نتيجة جمع $`k` إلى $`n`.
 
 ```anchor plus
 def plus (n : Nat) (k : Nat) : Nat :=
@@ -324,8 +327,8 @@ def plus (n : Nat) (k : Nat) : Nat :=
 :::
 
 :::paragraph
-In the definition of {anchorName plus}`plus`, the name {anchorName plus}`k'` is chosen to indicate that it is connected to, but not identical with, the argument {anchorName plus}`k`.
-For instance, walking through the evaluation of {anchorEvalStep plusThreeTwo 0}`plus 3 2` yields the following steps:
+في تعريف {anchorName plus}`plus`، اختير الاسم {anchorName plus}`k'` للدلالة على أنه مرتبط {term "argument"}[بالوسيط] {anchorName plus}`k` لكنه ليس مطابقًا له.
+فمثلًا، تتبّع {term "evaluation"}[تقييم] {anchorEvalStep plusThreeTwo 0}`plus 3 2` يعطي الخطوات الآتية:
 
 ```anchorEvalSteps  plusThreeTwo
 plus 3 2
@@ -355,8 +358,8 @@ Nat.succ (Nat.succ 3)
 :::
 
 :::paragraph
-One way to think about addition is that $`n + k` applies {anchorName times}`Nat.succ` $`k` times to $`n`.
-Similarly, multiplication $`n × k` adds $`n` to itself $`k` times and subtraction $`n - k` takes $`n`'s predecessor $`k` times.
+إحدى طرق التفكير في {term "addition"}[الجمع] أن $`n + k` يطبّق {anchorName times}`Nat.succ` على $`n` عدد $`k` من المرات.
+وبالمثل، يجمع {term "multiplication"}[الضرب] $`n × k` العدد $`n` إلى نفسه $`k` مرة، ويأخذ {term "subtraction"}[الطرح] $`n - k` {term "predecessor"}[سابق] $`n` عدد $`k` من المرات.
 
 ```anchor times
 def times (n : Nat) (k : Nat) : Nat :=
@@ -375,10 +378,10 @@ def minus (n : Nat) (k : Nat) : Nat :=
 :::
 
 :::paragraph
-Not every function can be easily written using structural recursion.
-The understanding of addition as iterated {anchorName plus}`Nat.succ`, multiplication as iterated addition, and subtraction as iterated predecessor suggests an implementation of division as iterated subtraction.
-In this case, if the numerator is less than the divisor, the result is zero.
-Otherwise, the result is the successor of dividing the numerator minus the divisor by the divisor.
+ليست كل {term "function"}[دالة] سهلة الكتابة {term "structural recursion"}[بالعودية البنيوية].
+وفهم {term "addition"}[الجمع] على أنه تطبيق متكرّر لـ {anchorName plus}`Nat.succ`، و{term "multiplication"}[الضرب] على أنه جمع متكرّر، و{term "subtraction"}[الطرح] على أنه أخذ {term "predecessor"}[السابق] تكرارًا، يوحي {term "implementation"}[بتنفيذ] {term "division"}[القسمة] على أنها طرح متكرّر.
+في هذه الحالة، إن كان {term "numerator"}[البسط] أصغر من {term "divisor"}[المقسوم عليه]، فالنتيجة صفر.
+وإلا، فالنتيجة هي {term "successor"}[تالي] ناتج قسمة (البسط ناقص المقسوم عليه) على المقسوم عليه.
 
 ```anchor div
 def div (n : Nat) (k : Nat) : Nat :=
@@ -389,10 +392,10 @@ def div (n : Nat) (k : Nat) : Nat :=
 :::
 
 :::paragraph
-As long as the second argument is not {anchorTerm div}`0`, this program terminates, as it always makes progress towards the base case.
-However, it is not structurally recursive, because it doesn't follow the pattern of finding a result for zero and transforming a result for a smaller {anchorName div}`Nat` into a result for its successor.
-In particular, the recursive invocation of the function is applied to the result of another function call, rather than to an input constructor's argument.
-Thus, Lean rejects it with the following message:
+ما دام {term "argument"}[الوسيط] الثاني ليس {anchorTerm div}`0`، فإن هذا {term "program"}[البرنامج] ينتهي، لأنه يتقدّم دائمًا نحو {term "base case"}[الحالة القاعدية].
+لكنه ليس عوديًا بنيويًا، لأنه لا يتبع نمط إيجاد نتيجة للصفر وتحويل نتيجة لعدد {anchorName div}`Nat` أصغر إلى نتيجة لتاليه.
+وعلى وجه الخصوص، يُطبَّق {term "recursive call"}[الاستدعاء العودي] {term "function"}[للدالة] على نتيجة {term "function call"}[استدعاء دالة] آخر، لا على {term "argument"}[وسيط] {term "constructor"}[مُنشئ] في {term "input"}[المُدخَل].
+لذلك يرفضه Lean بالرسالة الآتية:
 
 ```anchorError div
 fail to show termination for
@@ -415,6 +418,6 @@ h✝ : ¬n < k
 ⊢ n - k < n
 ```
 
-This message means that {anchorName div}`div` requires a manual proof of termination.
-This topic is explored in {ref "division-as-iterated-subtraction"}[the final chapter].
+تعني هذه الرسالة أن {anchorName div}`div` يتطلّب {term "proof"}[برهانًا] يدويًا على {term "termination"}[الإنهاء].
+ويُتناول هذا الموضوع في {ref "division-as-iterated-subtraction"}[الفصل الأخير].
 :::
