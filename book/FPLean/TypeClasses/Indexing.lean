@@ -12,13 +12,13 @@ set_option verso.exampleModule "Examples.Classes"
 
 set_option pp.rawOnError true
 
-#doc (Manual) "المصفوفات والفهرسة" =>
+#doc (Manual) "{term \"array\"}[المصفوفات] و{term \"indexing\"}[الفهرسة]" =>
 
 
 يصف {ref "props-proofs-indexing"}[الفاصل] كيفية استعمال ترميز {term "indexing"}[الفهرسة] للبحث عن عناصر في قائمة بحسب موضعها.
 وهذه الصياغة تحكمها أيضًا {term "type class"}[فئة أنواع]، ويمكن استعمالها مع أنواع مختلفة متنوّعة.
 
-# المصفوفات
+# {term "array"}[المصفوفات]
 %%%
 tag := "array-indexing"
 file := "array-indexing"
@@ -139,7 +139,7 @@ def NonEmptyList.get (xs : NonEmptyList α)
 وهذا يتطلّب تقنيات للعمل مع البراهين والقضايا تُوصف لاحقًا في هذا الكتاب.
 
 
-# التحميل الزائد للفهرسة
+# {term "overloading"}[التحميل الزائد] {term "indexing"}[للفهرسة]
 %%%
 tag := "overloading-indexing"
 file := "overloading-indexing"

@@ -21,7 +21,7 @@ set_option verso.exampleModule "Examples.Classes"
 
 set_option pp.rawOnError true
 
-#doc (Manual) "التحميل الزائد وفئات الأنواع" =>
+#doc (Manual) "{term \"overloading\"}[التحميل الزائد] و{term \"type class\"}[فئات الأنواع]" =>
 %%%
 tag := "type-classes"
 file := "type-classes"

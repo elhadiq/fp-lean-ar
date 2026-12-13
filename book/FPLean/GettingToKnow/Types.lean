@@ -13,7 +13,7 @@ set_option verso.exampleProject "../examples"
 set_option verso.exampleModule "Examples.Intro"
 
 
-#doc (Manual) "الأنواع" =>
+#doc (Manual) "{term \"type\"}[الأنواع]" =>
 %%%
 tag := "getting-to-know-types"
 file := "getting-to-know-types"

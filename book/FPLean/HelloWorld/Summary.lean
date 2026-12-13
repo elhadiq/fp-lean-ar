@@ -19,7 +19,7 @@ tag := "hello-world-summary"
 file := "hello-world-summary"
 %%%
 
-# التقييم مقابل التنفيذ
+# {term "evaluation"}[التقييم] مقابل {term "execution"}[التنفيذ]
 %%%
 tag := none
 %%%
@@ -62,7 +62,7 @@ tag := none
 ثم يحلّ هذا الاسم الفريد محلّ الموضع الأصلي للإجراء المتداخل.
 
 
-# ترجمة البرامج وتشغيلها
+# {term "compilation"}[ترجمة] {term "program"}[البرامج] وتشغيلها
 %%%
 tag := none
 %%%
@@ -76,7 +76,7 @@ tag := none
 وإعدادات حزمة Lake {term "domain-specific language"}[لغة خاصة بمجال] أخرى.
 استعمل {lit}`lake build` لبناء مشروع.
 
-# الجزئية
+# {term "partiality"}[الجزئية]
 %%%
 tag := none
 %%%

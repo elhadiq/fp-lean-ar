@@ -15,7 +15,7 @@ set_option verso.exampleProject "../examples"
 
 set_option verso.exampleModule "Examples.Intro"
 
-#doc (Manual) "تقييم التعابير" =>
+#doc (Manual) "{term \"evaluation\"}[تقييم] {term \"expression\"}[التعابير]" =>
 %%%
 tag := "evaluating"
 file := "evaluating"

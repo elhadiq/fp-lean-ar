@@ -35,7 +35,7 @@ file := "step-by-step"
 ```
 :::
 
-# الدخل والخرج القياسيان
+# {term "standard input"}[الدخل] و{term "standard output"}[الخرج القياسيان]
 %%%
 tag := "stdio"
 file := "stdio"

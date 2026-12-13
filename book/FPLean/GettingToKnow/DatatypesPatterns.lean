@@ -14,7 +14,7 @@ example_module Examples.Intro
 set_option verso.exampleProject "../examples"
 set_option verso.exampleModule "Examples.Intro"
 
-#doc (Manual) "أنواع البيانات والأنماط" =>
+#doc (Manual) "{term \"datatype\"}[أنواع البيانات] و{term \"pattern\"}[الأنماط]" =>
 %%%
 tag := "datatypes-and-patterns"
 file := "datatypes-and-patterns"
@@ -117,7 +117,7 @@ type Nat = Zero | Succ;
 وكما في C# و Java، ينتهي هذا الترميز إلى {term "type"}[أنواع] أكثر مما في Lean، لأن كلًّا من {typescript}`Zero` و {typescript}`Succ` {term "type"}[نوع] قائم بذاته.
 ويبيّن أيضًا أن {term "constructor"}[مُنشئات] Lean تقابل في JavaScript أو TypeScript {term "object (OOP)"}[كائنات] تتضمّن {term "tag"}[وسمًا] يحدّد محتواها.
 
-# مطابقة الأنماط
+# {term "pattern matching"}[مطابقة الأنماط]
 %%%
 tag := "pattern-matching"
 file := "pattern-matching"
@@ -250,7 +250,7 @@ def depth (p : Point3D) : Float :=
 في هذه الحالة، كان استعمال {term "accessor function"}[دالة الوصول] {anchorName fragments}`Point3D.z` أبسط بكثير، لكن {term "pattern"}[أنماط] {term "structure"}[البنى] تكون أحيانًا أبسط طريقة لكتابة {term "function"}[دالة].
 :::
 
-# الدوال العودية
+# {term "recursive function"}[الدوال العودية]
 %%%
 tag := "recursive-functions"
 file := "recursive-functions"

@@ -13,7 +13,7 @@ set_option verso.exampleProject "../examples"
 
 set_option verso.exampleModule "Examples.Intro"
 
-#doc (Manual) "تعدد الأشكال" =>
+#doc (Manual) "{term \"polymorphism\"}[تعدد الأشكال]" =>
 %%%
 tag := "polymorphism"
 file := "polymorphism"
@@ -181,7 +181,7 @@ def posOrNegThree (s : Sign) :
 
 :::
 
-# القوائم المترابطة
+# {term "linked list"}[القوائم المترابطة]
 %%%
 tag := "linked-lists"
 file := "linked-lists"
@@ -281,7 +281,7 @@ def length (α : Type) (xs : List α) : Nat :=
 
 :::
 
-# الوسائط الضمنية
+# {term "implicit argument"}[الوسائط الضمنية]
 %%%
 tag := "implicit-parameters"
 file := "implicit-parameters"

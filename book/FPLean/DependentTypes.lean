@@ -17,7 +17,7 @@ open FPLean
 set_option verso.exampleProject "../examples"
 set_option verso.exampleModule "Examples.DependentTypes"
 
-#doc (Manual) "البرمجة بالأنواع المعتمدة" =>
+#doc (Manual) "البرمجة {term \"dependent type\"}[بالأنواع المعتمدة]" =>
 %%%
 tag := "dependent-types"
 file := "dependent-types"

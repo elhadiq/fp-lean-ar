@@ -19,7 +19,7 @@ open FPLean
 set_option verso.exampleProject "../examples"
 set_option verso.exampleModule "Examples.Monads"
 
-#doc (Manual) "محوِّلات المونادات" =>
+#doc (Manual) "{term \"monad transformer\"}[محوِّلات المونادات]" =>
 %%%
 file := "Monad-Transformers"
 %%%

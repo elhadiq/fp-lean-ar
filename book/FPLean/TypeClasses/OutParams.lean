@@ -12,7 +12,7 @@ set_option verso.exampleModule "Examples.Classes"
 
 set_option pp.rawOnError true
 
-#doc (Manual) "التحكم في البحث عن المثيلات" =>
+#doc (Manual) "التحكم في {term \"instance search\"}[البحث عن المثيلات]" =>
 %%%
 tag := "out-params"
 file := "out-params"
@@ -33,7 +33,7 @@ def addPosNat : Pos → Nat → Pos
 ```
 تسمح هذه {term "function"}[الدوال] بجمع الأعداد الطبيعية مع الأعداد الموجبة، لكن لا يمكن استعمالها مع {term "type class"}[فئة الأنواع] {moduleName}`Add`، التي تتوقّع أن يكون وسيطا {moduleName}`add` من النوع نفسه.
 
-# التحميلات الزائدة غير المتجانسة
+# {term "overloading"}[التحميلات الزائدة] {term "heterogeneous"}[غير المتجانسة]
 %%%
 tag := "heterogeneous-operators"
 file := "heterogeneous-operators"
@@ -111,7 +111,7 @@ Hint: Adding type annotations and supplying implicit arguments to functions can 
 لكن هذا الحل ليس مريحًا جدًا لمستعملي {term "library"}[مكتبة] الأعداد الموجبة.
 
 
-# معاملات الخرج
+# {term "output parameter"}[معاملات الخرج]
 %%%
 tag := "output-parameters"
 file := "output-parameters"
@@ -142,7 +142,7 @@ class HPlus (α : Type) (β : Type) (γ : outParam Type) where
 وعملية البحث عن مثيل، ربما عوديًا، تصبح في النهاية أقوى من مجرد {term "overloading"}[التحميل الزائد].
 فمعاملات الخرج يمكن أن تحدّد أنواعًا أخرى في البرنامج، والبحث عن المثيلات يستطيع تجميع مجموعة من المثيلات الأساسية في برنامج له هذا النوع.
 
-# المثيلات الافتراضية
+# {term "default instance"}[المثيلات الافتراضية]
 %%%
 tag := "default-instances"
 file := "default-instances"

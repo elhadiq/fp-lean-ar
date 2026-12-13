@@ -15,7 +15,11 @@ def rtlCss := html%{
   }
 
 /-- Colours glossary terms from `static/term-status.js` (exported from the glossary app):
-green when chosen, red otherwise. The tooltip shows the English term and its status. -/
+green when chosen, red otherwise. The tooltip shows the English term and its status.
+A red term (not yet chosen) also shows its English origin in parentheses, the first time it
+appears in a page's text (headings and links are skipped), and the first time it appears in each
+table of contents (headings carry `{term}` tags for this); later occurrences are Arabic only.
+Once the term is chosen in the app, the English reminder disappears by itself. -/
 def termStatus := html%{
     <script src="/static/term-status.js"></script>
   }
@@ -24,18 +28,43 @@ def termColours := html%{
     <script>{.raw r#"
       document.addEventListener('DOMContentLoaded', function () {
         var status = window.TERM_STATUS || {};
+        var seen = {};
         document.querySelectorAll('.ar-term').forEach(function (el) {
-          var en = (el.dataset.term || '').trim().toLowerCase();
+          var key = (el.dataset.term || '').trim();
+          var en = key.toLowerCase();
           var s = status[en];
           if (s && s.s === 'green') {
             el.classList.add('term-green');
             el.title = en + ' — معتمد (القائمة الخضراء)';
+            return;
           } else if (s) {
             el.title = en + ' — غير معتمد' + (s.todo ? ' (القائمة الحمراء)' : '');
           } else {
             el.classList.add('term-missing');
             el.title = en + ' — غير موجود في قاعدة المصطلحات';
           }
+          // English reminder: first occurrence in the page's text, and first occurrence in
+          // each table of contents (the side table and the section lists in the page)
+          var toc = el.closest('#toc, .section-toc');
+          var scope;
+          if (toc) {
+            scope = toc.__termSeen || (toc.__termSeen = {});
+          } else if (el.closest('h1, h2, h3, h4, h5, h6, a, nav, header')) {
+            return;
+          } else {
+            scope = seen;
+          }
+          if (scope[en]) return;
+          scope[en] = true;
+          var label = key.replace(/\s*\([^)]*\)\s*$/, '');
+          var note = document.createElement('span');
+          note.className = 'term-en';
+          note.append(' (');
+          var b = document.createElement('bdi');
+          b.dir = 'ltr';
+          b.textContent = label;
+          note.append(b, ')');
+          el.append(note);
         });
       });
     "#}</script>

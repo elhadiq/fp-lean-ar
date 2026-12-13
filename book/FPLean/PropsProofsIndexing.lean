@@ -13,7 +13,7 @@ set_option verso.exampleModule "Examples.Props"
 
 set_option pp.rawOnError true
 
-#doc (Manual) "فاصل: القضايا والبراهين والفهرسة" =>
+#doc (Manual) "فاصل: {term \"proposition\"}[القضايا] و{term \"proof\"}[البراهين] و{term \"indexing\"}[الفهرسة]" =>
 %%%
 tag := "props-proofs-indexing"
 file := "props-proofs-indexing"
@@ -57,7 +57,7 @@ failed to prove index is valid, possible solutions:
 
 وفهم كيفية عمل ذلك يتطلّب فهم ثلاث أفكار أساسية: {term "proposition"}[القضايا]، و{term "proof"}[البراهين]، و{term "tactic"}[التكتيكات].
 
-# القضايا والبراهين
+# {term "proposition"}[القضايا] و{term "proof"}[البراهين]
 %%%
 tag := "propositions-and-proofs"
 file := "propositions-and-proofs"
@@ -144,7 +144,7 @@ theorem onePlusOneIsTwo : OnePlusOneIsTwo := rfl
 ```
 
 
-# التكتيكات
+# {term "tactic"}[التكتيكات]
 %%%
 tag := "tactics"
 file := "tactics"
@@ -189,7 +189,7 @@ theorem onePlusOneIsTwo : 1 + 1 = 2 := by
 {term "tactic"}[والتكتيك] {tactic}`grind` قوي جدًا، وقابل للتخصيص {term "extensible"}[وللتوسيع]؛ وبسبب هذه القوة والمرونة، فإن ما يُخرجه حين يفشل في {term "proof"}[برهنة] {term "theorem"}[مبرهنة] يحتوي على معلومات كثيرة تساعد مستخدمي Lean المتمرّسين على {term "diagnostics"}[تشخيص] سبب الفشل.
 وقد يكون هذا مربكًا في البداية، ولذلك لا يستعمل هذا الفصل إلا {tactic}`decide` و {tactic}`simp`.
 
-# الروابط
+# {term "logical connective"}[الروابط]
 %%%
 tag := "connectives"
 file := "connectives"
@@ -328,7 +328,7 @@ def third (xs : List α) (ok : xs.length > 2) : α := xs[2]
 ```
 
 
-# الفهرسة دون دليل
+# {term "indexing"}[الفهرسة] دون دليل
 %%%
 tag := "indexing-without-evidence"
 file := "indexing-without-evidence"

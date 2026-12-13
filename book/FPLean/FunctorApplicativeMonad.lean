@@ -18,7 +18,7 @@ open FPLean
 set_option verso.exampleProject "../examples"
 set_option verso.exampleModule "Examples.FunctorApplicativeMonad"
 
-#doc (Manual) "الداليات، والداليات التطبيقية، والمونادات" =>
+#doc (Manual) "{term \"functor\"}[الداليات]، و{term \"applicative functor\"}[الداليات التطبيقية]، و{term \"monad\"}[المونادات]" =>
 %%%
 file := "Functors___-Applicative-Functors___-and-Monads"
 %%%

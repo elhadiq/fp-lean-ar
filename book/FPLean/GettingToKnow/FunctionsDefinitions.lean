@@ -11,7 +11,7 @@ set_option verso.exampleProject "../examples"
 set_option verso.exampleModule "Examples.Intro"
 
 
-#doc (Manual) "الدوال والتعريفات" =>
+#doc (Manual) "{term \"function\"}[الدوال] و{term \"definition\"}[التعريفات]" =>
 %%%
 tag := "functions-and-definitions"
 file := "functions-and-definitions"
@@ -61,7 +61,7 @@ def lean : String := "Lean"
 أما في Lean، فتُعرَّف {term "function"}[الدوال] {term "keyword"}[بالكلمة المفتاحية] {kw}`def` نفسها التي تُعرَّف بها {term "value"}[القيم] الأخرى.
 ومع ذلك، فإن {term "definition"}[تعريفات] مثل {anchorTerm helloNameVal}`hello` تقدّم أسماءً تشير إلى {term "value"}[قيمها] _مباشرةً_ ، لا إلى {term "function"}[دوال] بلا {term "argument"}[وسائط] تُرجع نتائج متكافئة في كل مرة {term "call"}[تُستدعى] فيها.
 
-# تعريف الدوال
+# تعريف {term "function"}[الدوال]
 %%%
 tag := "defining-functions"
 file := "defining-functions"
@@ -142,7 +142,7 @@ file := "function-definition-exercises"
  * ما {term "type"}[نوع] {anchorTerm joinStringsWith}`joinStringsWith ": "`؟ تحقّق من إجابتك باستعمال Lean.
  * عرّف {term "function"}[دالة] {anchorName volume}`volume` ذات {term "type"}[النوع] {anchorTerm volume}`Nat → Nat → Nat → Nat` تحسب حجم متوازي مستطيلات بالارتفاع والعرض والعمق المعطاة.
 
-# تعريف الأنواع
+# تعريف {term "type"}[الأنواع]
 %%%
 tag := "defining-types"
 file := "defining-types"

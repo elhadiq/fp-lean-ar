@@ -66,7 +66,7 @@ def main : IO Unit :=
 تأكّد من إمكان {term "build (verb/noun)"}[بناء] الشفرة بتشغيل {command feline1 "feline/1"}`lake build`.
 
 
-# وصل الدفوق
+# وصل {term "stream"}[الدفوق]
 %%%
 tag := "example-cat-streams"
 file := "example-cat-streams"
@@ -85,7 +85,7 @@ def bufsize : USize := 20 * 1024
 ```
 
 
-## الدفوق
+## {term "stream"}[الدفوق]
 %%%
 tag := "streams"
 file := "streams"
@@ -163,7 +163,7 @@ def fileStream (filename : System.FilePath) : IO (Option IO.FS.Stream) := do
 وحين لا تبقى أي {term "reference"}[مراجع] إلى قيمة مقبض الملف، يغلق مُنهٍ (finalizer) واصف الملف.
 ثانيًا، يُعطى مقبض الملف {term "interface"}[الواجهة] نفسها التي لدفق POSIX باستعمال {anchorName fileStream}`IO.FS.Stream.ofHandle`، التي تملأ كل حقل من حقول البنية {anchorName Names}`Stream` بإجراء {anchorName fileStream}`IO` المقابل الذي يعمل على مقابض الملفات.
 
-## معالجة المُدخَل
+## معالجة {term "input"}[المُدخَل]
 %%%
 tag := "handling-input"
 file := "handling-input"

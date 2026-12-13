@@ -12,7 +12,7 @@ set_option verso.exampleModule "Examples.Classes"
 
 set_option pp.rawOnError true
 
-#doc (Manual) "الإكراهات" =>
+#doc (Manual) "{term \"coercion\"}[الإكراهات]" =>
 %%%
 tag := "coercions"
 file := "coercions"
@@ -110,7 +110,7 @@ List.drop (Pos.toNat 2) [1, 2, 3, 4] : List Nat
 ```
 :::
 
-# سلاسل الإكراهات
+# سلاسل {term "coercion"}[الإكراهات]
 %%%
 tag := "chaining-coercions"
 file := "chaining-coercions"
@@ -213,7 +213,7 @@ def perhapsPerhapsPerhapsNat : Option (Option (Option Nat)) :=
 ويمكن أيضًا أن يجعل مقاصد المبرمج أوضح.
 :::
 
-# القوائم غير الفارغة والإكراهات المعتمدة
+# القوائم غير الفارغة و{term "dependent coercion"}[الإكراهات المعتمدة]
 %%%
 tag := "CoeDep"
 file := "CoeDep"
@@ -247,7 +247,7 @@ instance : CoeDep (List α) (x :: xs) (NonEmptyList α) where
   coe := { head := x, tail := xs }
 ```
 
-# الإكراه إلى أنواع
+# {term "coercion"}[الإكراه] إلى أنواع
 %%%
 tag := "CoeSort"
 file := "CoeSort"
@@ -324,7 +324,7 @@ instance : CoeSort Bool Prop where
 ```
 وفي هذه الحالة، الصنف المعني هو {anchorTerm chapterIntro}`Prop` بدلًا من {anchorTerm chapterIntro}`Type`.
 
-# الإكراه إلى دوال
+# {term "coercion"}[الإكراه] إلى دوال
 %%%
 tag := "CoeFun"
 file := "CoeFun"

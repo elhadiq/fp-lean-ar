@@ -10,7 +10,7 @@ open FPLean
 set_option verso.exampleProject "../examples"
 set_option verso.exampleModule "Examples.Induction"
 
-#doc (Manual) "فاصل: التكتيكات والاستقراء والبراهين" =>
+#doc (Manual) "فاصل: {term \"tactic\"}[التكتيكات] و{term \"induction\"}[الاستقراء] و{term \"proof\"}[البراهين]" =>
 %%%
 tag := "tactics-induction-proofs"
 file := "tactics-induction-proofs"

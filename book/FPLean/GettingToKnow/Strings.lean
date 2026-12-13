@@ -14,7 +14,7 @@ set_option verso.exampleProject "../examples"
 
 set_option verso.exampleModule "Examples.Strings"
 
-#doc (Manual) "المحارف والسلاسل النصية والشرائح" =>
+#doc (Manual) "{term \"character\"}[المحارف] و{term \"string\"}[السلاسل النصية] و{term \"slice\"}[الشرائح]" =>
 %%%
 tag := "chars-strings-slices"
 file := "chars-strings-slices"
@@ -52,7 +52,7 @@ file := "chars-strings-slices"
 :::
 
 
-# الشرائح
+# {term "slice"}[الشرائح]
 %%%
 tag := "string-slices"
 file := "string-slices"

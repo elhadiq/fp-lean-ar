@@ -19,7 +19,7 @@ file := "getting-to-know-conveniences"
 
 يتضمّن Lean عددًا من الميزات المريحة التي تجعل {term "program"}[البرامج] أوجز بكثير.
 
-# المعاملات الضمنية التلقائية
+# {term "auto-bound implicit"}[المعاملات الضمنية التلقائية]
 %%%
 tag := "automatic-implicit-parameters"
 file := "automatic-implicit-parameters"
@@ -51,7 +51,7 @@ def length (xs : List α) : Nat :=
 
 :::
 
-# التعريفات بمطابقة الأنماط
+# التعريفات {term "pattern matching"}[بمطابقة الأنماط]
 %%%
 tag := "pattern-matching-definitions"
 file := "pattern-matching-definitions"
@@ -119,7 +119,7 @@ def fromOption (default : α) : Option α → α
 
 :::
 
-# التعريفات المحلية
+# {term "local definition"}[التعريفات المحلية]
 %%%
 tag := "local-definitions"
 file := "local-definitions"
@@ -198,7 +198,7 @@ def reverse (xs : List α) : List α :=
 وحين تبلغ نهاية قائمة المُدخَل، تحتوي {anchorName reverse}`soFar` على نسخة معكوسة من المُدخَل.
 :::
 
-# استنتاج الأنواع
+# {term "type inference"}[استنتاج الأنواع]
 %%%
 tag := "type-inference"
 file := "type-inference"
@@ -401,7 +401,7 @@ def sameLength (xs : List α) (ys : List β) : Bool :=
 
 :::
 
-# أنماط الأعداد الطبيعية
+# أنماط {term "natural numbers"}[الأعداد الطبيعية]
 %%%
 tag := "natural-number-patterns"
 file := "natural-number-patterns"
@@ -473,7 +473,7 @@ Invalid pattern(s): `n` is an explicit pattern variable, but it only occurs in p
 
 :::
 
-# الدوال المجهولة
+# {term "anonymous function"}[الدوال المجهولة]
 %%%
 tag := "anonymous-functions"
 file := "anonymous-functions"
@@ -592,7 +592,7 @@ def double : Nat → Nat := fun
 
 :::
 
-# فضاءات الأسماء
+# {term "namespace"}[فضاءات الأسماء]
 %%%
 tag := "namespaces"
 file := "namespaces"
@@ -735,7 +735,7 @@ def Inline.string? (inline : Inline) : Option String :=
 
 :::
 
-# وسائط البنى الموضعية
+# وسائط {term "structure"}[البنى] الموضعية
 %%%
 tag := "positional-structure-arguments"
 file := "positional-structure-arguments"
@@ -770,7 +770,7 @@ Invalid `⟨...⟩` notation: The expected type of this term could not be determ
 
 :::
 
-# استيفاء السلاسل النصية
+# {term "string interpolation"}[استيفاء السلاسل النصية]
 %%%
 tag := "string-interpolation"
 file := "string-interpolation"

@@ -25,6 +25,8 @@ pre, code.hl.lean.block { text-align: left; }
 .ar-term { color: #c62828; border-bottom: 1px dotted currentColor; }
 .ar-term.term-green { color: #2e7d32; }
 .ar-term.term-missing { border-bottom-style: dashed; }
+/* English origin of a red term, shown once per page */
+.ar-term .term-en { font-family: "Source Sans 3", sans-serif; font-size: 0.9em; }
 
 /* Previous/next arrows: in RTL, "previous" (on the right) points right and "next" (on the left) points left */
 .prev-next-buttons .arrow { display: inline-block; transform: scaleX(-1); }

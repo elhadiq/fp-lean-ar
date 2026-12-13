@@ -114,7 +114,7 @@ root = "Main"
 وافتراضيًا، يبني {lit}`lake build` الأهداف المحدّدة في القائمة {lit}`defaultTargets`.
 ولبناء هدف ليس من الأهداف الافتراضية، حدِّد اسم الهدف {term "argument"}[وسيطًا] بعد {lit}`lake build`.
 
-# المكتبات والاستيراد
+# {term "library"}[المكتبات] و{term "import"}[الاستيراد]
 %%%
 tag := "libraries-and-imports"
 file := "libraries-and-imports"

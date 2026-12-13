@@ -106,7 +106,7 @@ in the application
 declaration uses `sorry`
 ```
 
-# يونيكود
+# {term "unicode"}[يونيكود]
 %%%
 tag := "unicode"
 file := "unicode"
@@ -275,7 +275,7 @@ file := "about-the-author"
 
 _حقوق النشر محفوظة © Microsoft Corporation 2023 و Lean FRO, LLC 2023–2026. الترجمة العربية: Claude — المراجعة والتدقيق: Zouhair El Hadiq._
 
-# الرخصة
+# {term "license"}[الرخصة]
 %%%
 tag := "license"
 file := "license"

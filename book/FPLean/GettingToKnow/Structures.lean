@@ -12,7 +12,7 @@ example_module Examples.Intro
 set_option verso.exampleProject "../examples"
 set_option verso.exampleModule "Examples.Intro"
 
-#doc (Manual) "البنى" =>
+#doc (Manual) "{term \"structure\"}[البنى]" =>
 %%%
 tag := "structures"
 file := "structures"
@@ -225,7 +225,7 @@ invalid {...} notation, expected type is not known
 ```
 
 
-# تحديث البنى
+# {term "structure update"}[تحديث البنى]
 %%%
 tag := "updating-structures"
 file := "updating-structures"

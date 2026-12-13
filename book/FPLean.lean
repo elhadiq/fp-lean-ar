@@ -30,7 +30,7 @@ def versionString : RoleExpander
   | _, _ => throwError "Unexpected arguments"
 
 
-#doc (Manual) "البرمجة الدالية في Lean" =>
+#doc (Manual) "{term \"functional programming\"}[البرمجة الدالية] في Lean" =>
 
 %%%
 authors := ["David Thrane Christiansen"]

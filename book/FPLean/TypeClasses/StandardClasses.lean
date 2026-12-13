@@ -73,7 +73,7 @@ file := "arithmetic-classes"
 
 :::
 
-# مؤثِّرات البتات
+# {term "bitwise operator"}[مؤثِّرات البتات]
 %%%
 tag := "bitwise-classes"
 file := "bitwise-classes"
@@ -119,7 +119,7 @@ file := "bitwise-classes"
 
 ولأن الاسمين {anchorName chapterIntro}`And` و{anchorName chapterIntro}`Or` محجوزان أصلًا اسمين {term "logical connective"}[للروابط المنطقية]، فإن النسختين المتجانستين من {anchorName chapterIntro}`HAnd` و{anchorName chapterIntro}`HOr` تُسمّيان {anchorName moreOps}`AndOp` و{anchorName moreOps}`OrOp` بدلًا من {anchorName chapterIntro}`And` و{anchorName chapterIntro}`Or`.
 
-# المساواة والترتيب
+# {term "equality"}[المساواة] و{term "ordering"}[الترتيب]
 %%%
 tag := "equality-and-ordering"
 file := "equality-and-ordering"
@@ -273,7 +273,7 @@ instance : Ord Pos where
 وفي الحالات التي يكون فيها {java}`compareTo` النهج الصحيح في Java، استعمل {moduleName}`Ord.compare` في Lean.
 :::
 
-# التجزئة
+# {term "hash"}[التجزئة]
 %%%
 tag := "hashing"
 file := "hashing"
@@ -440,7 +440,7 @@ instance : HAppend (NonEmptyList α) (List α) (NonEmptyList α) where
   tail := ["Long-legged Sac Spider", "Wolf Spider", "Hobo Spider", "Cat-faced Spider", "Trapdoor Spider"] }
 ```
 
-# الدوالّيات
+# {term "functor"}[الدوالّيات]
 %%%
 tag := "Functor"
 file := "Functor"

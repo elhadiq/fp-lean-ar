@@ -14,7 +14,7 @@ set_option pp.rawOnError true
 
 
 
-#doc (Manual) "فئات الأنواع وتعدد الأشكال" =>
+#doc (Manual) "{term \"type class\"}[فئات الأنواع] و{term \"polymorphism\"}[تعدد الأشكال]" =>
 %%%
 tag := "tc-polymorphism"
 file := "tc-polymorphism"
@@ -27,7 +27,7 @@ file := "tc-polymorphism"
 وهي تُرجع {term "IO action"}[إجراء] {anchorTerm printlnType}`IO`.
 
 
-# فحص أنواع الدوال متعددة الأشكال
+# فحص أنواع {term "polymorphic function"}[الدوال متعددة الأشكال]
 %%%
 tag := "checking-polymorphic-types"
 file := "checking-polymorphic-types"
@@ -53,7 +53,7 @@ IO.println : ?m.2620 → IO Unit
 هناك {lit}`u_1` بعد {lit}`Type`، وهو يستعمل ميزة من ميزات Lean لم تُقدَّم بعد.
 تجاهل في الوقت الحالي هذه {term "parameter"}[المعاملات] لـ {lit}`Type`.
 
-# تعريف دوال متعددة الأشكال بوسائط المثيلات الضمنية
+# تعريف {term "polymorphic function"}[دوال متعددة الأشكال] {term "instance implicit"}[بوسائط المثيلات الضمنية]
 %%%
 tag := "defining-polymorphic-functions-with-instance-implicits"
 file := "defining-polymorphic-functions-with-instance-implicits"
@@ -146,7 +146,7 @@ instance [Add α] : Add (PPoint α) where
 ويتحرّر عملاء {term "API"}[واجهة البرمجة] من عبء وصل كل الأجزاء اللازمة معًا يدويًا.
 
 
-# الطرائق والوسائط الضمنية
+# {term "method"}[الطرائق] و{term "implicit argument"}[الوسائط الضمنية]
 %%%
 tag := "method-implicit-params"
 file := "method-implicit-params"
@@ -184,7 +184,7 @@ tag := "type-class-polymorphism-exercises"
 file := "type-class-polymorphism-exercises"
 %%%
 
-## القيم الحرفية للأعداد الزوجية
+## {term "literal"}[القيم الحرفية] للأعداد الزوجية
 %%%
 tag := none
 %%%
@@ -192,7 +192,7 @@ tag := none
 
 اكتب مثيلًا لـ {anchorName ofNatType}`OfNat` من أجل نوع بيانات الأعداد الزوجية من {ref "even-numbers-ex"}[تمارين القسم السابق] يستعمل البحث العودي عن المثيلات.
 
-## عمق البحث العودي عن المثيلات
+## عمق {term "instance search"}[البحث العودي عن المثيلات]
 %%%
 tag := none
 %%%

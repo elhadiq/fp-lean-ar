@@ -18,7 +18,7 @@ open FPLean
 set_option verso.exampleProject "../examples"
 set_option verso.exampleModule "Examples.Monads"
 
-#doc (Manual) "المونادات" =>
+#doc (Manual) "{term \"monad\"}[المونادات]" =>
 %%%
 tag := "monads"
 file := "monads"

@@ -12,7 +12,7 @@ set_option verso.exampleModule "Examples.Classes"
 
 set_option pp.rawOnError true
 
-#doc (Manual) "الأعداد الموجبة" =>
+#doc (Manual) "{term \"positive number\"}[الأعداد الموجبة]" =>
 %%%
 tag := "positive-numbers"
 file := "positive-numbers"
@@ -72,7 +72,7 @@ Hint: Type class instance resolution failures can be inspected with the `set_opt
 تبدأ كل رسالة من رسائل الخطأ هذه بـ {lit}`failed to synthesize` (تعذّر تركيب).
 وهذا يدلّ على أن الخطأ سببه عملية {term "overloading"}[محمّلة تحميلًا زائدًا] لم تُنفَّذ، ويصف {term "type class"}[فئة الأنواع] التي يجب تنفيذها.
 
-# الفئات والمثيلات
+# {term "type class"}[الفئات] و{term "instance"}[المثيلات]
 %%%
 tag := "classes-and-instances"
 file := "classes-and-instances"
@@ -158,7 +158,7 @@ Hint: Type class instance resolution failures can be inspected with the `set_opt
 ```
 وتعني هذه الأخطاء أن Lean لم يتمكّن من إيجاد مثيل لفئة أنواع معطاة.
 
-# الجمع المحمَّل تحميلًا زائدًا
+# {term "addition"}[الجمع] {term "overloading"}[المحمَّل تحميلًا زائدًا]
 %%%
 tag := "overloaded-addition"
 file := "overloaded-addition"
@@ -182,7 +182,7 @@ instance : Add Pos where
 def fourteen : Pos := seven + seven
 ```
 
-# التحويل إلى سلاسل نصية
+# التحويل إلى {term "string"}[سلاسل نصية]
 %%%
 tag := "conversion-to-strings"
 file := "conversion-to-strings"
@@ -237,7 +237,7 @@ instance : ToString Pos where
 وحين يُعرَّف أكثر من مثيل واحد، تكون {term "precedence"}[الأسبقية] للأحدث.
 وفوق ذلك، إذا كان لنوع مثيل {anchorName UglyToStringPos}`ToString`، فيمكن استعماله لعرض نتيجة {kw}`#eval`، فيُخرج {anchorTerm sevenEvalStr}`#eval seven` القيمة {anchorInfo sevenEvalStr}`7`.
 
-# الضرب المحمَّل تحميلًا زائدًا
+# {term "multiplication"}[الضرب] {term "overloading"}[المحمَّل تحميلًا زائدًا]
 %%%
 tag := "overloaded-multiplication"
 file := "overloaded-multiplication"
@@ -267,7 +267,7 @@ instance : Mul Pos where
 [7, 49, 14]
 ```
 
-# الأعداد الحرفية
+# {term "literal"}[الأعداد الحرفية]
 %%%
 tag := "literal-numbers"
 file := "literal-numbers"

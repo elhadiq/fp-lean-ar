@@ -18,7 +18,7 @@ tag := "hello-world-conveniences"
 file := "hello-world-conveniences"
 %%%
 
-# الإجراءات المتداخلة
+# {term "nested action"}[الإجراءات المتداخلة]
 %%%
 tag := "nested-actions"
 file := "nested-actions"

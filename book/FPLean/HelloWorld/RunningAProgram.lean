@@ -21,7 +21,7 @@ file := "running-a-program"
 %%%
 
 :::paragraph
-أبسط طريقة {term "run (a program)"}[لتشغيل] {term "program"}[برنامج] Lean استعمال الخيار {lit}`--run` مع {term "executable"}[الملف التنفيذي] لـ Lean.
+أبسط طريقة {term "run"}[لتشغيل] {term "program"}[برنامج] Lean استعمال الخيار {lit}`--run` مع {term "executable"}[الملف التنفيذي] لـ Lean.
 أنشئ {term "file"}[ملفًا] اسمه {lit}`Hello.lean` واكتب فيه المحتوى الآتي:
 
 ```module (module:=Hello)
@@ -66,7 +66,7 @@ file := "hello-world-parts"
 
 
 
-# البرمجة الدالية مقابل الآثار
+# {term "functional programming"}[البرمجة الدالية] مقابل {term "effect"}[الآثار]
 %%%
 tag := "fp-effects"
 file := "fp-effects"
@@ -105,7 +105,7 @@ file := "fp-effects"
 ومن المنظور الخارجي لمستخدم البرنامج، توجد طبقة من الآثار الجانبية تُنشئ {term "interface"}[واجهة] إلى المنطق الجوهري للبرنامج.
 
 
-# البرمجة الدالية في العالم الحقيقي
+# {term "functional programming"}[البرمجة الدالية] في العالم الحقيقي
 %%%
 tag := "fp-world-passing"
 file := "fp-world-passing"

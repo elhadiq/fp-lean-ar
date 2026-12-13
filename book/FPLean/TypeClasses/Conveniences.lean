@@ -19,7 +19,7 @@ tag := "type-class-conveniences"
 file := "type-class-conveniences"
 %%%
 
-# صياغة المُنشئ للمثيلات
+# صياغة {term "constructor"}[المُنشئ] {term "instance"}[للمثيلات]
 %%%
 tag := "instance-constructor-syntax"
 file := "instance-constructor-syntax"
