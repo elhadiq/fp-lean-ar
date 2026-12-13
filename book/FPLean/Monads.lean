@@ -34,24 +34,26 @@ file := "monads"
 وفي الوقت نفسه، أسهل طريقة {term "logging"}[للتسجيل] هي اعتماد إطار عمل مخصَّص له، بدلًا من أن تعيد كل {term "function"}[دالة] نتائج سجلّها و{term "return value"}[قيمة إرجاعها] معًا.
 وتتطلّب فحوص القيمة الفارغة المتسلسلة و{term "exception"}[الاستثناءات] في العادة أن يتوقّع مصمّمو اللغة حالة الاستعمال هذه، في حين تستعمل أُطر {term "logging"}[التسجيل] عادةً {term "side effect"}[الآثار الجانبية] لفصل الشفرة التي تسجّل عن عملية تجميع السجلات.
 
-# One API, Many Applications
+# {term "API"}[واجهة برمجة] واحدة، وتطبيقات كثيرة
 %%%
 tag := "monad-api-examples"
+file := "monad-api-examples"
 %%%
 
-All these features and more can be implemented in library code as instances of a common API called {moduleName}`Monad`.
-Lean provides dedicated syntax that makes this API convenient to use, but can also get in the way of understanding what is going on behind the scenes.
-This chapter begins with the nitty-gritty presentation of manually nesting null checks, and builds from there to the convenient, general API.
-Please suspend your disbelief in the meantime.
+يمكن تنفيذ كل هذه الميزات وغيرها في شفرة {term "library"}[المكتبات] على أنها {term "instance"}[مثيلات] لواجهة برمجة مشتركة اسمها {moduleName}`Monad`.
+ويوفّر Lean صياغة مخصَّصة تجعل واجهة البرمجة هذه مريحة الاستعمال، لكنها قد تحول أيضًا دون فهم ما يجري خلف الكواليس.
+يبدأ هذا الفصل بعرض تفصيلي دقيق لتداخل فحوص القيمة الفارغة يدويًا، ثم يبني من هناك وصولًا إلى واجهة البرمجة العامة المريحة.
+فأرجو أن تؤجّل شكوكك في الأثناء.
 
-## Checking for {lit}`none`: Don't Repeat Yourself
+## الفحص عن {lit}`none`: لا تكرّر نفسك
 %%%
 tag := "example-option-monad"
+file := "example-option-monad"
 %%%
 
 :::paragraph
-In Lean, pattern matching can be used to chain checks for null.
-Getting the first entry from a list can just use the optional indexing notation:
+في Lean، يمكن استعمال {term "pattern matching"}[مطابقة الأنماط] لتسلسل فحوص القيمة الفارغة.
+ويمكن لجلب العنصر الأول من قائمة أن يستعمل ببساطة ترميز {term "indexing"}[الفهرسة] الاختياري:
 
 ```anchor first
 def first (xs : List α) : Option α :=
@@ -60,8 +62,8 @@ def first (xs : List α) : Option α :=
 :::
 
 :::paragraph
-The result must be an {anchorName first}`Option` because empty lists have no first entry.
-Extracting the first and third entries requires a check that each is not {moduleName}`none`:
+يجب أن تكون النتيجة {anchorName first}`Option` لأن القوائم الفارغة ليس لها عنصر أول.
+واستخراج العنصرين الأول والثالث يتطلّب فحص أن كلًّا منهما ليس {moduleName}`none`:
 
 ```anchor firstThird
 def firstThird (xs : List α) : Option (α × α) :=
@@ -73,7 +75,7 @@ def firstThird (xs : List α) : Option (α × α) :=
     | some third =>
       some (first, third)
 ```
-Similarly, extracting the first, third, and fifth entries requires more checks that the values are not {moduleName}`none`:
+وبالمثل، استخراج العناصر الأول والثالث والخامس يتطلّب مزيدًا من الفحوص أن القيم ليست {moduleName}`none`:
 
 ```anchor firstThirdFifth
 def firstThirdFifth (xs : List α) : Option (α × α × α) :=
@@ -88,7 +90,7 @@ def firstThirdFifth (xs : List α) : Option (α × α × α) :=
       | some fifth =>
         some (first, third, fifth)
 ```
-And adding the seventh entry to this sequence begins to become quite unmanageable:
+وإضافة العنصر السابع إلى هذا التسلسل تبدأ في جعله عسير الإدارة جدًا:
 
 ```anchor firstThirdFifthSeventh
 def firstThirdFifthSeventh (xs : List α) : Option (α × α × α × α) :=
@@ -109,9 +111,9 @@ def firstThirdFifthSeventh (xs : List α) : Option (α × α × α × α) :=
 :::
 
 :::paragraph
-The fundamental problem with this code is that it addresses two concerns: extracting the numbers and checking that all of them are present.
-The second concern is addressed by copying and pasting the code that handles the {moduleName}`none` case.
-It is often good style to lift a repetitive segment into a helper function:
+المشكلة الأساسية في هذه الشفرة أنها تعالج أمرين: استخراج الأعداد، والتحقّق من وجودها كلها.
+ويُعالَج الأمر الثاني بنسخ الشفرة التي تعالج حالة {moduleName}`none` ولصقها.
+ومن الأسلوب الجيد غالبًا رفع المقطع المتكرّر إلى {term "helper function"}[دالة مساعدة]:
 
 ```anchor andThenOption
 def andThen (opt : Option α) (next : α → Option β) : Option β :=
@@ -119,14 +121,14 @@ def andThen (opt : Option α) (next : α → Option β) : Option β :=
   | none => none
   | some x => next x
 ```
-This helper, which is used similarly to {CSharp}`?.` in C# and Kotlin, takes care of propagating {moduleName}`none` values.
-It takes two arguments: an optional value and a function to apply when the value is not {moduleName}`none`.
-If the first argument is {moduleName}`none`, then the helper returns {moduleName}`none`.
-If the first argument is not {moduleName}`none`, then the function is applied to the contents of the {moduleName}`some` constructor.
+وهذه الدالة المساعدة، التي تُستعمل على نحو مشابه لـ {CSharp}`?.` في C# وKotlin، تتولّى نشر قيم {moduleName}`none`.
+وهي تأخذ {term "argument"}[وسيطين]: قيمة اختيارية، ودالة تُطبَّق حين لا تكون القيمة {moduleName}`none`.
+فإذا كان الوسيط الأول {moduleName}`none`، أرجعت الدالة المساعدة {moduleName}`none`.
+وإذا لم يكن الوسيط الأول {moduleName}`none`، طُبّقت الدالة على محتويات المُنشئ {moduleName}`some`.
 :::
 
 :::paragraph
-Now, {anchorName firstThirdandThen}`firstThird` can be rewritten to use {anchorName firstThirdandThen}`andThen` instead of pattern matching:
+والآن، يمكن إعادة كتابة {anchorName firstThirdandThen}`firstThird` لتستعمل {anchorName firstThirdandThen}`andThen` بدلًا من مطابقة الأنماط:
 
 ```anchor firstThirdandThen
 def firstThird (xs : List α) : Option (α × α) :=
@@ -134,8 +136,8 @@ def firstThird (xs : List α) : Option (α × α) :=
   andThen xs[2]? fun third =>
   some (first, third)
 ```
-In Lean, functions don't need to be enclosed in parentheses when passed as arguments.
-The following equivalent definition uses more parentheses and indents the bodies of functions:
+في Lean، لا يلزم إحاطة الدوال بأقواس حين تُمرَّر وسائط.
+والتعريف المكافئ الآتي يستعمل أقواسًا أكثر ويزيح أجسام الدوال:
 
 ```anchor firstThirdandThenExpl
 def firstThird (xs : List α) : Option (α × α) :=
@@ -143,42 +145,43 @@ def firstThird (xs : List α) : Option (α × α) :=
     andThen xs[2]? (fun third =>
       some (first, third)))
 ```
-The {anchorName firstThirdandThenExpl}`andThen` helper provides a sort of “pipeline” through which values flow, and the version with the somewhat unusual indentation is more suggestive of this fact.
-Improving the syntax used to write {anchorName firstThirdandThenExpl}`andThen` can make these computations even easier to understand.
+توفّر الدالة المساعدة {anchorName firstThirdandThenExpl}`andThen` نوعًا من «خط الأنابيب» الذي تتدفّق عبره القيم، والنسخة ذات الإزاحة غير المألوفة نوعًا ما أكثر إيحاءً بهذه الحقيقة.
+وتحسين الصياغة المستعملة لكتابة {anchorName firstThirdandThenExpl}`andThen` يمكن أن يجعل هذه الحسابات أسهل فهمًا أيضًا.
 :::
 
-### Infix Operators
+### {term "infix operator"}[المؤثِّرات الوسطية]
 %%%
 tag := "defining-infix-operators"
+file := "defining-infix-operators"
 %%%
 
 
-In Lean, infix operators can be declared using the {kw}`infix`, {kw}`infixl`, and {kw}`infixr` commands, which create (respectively) non-associative, left-associative, and right-associative operators.
-When used multiple times in a row, a {deftech}_left associative_ operator stacks up the opening parentheses on the left side of the expression.
-The addition operator {lit}`+` is left associative, so {anchorTerm plusFixity}`w + x + y + z` is equivalent to {anchorTerm plusFixity}`(((w + x) + y) + z)`.
-The exponentiation operator {lit}`^` is right associative, so {anchorTerm powFixity}`w ^ x ^ y ^ z` is equivalent to {anchorTerm powFixity}`w ^ (x ^ (y ^ z))`.
-Comparison operators such as {lit}`<` are non-associative, so {lit}`x < y < z` is a syntax error and requires manual parentheses.
+في Lean، يمكن التصريح بالمؤثِّرات الوسطية باستعمال الأوامر {kw}`infix` و{kw}`infixl` و{kw}`infixr`، التي تُنشئ (على الترتيب) مؤثِّرات غير تجميعية، وتجميعية من اليسار، وتجميعية من اليمين.
+وحين يُستعمل المؤثِّر {deftech (key := "left associative")}_التجميعي من اليسار_ عدة مرات متتالية، فإنه يكدّس الأقواس الافتتاحية على الجانب الأيسر من التعبير.
+فمؤثِّر الجمع {lit}`+` تجميعي من اليسار، لذا فإن {anchorTerm plusFixity}`w + x + y + z` مكافئ لـ {anchorTerm plusFixity}`(((w + x) + y) + z)`.
+ومؤثِّر الأُسّ {lit}`^` تجميعي من اليمين، لذا فإن {anchorTerm powFixity}`w ^ x ^ y ^ z` مكافئ لـ {anchorTerm powFixity}`w ^ (x ^ (y ^ z))`.
+ومؤثِّرات المقارنة مثل {lit}`<` غير تجميعية، لذا فإن {lit}`x < y < z` خطأ نحوي ويتطلّب أقواسًا يدوية.
 
 :::paragraph
-The following declaration makes {anchorName andThenOptArr}`andThen` into an infix operator:
+يجعل التصريح الآتي {anchorName andThenOptArr}`andThen` مؤثِّرًا وسطيًا:
 
 ```anchor andThenOptArr
 infixl:55 " ~~> " => andThen
 ```
-The number following the colon declares the {deftech}_precedence_ of the new infix operator.
-In ordinary mathematical notation, {anchorTerm plusTimesPrec}`x + y * z` is equivalent to {anchorTerm plusTimesPrec}`x + (y * z)` even though both {lit}`+` and {lit}`*` are left associative.
-In Lean, {lit}`+` has precedence 65 and {lit}`*` has precedence 70.
-Higher-precedence operators are applied before lower-precedence operators.
-According to the declaration of {lit}`~~>`, both {lit}`+` and {lit}`*` have higher precedence, and thus apply first.
-Typically, figuring out the most convenient precedences for a group of operators requires some experimentation and a large collection of examples.
+والعدد الذي يلي النقطتين يصرّح {deftech (key := "precedence")}_بأسبقية_ المؤثِّر الوسطي الجديد.
+في الترميز الرياضي العادي، {anchorTerm plusTimesPrec}`x + y * z` مكافئ لـ {anchorTerm plusTimesPrec}`x + (y * z)` مع أن {lit}`+` و{lit}`*` كليهما تجميعيان من اليسار.
+وفي Lean، أسبقية {lit}`+` هي 65 وأسبقية {lit}`*` هي 70.
+والمؤثِّرات ذات الأسبقية الأعلى تُطبَّق قبل المؤثِّرات ذات الأسبقية الأدنى.
+وبحسب التصريح بـ {lit}`~~>`، فإن لكلٍّ من {lit}`+` و{lit}`*` أسبقية أعلى، فيُطبَّقان أولًا.
+وعادةً، يتطلّب تحديد أنسب الأسبقيات لمجموعة من المؤثِّرات بعض التجريب ومجموعة كبيرة من الأمثلة.
 :::
 
-Following the new infix operator is a double arrow {lit}`=>`, which specifies the named function to be used for the infix operator.
-Lean's standard library uses this feature to define {lit}`+` and {lit}`*` as infix operators that point at {moduleName}`HAdd.hAdd` and {moduleName}`HMul.hMul`, respectively, allowing type classes to be used to overload the infix operators.
-Here, however, {anchorName firstThirdandThen}`andThen` is just an ordinary function.
+ويلي المؤثِّرَ الوسطي الجديد سهمٌ مزدوج {lit}`=>`، يحدّد الدالة المسمّاة التي تُستعمل للمؤثِّر الوسطي.
+وتستعمل {term "standard library"}[المكتبة المعيارية] في Lean هذه الميزة لتعريف {lit}`+` و{lit}`*` مؤثِّرين وسطيين يشيران إلى {moduleName}`HAdd.hAdd` و{moduleName}`HMul.hMul` على الترتيب، مما يسمح باستعمال {term "type class"}[فئات الأنواع] {term "overloading"}[للتحميل الزائد] للمؤثِّرات الوسطية.
+أما هنا، فإن {anchorName firstThirdandThen}`andThen` مجرد دالة عادية.
 
 :::paragraph
-Having defined an infix operator for {anchorName andThenOptArr}`andThen`, {anchorName firstThirdInfix (show := firstThird)}`firstThirdInfix` can be rewritten in a way that brings the “pipeline” feeling of {moduleName}`none`-checks front and center:
+وبعد تعريف مؤثِّر وسطي لـ {anchorName andThenOptArr}`andThen`، يمكن إعادة كتابة {anchorName firstThirdInfix (show := firstThird)}`firstThirdInfix` بطريقة تُبرز إحساس «خط الأنابيب» في فحوص {moduleName}`none`:
 
 ```anchor firstThirdInfix
 def firstThirdInfix (xs : List α) : Option (α × α) :=
@@ -186,7 +189,7 @@ def firstThirdInfix (xs : List α) : Option (α × α) :=
   xs[2]? ~~> fun third =>
   some (first, third)
 ```
-This style is much more concise when writing larger functions:
+وهذا الأسلوب أوجز بكثير عند كتابة دوال أكبر:
 ```anchor firstThirdFifthSeventInfix
 def firstThirdFifthSeventh (xs : List α) : Option (α × α × α × α) :=
   xs[0]? ~~> fun first =>
@@ -197,17 +200,18 @@ def firstThirdFifthSeventh (xs : List α) : Option (α × α × α × α) :=
 ```
 :::
 
-## Propagating Error Messages
+## نشر رسائل الخطأ
 %%%
 tag := "example-except-monad"
+file := "example-except-monad"
 %%%
 
-Pure functional languages such as Lean have no built-in exception mechanism for error handling, because throwing or catching an exception is outside of the step-by-step evaluation model for expressions.
-However, functional programs certainly need to handle errors.
-In the case of {anchorName firstThirdFifthSeventInfix}`firstThirdFifthSeventh`, it is likely relevant for a user to know just how long the list was and where the lookup failed.
+ليس في {term "pure functional language"}[اللغات الدالية النقية] مثل Lean آلية {term "exception"}[استثناءات] مدمجة لمعالجة الأخطاء، لأن رمي استثناء أو التقاطه يقع خارج نموذج {term "evaluation"}[التقييم] خطوةً خطوة للتعابير.
+لكن البرامج الدالية تحتاج بالتأكيد إلى معالجة الأخطاء.
+وفي حالة {anchorName firstThirdFifthSeventInfix}`firstThirdFifthSeventh`، يُرجَّح أن يهمّ المستعملَ أن يعرف كم كان طول القائمة بالضبط وأين فشل البحث.
 
 :::paragraph
-This is typically accomplished by defining a datatype that can be either an error or a result, and translating functions with exceptions into functions that return this datatype:
+يتحقّق هذا عادةً بتعريف {term "datatype"}[نوع بيانات] يمكن أن يكون إما خطأً وإما نتيجة، وتحويل الدوال ذات الاستثناءات إلى دوال تُرجع نوع البيانات هذا:
 
 ```anchor Except
 inductive Except (ε : Type) (α : Type) where
@@ -215,13 +219,13 @@ inductive Except (ε : Type) (α : Type) where
   | ok : α → Except ε α
 deriving BEq, Hashable, Repr
 ```
-The type variable {anchorName Except}`ε` stands for the type of errors that can be produced by the function.
-Callers are expected to handle both errors and successes, which makes the type variable {anchorName Except}`ε` play a role that is a bit like that of a list of checked exceptions in Java.
+يمثّل {term "type variable"}[المتغيّر النوعي] {anchorName Except}`ε` نوع الأخطاء التي يمكن أن تنتجها الدالة.
+ويُتوقَّع من المستدعين معالجة الأخطاء والنجاحات كليهما، مما يجعل المتغيّر النوعي {anchorName Except}`ε` يؤدّي دورًا يشبه قليلًا دور قائمة الاستثناءات المفحوصة في Java.
 :::
 
 :::paragraph
-Similarly to {anchorName first}`Option`, {anchorName Except}`Except` can be used to indicate a failure to find an entry in a list.
-In this case, the error type is a {moduleName}`String`:
+وعلى غرار {anchorName first}`Option`، يمكن استعمال {anchorName Except}`Except` للدلالة على الفشل في إيجاد عنصر في قائمة.
+وفي هذه الحالة، نوع الخطأ هو {moduleName}`String`:
 
 ```anchor getExcept
 def get (xs : List α) (i : Nat) : Except String α :=
@@ -229,7 +233,7 @@ def get (xs : List α) (i : Nat) : Except String α :=
   | none => Except.error s!"Index {i} not found (maximum is {xs.length - 1})"
   | some x => Except.ok x
 ```
-Looking up an in-bounds value yields an {anchorName ExceptExtra}`Except.ok`:
+والبحث عن قيمة ضمن الحدود ينتج {anchorName ExceptExtra}`Except.ok`:
 ```anchor ediblePlants
 def ediblePlants : List String :=
   ["ramsons", "sea plantain", "sea buckthorn", "garden nasturtium"]
@@ -240,7 +244,7 @@ def ediblePlants : List String :=
 ```anchorInfo success
 Except.ok "sea buckthorn"
 ```
-Looking up an out-of-bounds value yields an {anchorName ExceptExtra}`Except.error`:
+والبحث عن قيمة خارج الحدود ينتج {anchorName ExceptExtra}`Except.error`:
 ```anchor failure
 #eval get ediblePlants 4
 ```
@@ -250,12 +254,12 @@ Except.error "Index 4 not found (maximum is 3)"
 :::
 
 :::paragraph
-A single list lookup can conveniently return a value or an error:
+يمكن لبحث واحد في قائمة أن يُرجع قيمة أو خطأً بسهولة:
 ```anchor firstExcept
 def first (xs : List α) : Except String α :=
   get xs 0
 ```
-However, performing two list lookups requires handling potential failures:
+لكن إجراء بحثين في القائمة يتطلّب معالجة حالات الفشل المحتملة:
 ```anchor firstThirdExcept
 def firstThird (xs : List α) : Except String (α × α) :=
   match get xs 0 with
@@ -266,7 +270,7 @@ def firstThird (xs : List α) : Except String (α × α) :=
     | Except.ok third =>
       Except.ok (first, third)
 ```
-Adding another list lookup to the function requires still more error handling:
+وإضافة بحث آخر في القائمة إلى الدالة يتطلّب مزيدًا من معالجة الأخطاء:
 ```anchor firstThirdFifthExcept
 def firstThirdFifth (xs : List α) : Except String (α × α × α) :=
   match get xs 0 with
@@ -280,7 +284,7 @@ def firstThirdFifth (xs : List α) : Except String (α × α × α) :=
       | Except.ok fifth =>
         Except.ok (first, third, fifth)
 ```
-And one more list lookup begins to become quite unmanageable:
+وبحث آخر في القائمة يبدأ في جعلها عسيرة الإدارة جدًا:
 ```anchor firstThirdFifthSeventhExcept
 def firstThirdFifthSeventh (xs : List α) : Except String (α × α × α × α) :=
   match get xs 0 with
@@ -300,9 +304,9 @@ def firstThirdFifthSeventh (xs : List α) : Except String (α × α × α × α)
 :::
 
 :::paragraph
-Once again, a common pattern can be factored out into a helper.
-Each step through the function checks for an error, and only proceeds with the rest of the computation if the result was a success.
-A new version of {anchorName andThenExcept}`andThen` can be defined for {anchorName andThenExcept}`Except`:
+ومرة أخرى، يمكن استخراج نمط شائع إلى دالة مساعدة.
+فكل خطوة في الدالة تفحص وجود خطأ، ولا تتابع بقية الحساب إلا إذا كانت النتيجة نجاحًا.
+ويمكن تعريف نسخة جديدة من {anchorName andThenExcept}`andThen` من أجل {anchorName andThenExcept}`Except`:
 
 ```anchor andThenExcept
 def andThen (attempt : Except e α) (next : α → Except e β) : Except e β :=
@@ -310,7 +314,7 @@ def andThen (attempt : Except e α) (next : α → Except e β) : Except e β :=
   | Except.error msg => Except.error msg
   | Except.ok x => next x
 ```
-Just as with {anchorName first}`Option`, this version of {anchorName andThenExcept}`andThen` allows a more concise definition of {anchorName firstThirdAndThenExcept}`firstThird'`:
+وكما مع {anchorName first}`Option`، تسمح هذه النسخة من {anchorName andThenExcept}`andThen` بتعريف أوجز لـ {anchorName firstThirdAndThenExcept}`firstThird'`:
 
 ```anchor firstThirdAndThenExcept
 def firstThird' (xs : List α) : Except String (α × α) :=
@@ -321,18 +325,18 @@ def firstThird' (xs : List α) : Except String (α × α) :=
 :::
 
 :::paragraph
-In both the {anchorName first}`Option` and {anchorName andThenExcept}`Except` case, there are two repeating patterns: there is the checking of intermediate results at each step, which has been factored out into {anchorName andThenExcept}`andThen`, and there is the final successful result, which is {moduleName}`some` or {anchorName andThenExcept}`Except.ok`, respectively.
-For the sake of convenience, success can be factored out into a helper called {anchorName okExcept}`ok`:
+في كلتا حالتَي {anchorName first}`Option` و{anchorName andThenExcept}`Except`، هناك نمطان متكرّران: فحص النتائج الوسيطة في كل خطوة، الذي استُخرج إلى {anchorName andThenExcept}`andThen`، والنتيجة الناجحة النهائية، وهي {moduleName}`some` أو {anchorName andThenExcept}`Except.ok` على الترتيب.
+ومن أجل الراحة، يمكن استخراج النجاح إلى دالة مساعدة اسمها {anchorName okExcept}`ok`:
 
 ```anchor okExcept
 def ok (x : α) : Except ε α := Except.ok x
 ```
-Similarly, failure can be factored out into a helper called {anchorName failExcept}`fail`:
+وبالمثل، يمكن استخراج الفشل إلى دالة مساعدة اسمها {anchorName failExcept}`fail`:
 
 ```anchor failExcept
 def fail (err : ε) : Except ε α := Except.error err
 ```
-Using {anchorName okExcept}`ok` and {anchorName failExcept}`fail` makes {anchorName getExceptEffects}`get` a little more readable:
+واستعمال {anchorName okExcept}`ok` و{anchorName failExcept}`fail` يجعل {anchorName getExceptEffects}`get` أسهل قراءةً قليلًا:
 
 ```anchor getExceptEffects
 def get (xs : List α) (i : Nat) : Except String α :=
@@ -343,7 +347,7 @@ def get (xs : List α) (i : Nat) : Except String α :=
 :::
 
 :::paragraph
-After adding the infix declaration for {anchorName andThenExceptInfix}`andThen`, {anchorName firstThirdInfixExcept}`firstThird` can be just as concise as the version that returns an {anchorName first}`Option`:
+وبعد إضافة التصريح الوسطي لـ {anchorName andThenExceptInfix}`andThen`، يمكن أن تكون {anchorName firstThirdInfixExcept}`firstThird` موجزة تمامًا كالنسخة التي تُرجع {anchorName first}`Option`:
 
 ```anchor andThenExceptInfix
 infixl:55 " ~~> " => andThen
@@ -355,7 +359,7 @@ def firstThird (xs : List α) : Except String (α × α) :=
   get xs 2 ~~> fun third =>
   ok (first, third)
 ```
-The technique scales similarly to larger functions:
+وتمتدّ هذه التقنية بالطريقة نفسها إلى الدوال الأكبر:
 
 ```anchor firstThirdFifthSeventInfixExcept
 def firstThirdFifthSeventh (xs : List α) : Except String (α × α × α × α) :=
@@ -368,18 +372,19 @@ def firstThirdFifthSeventh (xs : List α) : Except String (α × α × α × α)
 
 :::
 
-## Logging
+## {term "logging"}[التسجيل]
 %%%
 tag := "logging"
+file := "logging"
 %%%
 
 :::paragraph
-A number is even if dividing it by 2 leaves no remainder:
+يكون العدد زوجيًا إذا كانت قسمته على 2 لا تترك باقيًا:
 ```anchor isEven
 def isEven (i : Int) : Bool :=
   i % 2 == 0
 ```
-The function {anchorName sumAndFindEvensDirect}`sumAndFindEvens` computes the sum of a list while remembering the even numbers encountered along the way:
+تحسب الدالة {anchorName sumAndFindEvensDirect}`sumAndFindEvens` مجموع قائمة مع تذكّر الأعداد الزوجية التي تصادفها في الطريق:
 ```anchor sumAndFindEvensDirect
 def sumAndFindEvens : List Int → List Int × Int
   | [] => ([], 0)
@@ -390,10 +395,10 @@ def sumAndFindEvens : List Int → List Int × Int
 :::
 
 :::paragraph
-This function is a simplified example of a common pattern.
-Many programs need to traverse a data structure once, while both computing a main result and accumulating some kind of tertiary extra result.
-One example of this is logging: a program that is an {moduleName}`IO` action can always log to a file on disk, but because the disk is outside of the mathematical world of Lean functions, it becomes much more difficult to prove things about logs based on {moduleName}`IO`.
-Another example is a function that computes the sum of all the nodes in a tree with an inorder traversal, while simultaneously recording each nodes visited:
+هذه الدالة مثال مبسّط لنمط شائع.
+فكثير من البرامج تحتاج إلى اجتياز {term "data structure"}[بنية بيانات] مرة واحدة، مع حساب نتيجة رئيسية وتجميع نوع من النتائج الإضافية الثانوية في الوقت نفسه.
+ومن أمثلة ذلك التسجيل: فالبرنامج الذي هو {term "IO action"}[إجراء] {moduleName}`IO` يستطيع دائمًا أن يسجّل في ملف على القرص، لكن لأن القرص يقع خارج العالم الرياضي لدوال Lean، يصبح إثبات أشياء عن السجلات المبنيّة على {moduleName}`IO` أصعب بكثير.
+ومثال آخر دالةٌ تحسب مجموع كل العُقد في شجرة باجتياز {term "inorder traversal"}[بالترتيب الأوسط]، مع تسجيل كل عقدة تُزار في الوقت نفسه:
 
 ```anchor inorderSum
 def inorderSum : BinTree Int → List Int × Int
@@ -407,10 +412,10 @@ def inorderSum : BinTree Int → List Int × Int
 ```
 :::
 
-Both {anchorName sumAndFindEvensDirect}`sumAndFindEvens` and {anchorName inorderSum}`inorderSum` have a common repetitive structure.
-Each step of computation returns a pair that consists of a list of data that have been saved along with the primary result.
-The lists are then appended, and the primary result is computed and paired with the appended lists.
-The common structure becomes more apparent with a small rewrite of {anchorName sumAndFindEvensDirectish}`sumAndFindEvens` that more cleanly separates the concerns of saving even numbers and computing the sum:
+لكلٍّ من {anchorName sumAndFindEvensDirect}`sumAndFindEvens` و{anchorName inorderSum}`inorderSum` بنية متكرّرة مشتركة.
+فكل خطوة حساب تُرجع زوجًا يتألّف من قائمة بالبيانات المحفوظة مع النتيجة الأساسية.
+ثم تُلحق القوائم، وتُحسب النتيجة الأساسية وتُقرن بالقوائم الملحقة.
+وتصبح البنية المشتركة أوضح بإعادة كتابة صغيرة لـ {anchorName sumAndFindEvensDirectish}`sumAndFindEvens` تفصل بوضوح أكبر بين أمرَي حفظ الأعداد الزوجية وحساب المجموع:
 
 ```anchor sumAndFindEvensDirectish
 def sumAndFindEvens : List Int → List Int × Int
@@ -421,14 +426,14 @@ def sumAndFindEvens : List Int → List Int × Int
     (evenHere ++ moreEven, sum + i)
 ```
 
-For the sake of clarity, a pair that consists of an accumulated result together with a value can be given its own name:
+ومن أجل الوضوح، يمكن إعطاء الزوج المؤلّف من نتيجة مجمَّعة مع قيمة اسمًا خاصًا به:
 
 ```anchor WithLog
 structure WithLog (logged : Type) (α : Type) where
   log : List logged
   val : α
 ```
-Similarly, the process of saving a list of accumulated results while passing a value on to the next step of a computation can be factored out into a helper, once again named {anchorName andThenWithLog}`andThen`:
+وبالمثل، يمكن استخراج عملية حفظ قائمة من النتائج المجمَّعة مع تمرير قيمة إلى الخطوة التالية من الحساب إلى دالة مساعدة، اسمها مرة أخرى {anchorName andThenWithLog}`andThen`:
 
 ```anchor andThenWithLog
 def andThen (result : WithLog α β) (next : β → WithLog α γ) : WithLog α γ :=
@@ -436,21 +441,21 @@ def andThen (result : WithLog α β) (next : β → WithLog α γ) : WithLog α 
   let {log := nextOut, val := nextRes} := next thisRes
   {log := thisOut ++ nextOut, val := nextRes}
 ```
-In the case of errors, {anchorName okWithLog}`ok` represents an operation that always succeeds.
-Here, however, it is an operation that simply returns a value without logging anything:
+في حالة الأخطاء، تمثّل {anchorName okWithLog}`ok` عملية تنجح دائمًا.
+أما هنا، فهي عملية تُرجع قيمة ببساطة دون تسجيل أي شيء:
 
 ```anchor okWithLog
 def ok (x : β) : WithLog α β := {log := [], val := x}
 ```
-Just as {anchorName Except}`Except` provides {anchorName failExcept}`fail` as a possibility, {anchorName WithLog}`WithLog` should allow items to be added to a log.
-This has no interesting return value associated with it, so it returns {anchorName save}`Unit`:
+وكما يوفّر {anchorName Except}`Except` إمكانية {anchorName failExcept}`fail`، ينبغي أن يسمح {anchorName WithLog}`WithLog` بإضافة عناصر إلى سجلّ.
+وليس لذلك قيمة إرجاع مثيرة للاهتمام مرتبطة به، لذا فهو يُرجع {anchorName save}`Unit`:
 
 ```anchor save
 def save (data : α) : WithLog α Unit :=
   {log := [data], val := ()}
 ```
 
-{anchorName WithLog}`WithLog`, {anchorName andThenWithLog}`andThen`, {anchorName okWithLog}`ok`, and {anchorName save}`save` can be used to separate the logging concern from the summing concern in both programs:
+يمكن استعمال {anchorName WithLog}`WithLog` و{anchorName andThenWithLog}`andThen` و{anchorName okWithLog}`ok` و{anchorName save}`save` للفصل بين أمر التسجيل وأمر الجمع في كلا البرنامجين:
 
 ```anchor sumAndFindEvensAndThen
 def sumAndFindEvens : List Int → WithLog Int Int
@@ -470,7 +475,7 @@ def inorderSum : BinTree Int → WithLog Int Int
     andThen (inorderSum r) fun rightSum =>
     ok (leftSum + x + rightSum)
 ```
-And, once again, the infix operator helps put focus on the correct steps:
+ومرة أخرى، يساعد المؤثِّر الوسطي على تركيز الانتباه على الخطوات الصحيحة:
 
 ```anchor infixAndThenLog
 infixl:55 " ~~> " => andThen
@@ -493,13 +498,14 @@ def inorderSum : BinTree Int → WithLog Int Int
     ok (leftSum + x + rightSum)
 ```
 
-## Numbering Tree Nodes
+## ترقيم عُقد {term "tree"}[الشجرة]
 %%%
 tag := "numbering-tree-nodes"
+file := "numbering-tree-nodes"
 %%%
 
-An {deftech}_inorder numbering_ of a tree associates each data point in the tree with the step it would be visited at in an inorder traversal of the tree.
-For example, consider {anchorName aTree}`aTree`:
+{deftech (key := "inorder numbering")}_الترقيم بالترتيب الأوسط_ (inorder numbering) لشجرة يربط كل نقطة بيانات في الشجرة بالخطوة التي ستُزار فيها في اجتياز الشجرة بالترتيب الأوسط.
+فمثلًا، لننظر في {anchorName aTree}`aTree`:
 
 ```anchor aTree
 open BinTree in
@@ -512,7 +518,7 @@ def aTree :=
     "d"
     (branch leaf "e" leaf)
 ```
-Its inorder numbering is:
+وترقيمها بالترتيب الأوسط هو:
 ```anchorInfo numberATree
 BinTree.branch
   (BinTree.branch
@@ -524,10 +530,10 @@ BinTree.branch
 ```
 
 :::paragraph
-Trees are most naturally processed with recursive functions, but the usual pattern of recursion on trees makes it difficult to compute an inorder numbering.
-This is because the highest number assigned anywhere in the left subtree is used to determine the numbering of a node's data value, and then again to determine the starting point for numbering the right subtree.
-In an imperative language, this issue can be worked around by using a mutable variable that contains the next number to be assigned.
-The following Python program computes an inorder numbering using a mutable variable:
+أكثر ما تُعالَج به الأشجار طبيعيةً هو {term "recursive function"}[الدوال العودية]، لكن النمط المعتاد {term "recursion"}[للعودية] على الأشجار يجعل حساب الترقيم بالترتيب الأوسط صعبًا.
+وذلك لأن أعلى عدد أُسند في أي مكان من الشجرة الفرعية اليسرى يُستعمل لتحديد ترقيم قيمة بيانات العقدة، ثم مرة أخرى لتحديد نقطة البداية لترقيم الشجرة الفرعية اليمنى.
+وفي لغة {term "imperative"}[أمرية]، يمكن الالتفاف على هذه المسألة باستعمال {term "mutable variable"}[متغيّر قابل للتغيير] يحتوي على العدد التالي المراد إسناده.
+ويحسب برنامج Python الآتي ترقيمًا بالترتيب الأوسط باستعمال متغيّر قابل للتغيير:
 ```includePython "../examples/inorder_python/inordernumbering.py" (anchor := code)
 class Branch:
     def __init__(self, value, left=None, right=None):
@@ -552,7 +558,7 @@ def number(tree):
 
     return helper(tree)
 ```
-The numbering of the Python equivalent of {anchorName aTree}`aTree` is:
+ترقيم المكافئ في Python لـ {anchorName aTree}`aTree` هو:
 ```includePython "../examples/inorder_python/inordernumbering.py" (anchor := a_tree)
 a_tree = Branch("d",
                 left=Branch("c",
@@ -560,7 +566,7 @@ a_tree = Branch("d",
                             right=None),
                 right=Branch("e"))
 ```
-and its numbering is:
+وترقيمها هو:
 ```command inorderpy "inorder_python" (prompt := ">>> ") (show := "number(a_tree)")
 python3 inordernumbering.py
 ```
@@ -570,13 +576,13 @@ Branch((3, 'd'), left=Branch((2, 'c'), left=Branch((0, 'a'), left=None, right=Br
 :::
 
 
-Even though Lean does not have mutable variables, a workaround exists.
-From the point of view of the rest of the world, the mutable variable can be thought of as having two relevant aspects: its value when the function is called, and its value when the function returns.
-In other words, a function that uses a mutable variable can be seen as a function that takes the mutable variable's starting value as an argument, returning a pair of the variable's final value and the function's result.
-This final value can then be passed as an argument to the next step.
+ومع أنه ليس في Lean متغيّرات قابلة للتغيير، فهناك طريقة للالتفاف على ذلك.
+فمن وجهة نظر بقية العالم، يمكن التفكير في المتغيّر القابل للتغيير على أن له جانبين مهمّين: قيمته حين تُستدعى الدالة، وقيمته حين تعود الدالة.
+وبعبارة أخرى، يمكن النظر إلى الدالة التي تستعمل متغيّرًا قابلًا للتغيير على أنها دالة تأخذ القيمة الابتدائية للمتغيّر وسيطًا، وتُرجع زوجًا من القيمة النهائية للمتغيّر ونتيجة الدالة.
+ثم يمكن تمرير هذه القيمة النهائية وسيطًا إلى الخطوة التالية.
 
 :::paragraph
-Just as the Python example uses an outer function that establishes a mutable variable and an inner helper function that changes the variable, a Lean version of the function uses an outer function that provides the variable's starting value and explicitly returns the function's result along with an inner helper function that threads the variable's value while computing the numbered tree:
+وكما يستعمل مثال Python دالة خارجية تُنشئ متغيّرًا قابلًا للتغيير ودالة مساعدة داخلية تغيّر المتغيّر، تستعمل نسخة Lean من الدالة دالة خارجية توفّر القيمة الابتدائية للمتغيّر وتُرجع صراحةً نتيجة الدالة، مع دالة مساعدة داخلية تمرّر قيمة المتغيّر في أثناء حساب الشجرة المرقَّمة:
 
 ```anchor numberDirect
 def number (t : BinTree α) : BinTree (Nat × α) :=
@@ -588,9 +594,9 @@ def number (t : BinTree α) : BinTree (Nat × α) :=
       (i, BinTree.branch numberedLeft (k, x) numberedRight)
   (helper 0 t).snd
 ```
-This code, like the {moduleName}`none`-propagating {anchorName first}`Option` code, the {anchorName exceptNames (show := error)}`Except.error`-propagating {anchorName exceptNames}`Except` code, and the log-accumulating {moduleName}`WithLog` code, commingles two concerns: propagating the value of the counter, and actually traversing the tree to find the result.
-Just as in those cases, an {anchorName andThenState}`andThen` helper can be defined to propagate state from one step of a computation to another.
-The first step is to give a name to the pattern of taking an input state as an argument and returning an output state together with a value:
+وهذه الشفرة، مثل شفرة {anchorName first}`Option` التي تنشر {moduleName}`none`، وشفرة {anchorName exceptNames}`Except` التي تنشر {anchorName exceptNames (show := error)}`Except.error`، وشفرة {moduleName}`WithLog` التي تجمّع السجلّ، تخلط بين أمرين: نشر قيمة العدّاد، واجتياز الشجرة فعلًا لإيجاد النتيجة.
+وكما في تلك الحالات، يمكن تعريف دالة مساعدة {anchorName andThenState}`andThen` لنشر {term "state"}[الحالة] من خطوة حساب إلى أخرى.
+والخطوة الأولى إعطاء اسم لنمط أخذ حالة دخل وسيطًا وإرجاع حالة خرج مع قيمة:
 
 ```anchor State
 def State (σ : Type) (α : Type) : Type :=
@@ -599,7 +605,7 @@ def State (σ : Type) (α : Type) : Type :=
 :::
 
 :::paragraph
-In the case of {anchorName State}`State`, {anchorName okState}`ok` is a function that returns the input state unchanged, along with the provided value:
+في حالة {anchorName State}`State`، تكون {anchorName okState}`ok` دالة تُرجع حالة الدخل دون تغيير، مع القيمة المعطاة:
 ```anchor okState
 def ok (x : α) : State σ α :=
   fun s => (s, x)
@@ -607,13 +613,13 @@ def ok (x : α) : State σ α :=
 :::
 
 :::paragraph
-When working with a mutable variable, there are two fundamental operations: reading the value and replacing it with a new one.
-Reading the current value is accomplished with a function that places the input state unmodified into the output state, and also places it into the value field:
+عند العمل مع متغيّر قابل للتغيير، هناك عمليتان أساسيتان: قراءة القيمة، واستبدال قيمة جديدة بها.
+وتتمّ قراءة القيمة الحالية بدالة تضع حالة الدخل دون تعديل في حالة الخرج، وتضعها أيضًا في حقل القيمة:
 ```anchor get
 def get : State σ σ :=
   fun s => (s, s)
 ```
-Writing a new value consists of ignoring the input state, and placing the provided new value into the output state:
+وكتابة قيمة جديدة تتمثّل في تجاهل حالة الدخل، ووضع القيمة الجديدة المعطاة في حالة الخرج:
 ```anchor set
 def set (s : σ) : State σ Unit :=
   fun _ => (s, ())
@@ -621,7 +627,7 @@ def set (s : σ) : State σ Unit :=
 :::
 
 :::paragraph
-Finally, two computations that use state can be sequenced by finding both the output state and return value of the first function, then passing them both into the next function:
+وأخيرًا، يمكن تسلسل حسابين يستعملان الحالة بإيجاد حالة الخرج وقيمة الإرجاع للدالة الأولى كلتيهما، ثم تمريرهما كلتيهما إلى الدالة التالية:
 
 ```anchor andThenState
 def andThen (first : State σ α) (next : α → State σ β) : State σ β :=
@@ -634,7 +640,7 @@ infixl:55 " ~~> " => andThen
 :::
 
 :::paragraph
-Using {anchorName State}`State` and its helpers, local mutable state can be simulated:
+وباستعمال {anchorName State}`State` ودوالها المساعدة، يمكن محاكاة الحالة المحلية القابلة للتغيير:
 
 ```anchor numberMonadicish
 def number (t : BinTree α) : BinTree (Nat × α) :=
@@ -648,24 +654,25 @@ def number (t : BinTree α) : BinTree (Nat × α) :=
       ok (BinTree.branch numberedLeft (n, x) numberedRight)
   (helper t 0).snd
 ```
-Because {anchorName State}`State` simulates only a single local variable, {anchorName get}`get` and {anchorName set}`set` don't need to refer to any particular variable name.
+ولأن {anchorName State}`State` لا تحاكي إلا متغيّرًا محليًا واحدًا، فلا حاجة بـ {anchorName get}`get` و{anchorName set}`set` إلى الإشارة إلى أي اسم متغيّر معيّن.
 :::
 
-## Monads: A Functional Design Pattern
+## {term "monad"}[المونادات]: نمط تصميم دالي
 %%%
 tag := "monad-as-design-pattern"
+file := "monad-as-design-pattern"
 %%%
 
-Each of these examples has consisted of:
- * A polymorphic type, such as {anchorName first}`Option`, {anchorTerm okExcept}`Except ε`, {anchorTerm save}`WithLog α`, or {anchorTerm andThenState}`State σ`
- * An operator {lit}`andThen` that takes care of some repetitive aspect of sequencing programs that have this type
- * An operator {lit}`ok` that is (in some sense) the most boring way to use the type
- * A collection of other operations, such as {moduleName}`none`, {anchorName failExcept}`fail`, {anchorName save}`save`, and {anchorName get}`get`, that name ways of using the type
+تألّف كلٌّ من هذه الأمثلة مما يأتي:
+ * نوع {term "polymorphic type"}[متعدد الأشكال]، مثل {anchorName first}`Option` أو {anchorTerm okExcept}`Except ε` أو {anchorTerm save}`WithLog α` أو {anchorTerm andThenState}`State σ`
+ * مؤثِّر {lit}`andThen` يتولّى جانبًا متكرّرًا من تسلسل البرامج التي لها هذا النوع
+ * مؤثِّر {lit}`ok` هو (بمعنى ما) أكثر الطرق إملالًا لاستعمال النوع
+ * مجموعة من العمليات الأخرى، مثل {moduleName}`none` و{anchorName failExcept}`fail` و{anchorName save}`save` و{anchorName get}`get`، تسمّي طرقًا لاستعمال النوع
 
-This style of API is called a {deftech}_monad_.
-While the idea of monads is derived from a branch of mathematics called category theory, no understanding of category theory is needed in order to use them for programming.
-The key idea of monads is that each monad encodes a particular kind of side effect using the tools provided by the pure functional language Lean.
-For example, {anchorName first}`Option` represents programs that can fail by returning {moduleName}`none`, {moduleName}`Except` represents programs that can throw exceptions, {moduleName}`WithLog` represents programs that accumulate a log while running, and {anchorName State}`State` represents programs with a single mutable variable.
+يُسمّى هذا الأسلوب من واجهات البرمجة {deftech (key := "monad")}_موناد_ (monad).
+ومع أن فكرة المونادات مشتقّة من فرع من الرياضيات يُسمّى {term "category theory"}[نظرية الفئات]، فلا حاجة إلى أي فهم لنظرية الفئات من أجل استعمالها في البرمجة.
+والفكرة الأساسية للمونادات أن كل موناد يرمّز نوعًا معيّنًا من {term "side effect"}[الآثار الجانبية] باستعمال الأدوات التي توفّرها لغة Lean الدالية النقية.
+فمثلًا، يمثّل {anchorName first}`Option` البرامج التي يمكن أن تفشل بإرجاع {moduleName}`none`، ويمثّل {moduleName}`Except` البرامج التي يمكن أن ترمي استثناءات، ويمثّل {moduleName}`WithLog` البرامج التي تجمّع سجلًّا في أثناء تشغيلها، ويمثّل {anchorName State}`State` البرامج ذات المتغيّر الوحيد القابل للتغيير.
 
 {include 1 FPLean.Monads.Class}
 

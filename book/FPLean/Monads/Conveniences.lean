@@ -10,18 +10,20 @@ open FPLean
 set_option verso.exampleProject "../examples"
 set_option verso.exampleModule "Examples.Monads.Conveniences"
 
-#doc (Manual) "Additional Conveniences" =>
+#doc (Manual) "تسهيلات إضافية" =>
 %%%
 tag := "monads-conveniences"
+file := "monads-conveniences"
 %%%
 
-# Shared Argument Types
+# أنواع {term "argument"}[الوسائط] المشتركة
 %%%
 tag := "shared-argument-types"
+file := "shared-argument-types"
 %%%
 
-When defining a function that takes multiple arguments that have the same type, both can be written before the same colon.
-For example,
+عند تعريف دالة تأخذ عدة وسائط لها النوع نفسه، يمكن كتابتها كلها قبل النقطتين الرأسيتين نفسها.
+فمثلًا،
 
 ```anchor equalHuhOld
 def equal? [BEq α] (x : α) (y : α) : Option α :=
@@ -30,7 +32,7 @@ def equal? [BEq α] (x : α) (y : α) : Option α :=
   else
     none
 ```
-can be written
+يمكن كتابتها
 
 ```anchor equalHuhNew
 def equal? [BEq α] (x y : α) : Option α :=
@@ -39,24 +41,25 @@ def equal? [BEq α] (x y : α) : Option α :=
   else
     none
 ```
-This is especially useful when the type signature is large.
+وهذا مفيد خصوصًا حين تكون {term "type signature"}[بصمة النوع] كبيرة.
 
-# Leading Dot Notation
+# {term "leading dot notation"}[ترميز النقطة البادئة]
 %%%
 tag := "leading-dot-notation"
+file := "leading-dot-notation"
 %%%
 
-The constructors of an inductive type are in a namespace.
-This allows multiple related inductive types to use the same constructor names, but it can lead to programs becoming verbose.
-In contexts where the inductive type in question is known, the namespace can be omitted by preceding the constructor's name with a dot, and Lean uses the expected type to resolve the constructor names.
-For example, a function that mirrors a binary tree can be written:
+{term "constructor"}[مُنشئات] {term "inductive type"}[النوع الاستقرائي] موجودة في {term "namespace"}[فضاء أسماء].
+وهذا يسمح لعدة أنواع استقرائية مترابطة باستعمال أسماء المُنشئات نفسها، لكنه قد يجعل البرامج مُسهَبة.
+وفي السياقات التي يكون فيها النوع الاستقرائي المعنيّ معروفًا، يمكن حذف فضاء الأسماء بوضع نقطة قبل اسم المُنشئ، ويستعمل Lean النوع المتوقَّع لتحديد أسماء المُنشئات.
+فمثلًا، يمكن كتابة دالة تعكس {term "binary tree"}[شجرة ثنائية] هكذا:
 
 ```anchor mirrorOld
 def BinTree.mirror : BinTree α → BinTree α
   | BinTree.leaf => BinTree.leaf
   | BinTree.branch l x r => BinTree.branch (mirror r) x (mirror l)
 ```
-Omitting the namespaces makes it significantly shorter, at the cost of making the program harder to read in contexts like code review tools that don't include the Lean compiler:
+وحذف فضاءات الأسماء يجعلها أقصر بكثير، على حساب جعل البرنامج أصعب قراءةً في سياقات مثل أدوات مراجعة الشفرة التي لا تتضمّن {term "compiler"}[مترجِم] Lean:
 
 ```anchor mirrorNew
 def BinTree.mirror : BinTree α → BinTree α
@@ -64,8 +67,8 @@ def BinTree.mirror : BinTree α → BinTree α
   | .branch l x r => .branch (mirror r) x (mirror l)
 ```
 
-Using the expected type of an expression to disambiguate a namespace is also applicable to names other than constructors.
-If {anchorName BinTreeEmpty}`BinTree.empty` is defined as an alternative way of creating {anchorName BinTreeEmpty}`BinTree`s, then it can also be used with dot notation:
+واستعمال النوع المتوقَّع لتعبير لرفع الالتباس عن فضاء أسماء ينطبق أيضًا على أسماء غير المُنشئات.
+فإذا عُرِّفت {anchorName BinTreeEmpty}`BinTree.empty` طريقةً بديلة لإنشاء قيم {anchorName BinTreeEmpty}`BinTree`، فيمكن أيضًا استعمالها مع ترميز النقطة:
 
 ```anchor BinTreeEmpty
 def BinTree.empty : BinTree α := .leaf
@@ -77,13 +80,14 @@ def BinTree.empty : BinTree α := .leaf
 BinTree.empty : BinTree Nat
 ```
 
-# Or-Patterns
+# {term "or-pattern"}[أنماط «أو»]
 %%%
 tag := "or-patterns"
+file := "or-patterns"
 %%%
 
-In contexts that allow multiple patterns, such as {kw}`match`-expressions, multiple patterns may share their result expressions.
-The datatype {anchorName Weekday}`Weekday` that represents days of the week:
+في السياقات التي تسمح بأنماط متعددة، مثل تعابير {kw}`match`، يمكن لأنماط متعددة أن تشترك في تعابير نتيجتها.
+نوع البيانات {anchorName Weekday}`Weekday` الذي يمثّل أيام الأسبوع:
 
 ```anchor Weekday
 inductive Weekday where
@@ -97,7 +101,7 @@ inductive Weekday where
 deriving Repr
 ```
 
-Pattern matching can be used to check whether a day is a weekend:
+يمكن استعمال {term "pattern matching"}[مطابقة الأنماط] لفحص ما إذا كان يوم ما يوم عطلة نهاية الأسبوع:
 
 ```anchor isWeekendA
 def Weekday.isWeekend (day : Weekday) : Bool :=
@@ -106,7 +110,7 @@ def Weekday.isWeekend (day : Weekday) : Bool :=
   | Weekday.sunday => true
   | _ => false
 ```
-This can already be simplified by using constructor dot notation:
+ويمكن تبسيط هذا من الآن باستعمال ترميز النقطة للمُنشئات:
 
 ```anchor isWeekendB
 def Weekday.isWeekend (day : Weekday) : Bool :=
@@ -115,7 +119,7 @@ def Weekday.isWeekend (day : Weekday) : Bool :=
   | .sunday => true
   | _ => false
 ```
-Because both weekend patterns have the same result expression ({anchorName isWeekendC}`true`), they can be condensed into one:
+ولأن لنمطَي عطلة نهاية الأسبوع تعبير النتيجة نفسه ({anchorName isWeekendC}`true`)، يمكن دمجهما في نمط واحد:
 
 ```anchor isWeekendC
 def Weekday.isWeekend (day : Weekday) : Bool :=
@@ -123,7 +127,7 @@ def Weekday.isWeekend (day : Weekday) : Bool :=
   | .saturday | .sunday => true
   | _ => false
 ```
-This can be further simplified into a version in which the argument is not named:
+ويمكن تبسيط هذا أكثر إلى نسخة لا يُسمّى فيها الوسيط:
 
 ```anchor isWeekendD
 def Weekday.isWeekend : Weekday → Bool
@@ -131,28 +135,28 @@ def Weekday.isWeekend : Weekday → Bool
   | _ => false
 ```
 
-Behind the scenes, the result expression is simply duplicated across each pattern.
-This means that patterns can bind variables, as in this example that removes the {anchorName SumNames}`inl` and {anchorName SumNames}`inr` constructors from a sum type in which both contain the same type of value:
+خلف الكواليس، يُكرَّر تعبير النتيجة ببساطة في كل نمط.
+وهذا يعني أن الأنماط تستطيع ربط متغيّرات، كما في هذا المثال الذي يزيل المُنشئين {anchorName SumNames}`inl` و{anchorName SumNames}`inr` من {term "sum type"}[نوع مجموع] يحتوي كلاهما فيه على النوع نفسه من القيم:
 
 ```anchor condense
 def condense : α ⊕ α → α
   | .inl x | .inr x => x
 ```
-Because the result expression is duplicated, the variables bound by the patterns are not required to have the same types.
-Overloaded functions that work for multiple types may be used to write a single result expression that works for patterns that bind variables of different types:
+ولأن تعبير النتيجة مكرَّر، لا يُشترط أن يكون للمتغيّرات التي تربطها الأنماط الأنواع نفسها.
+ويمكن استعمال الدوال {term "overloading"}[المحمَّلة تحميلًا زائدًا] التي تعمل مع أنواع متعددة لكتابة تعبير نتيجة واحد يعمل مع أنماط تربط متغيّرات من أنواع مختلفة:
 
 ```anchor stringy
 def stringy : Nat ⊕ Weekday → String
   | .inl x | .inr x => s!"It is {repr x}"
 ```
-In practice, only variables shared in all patterns can be referred to in the result expression, because the result must make sense for each pattern.
-In {anchorName getTheNat}`getTheNat`, only {anchorName getTheNat}`n` can be accessed, and attempts to use either {anchorName getTheNat}`x` or {anchorName getTheNat}`y` lead to errors.
+وعمليًا، لا يمكن الإشارة في تعبير النتيجة إلا إلى المتغيّرات المشتركة في كل الأنماط، لأن النتيجة يجب أن يكون لها معنى من أجل كل نمط.
+ففي {anchorName getTheNat}`getTheNat`، لا يمكن الوصول إلا إلى {anchorName getTheNat}`n`، ومحاولات استعمال {anchorName getTheNat}`x` أو {anchorName getTheNat}`y` تؤدّي إلى أخطاء.
 
 ```anchor getTheNat
 def getTheNat : (Nat × α) ⊕ (Nat × β) → Nat
   | .inl (n, x) | .inr (n, y) => n
 ```
-Attempting to access {anchorName getTheAlpha}`x` in a similar definition causes an error because there is no {anchorName getTheAlpha}`x` available in the second pattern:
+ومحاولة الوصول إلى {anchorName getTheAlpha}`x` في تعريف مماثل تسبّب خطأً لأنه لا يوجد {anchorName getTheAlpha}`x` متاح في النمط الثاني:
 ```anchor getTheAlpha
 def getTheAlpha : (Nat × α) ⊕ (Nat × α) → α
   | .inl (n, x) | .inr (n, y) => x
@@ -161,8 +165,8 @@ def getTheAlpha : (Nat × α) ⊕ (Nat × α) → α
 Unknown identifier `x`
 ```
 
-The fact that the result expression is essentially copy-pasted to each branch of the pattern match can lead to some surprising behavior.
-For example, the following definitions are acceptable because the {anchorName SumNames}`inr` version of the result expression refers to the global definition of {anchorName getTheString}`str`:
+وكون تعبير النتيجة يُنسخ ويُلصق في جوهره في كل فرع من فروع مطابقة الأنماط قد يؤدّي إلى سلوك مفاجئ.
+فمثلًا، التعريفات الآتية مقبولة لأن نسخة {anchorName SumNames}`inr` من تعبير النتيجة تشير إلى التعريف العام لـ {anchorName getTheString}`str`:
 
 ```anchor getTheString
 def str := "Some string"
@@ -170,15 +174,15 @@ def str := "Some string"
 def getTheString : (Nat × String) ⊕ (Nat × β) → String
   | .inl (n, str) | .inr (n, y) => str
 ```
-Calling this function on both constructors reveals the confusing behavior.
-In the first case, a type annotation is needed to tell Lean which type {anchorName getTheString}`β` should be:
+واستدعاء هذه الدالة على المُنشئين كليهما يكشف السلوك المُربك.
+في الحالة الأولى، يلزم {term "type annotation"}[تعليق نوع] لإخبار Lean بما ينبغي أن يكون عليه النوع {anchorName getTheString}`β`:
 ```anchor getOne
 #eval getTheString (.inl (20, "twenty") : (Nat × String) ⊕ (Nat × String))
 ```
 ```anchorInfo getOne
 "twenty"
 ```
-In the second case, the global definition is used:
+وفي الحالة الثانية، يُستعمل التعريف العام:
 ```anchor getTwo
 #eval getTheString (.inr (20, "twenty"))
 ```
@@ -186,5 +190,5 @@ In the second case, the global definition is used:
 "Some string"
 ```
 
-Using or-patterns can vastly simplify some definitions and increase their clarity, as in {anchorName isWeekendD}`Weekday.isWeekend`.
-Because there is a potential for confusing behavior, it's a good idea to be careful when using them, especially when variables of multiple types or disjoint sets of variables are involved.
+يمكن لاستعمال أنماط «أو» أن يبسّط بعض التعريفات كثيرًا ويزيد وضوحها، كما في {anchorName isWeekendD}`Weekday.isWeekend`.
+ولأن هناك احتمالًا لسلوك مُربك، فمن الجيد الحذر عند استعمالها، خصوصًا حين يتعلّق الأمر بمتغيّرات من أنواع متعددة أو بمجموعات منفصلة من المتغيّرات.

@@ -10,26 +10,27 @@ open FPLean
 set_option verso.exampleProject "../examples"
 set_option verso.exampleModule "Examples.Monads.Class"
 
-#doc (Manual) "The Monad Type Class" =>
+#doc (Manual) "{term \"type class\"}[فئة الأنواع] Monad" =>
 %%%
 tag := "monad-type-class"
+file := "monad-type-class"
 %%%
 
 :::paragraph
-Rather than having to import an operator like {lit}`ok` or {lit}`andThen` for each type that is a monad, the Lean standard library contains a type class that allow them to be overloaded, so that the same operators can be used for _any_ monad.
-Monads have two operations, which are the equivalent of {lit}`ok` and {lit}`andThen`:
+بدلًا من الاضطرار إلى استيراد {term "operator"}[مؤثِّر] مثل {lit}`ok` أو {lit}`andThen` لكل نوع هو موناد، تحتوي {term "standard library"}[المكتبة المعيارية] في Lean على فئة أنواع تسمح {term "overloading"}[بتحميلهما تحميلًا زائدًا]، حتى يمكن استعمال المؤثِّرات نفسها مع _أي_ موناد.
+للمونادات عمليتان، تكافئان {lit}`ok` و{lit}`andThen`:
 
 ```anchor FakeMonad
 class Monad (m : Type → Type) where
   pure : α → m α
   bind : m α → (α → m β) → m β
 ```
-This definition is slightly simplified.
-The actual definition in the Lean library is somewhat more involved, and will be presented later.
+هذا التعريف مبسّط قليلًا.
+فالتعريف الفعلي في {term "library"}[مكتبة] Lean أكثر تعقيدًا نوعًا ما، وسيُعرض لاحقًا.
 :::
 
 :::paragraph
-The {anchorName MonadOptionExcept}`Monad` instances for {anchorName MonadOptionExcept}`Option` and {anchorTerm MonadOptionExcept}`Except ε` can be created by adapting the definitions of their respective {lit}`andThen` operations:
+يمكن إنشاء {term "instance"}[مثيلات] {anchorName MonadOptionExcept}`Monad` من أجل {anchorName MonadOptionExcept}`Option` و{anchorTerm MonadOptionExcept}`Except ε` بتكييف تعريفات عمليات {lit}`andThen` الخاصة بكلٍّ منهما:
 
 ```anchor MonadOptionExcept
 instance : Monad Option where
@@ -49,10 +50,10 @@ instance : Monad (Except ε) where
 :::
 
 :::paragraph
-As an example, {lit}`firstThirdFifthSeventh` was defined separately for {anchorTerm Names}`Option α` and {anchorTerm Names}`Except String α` return types.
-Now, it can be defined polymorphically for _any_ monad.
-It does, however, require a lookup function as an argument, because different monads might fail to find a result in different ways.
-The infix version of {anchorName FakeMonad}`bind` is {lit}`>>=`, which plays the same role as {lit}`~~>` in the examples.
+على سبيل المثال، عُرّفت {lit}`firstThirdFifthSeventh` على نحو منفصل من أجل {term "return type"}[نوعَي الإرجاع] {anchorTerm Names}`Option α` و{anchorTerm Names}`Except String α`.
+والآن، يمكن تعريفها تعريفًا متعدد الأشكال من أجل _أي_ موناد.
+لكنها تتطلّب دالة بحث {term "argument"}[وسيطًا]، لأن المونادات المختلفة قد تفشل في إيجاد نتيجة بطرق مختلفة.
+والنسخة {term "infix"}[الوسطية] من {anchorName FakeMonad}`bind` هي {lit}`>>=`، التي تؤدّي الدور نفسه الذي أدّاه {lit}`~~>` في الأمثلة.
 
 ```anchor firstThirdFifthSeventhMonad
 def firstThirdFifthSeventh [Monad m] (lookup : List α → Nat → m α)
@@ -66,7 +67,7 @@ def firstThirdFifthSeventh [Monad m] (lookup : List α → Nat → m α)
 :::
 
 :::paragraph
-Given example lists of slow mammals and fast birds, this implementation of {anchorName firstThirdFifthSeventhMonad}`firstThirdFifthSeventh` can be used with {moduleName}`Option`:
+بمعلومية قوائم أمثلة من الثدييات البطيئة والطيور السريعة، يمكن استعمال هذا التنفيذ لـ {anchorName firstThirdFifthSeventhMonad}`firstThirdFifthSeventh` مع {moduleName}`Option`:
 
 ```anchor animals
 def slowMammals : List String :=
@@ -97,7 +98,7 @@ some ("Peregrine falcon", "Golden eagle", "Spur-winged goose", "Anna's hummingbi
 :::
 
 :::paragraph
-After renaming {anchorName getOrExcept}`Except`'s lookup function {lit}`get` to something more specific, the very same implementation of {anchorName firstThirdFifthSeventhMonad}`firstThirdFifthSeventh` can be used with {anchorName getOrExcept}`Except` as well:
+وبعد إعادة تسمية دالة البحث {lit}`get` الخاصة بـ {anchorName getOrExcept}`Except` باسم أكثر تحديدًا، يمكن استعمال التنفيذ نفسه تمامًا لـ {anchorName firstThirdFifthSeventhMonad}`firstThirdFifthSeventh` مع {anchorName getOrExcept}`Except` أيضًا:
 
 ```anchor getOrExcept
 def getOrExcept (xs : List α) (i : Nat) : Except String α :=
@@ -119,17 +120,18 @@ Except.error "Index 2 not found (maximum is 1)"
 ```anchorInfo okFast
 Except.ok ("Peregrine falcon", "Golden eagle", "Spur-winged goose", "Anna's hummingbird")
 ```
-The fact that {anchorName firstThirdFifthSeventhMonad}`m` must have a {anchorName firstThirdFifthSeventhMonad}`Monad` instance means that the {lit}`>>=` and {anchorName firstThirdFifthSeventhMonad}`pure` operations are available.
+وكون {anchorName firstThirdFifthSeventhMonad}`m` يجب أن يكون له مثيل {anchorName firstThirdFifthSeventhMonad}`Monad` يعني أن العمليتين {lit}`>>=` و{anchorName firstThirdFifthSeventhMonad}`pure` متاحتان.
 :::
 
-# General Monad Operations
+# عمليات {term "monad"}[المونادات] العامة
 %%%
 tag := "monad-class-polymorphism"
+file := "monad-class-polymorphism"
 %%%
 
 :::paragraph
-Because many different types are monads, functions that are polymorphic over _any_ monad are very powerful.
-For example, the function {anchorName mapM}`mapM` is a version of {anchorName Names (show:=map)}`Functor.map` that uses a {anchorName mapM}`Monad` to sequence and combine the results of applying a function:
+لأن أنواعًا مختلفة كثيرة هي مونادات، فإن الدوال متعددة الأشكال على _أي_ موناد قوية جدًا.
+فمثلًا، الدالة {anchorName mapM}`mapM` نسخة من {anchorName Names (show:=map)}`Functor.map` تستعمل {anchorName mapM}`Monad` لتسلسل نتائج تطبيق دالة ودمجها:
 
 ```anchor mapM
 def mapM [Monad m] (f : α → m β) : List α → m (List β)
@@ -139,16 +141,16 @@ def mapM [Monad m] (f : α → m β) : List α → m (List β)
     mapM f xs >>= fun tl =>
     pure (hd :: tl)
 ```
-The return type of the function argument {anchorName mapM}`f` determines which {anchorName mapM}`Monad` instance will be used.
-In other words, {anchorName mapM}`mapM` can be used for functions that produce logs, for functions that can fail, or for functions that use mutable state.
-Because {anchorName mapM}`f`'s type determines the available effects, they can be tightly controlled by API designers.
+يحدّد نوع إرجاع الوسيط الدالي {anchorName mapM}`f` أيّ مثيل لـ {anchorName mapM}`Monad` سيُستعمل.
+وبعبارة أخرى، يمكن استعمال {anchorName mapM}`mapM` مع الدوال التي تنتج سجلات، أو مع الدوال التي يمكن أن تفشل، أو مع الدوال التي تستعمل {term "state"}[حالة] قابلة للتغيير.
+ولأن نوع {anchorName mapM}`f` يحدّد {term "effect"}[الآثار] المتاحة، يستطيع مصمّمو {term "API"}[واجهات البرمجة] التحكّم فيها بإحكام.
 :::
 
 :::paragraph
-As described in {ref "numbering-tree-nodes"}[this chapter's introduction], {anchorTerm StateEx}`State σ α` represents programs that make use of a mutable variable of type {anchorName StateEx}`σ` and return a value of type {anchorName StateEx}`α`.
-These programs are actually functions from a starting state to a pair of a value and a final state.
-The {anchorName StateMonad}`Monad` class requires that its parameter expect a single type argument—that is, it should be a {anchorTerm StateEx}`Type → Type`.
-This means that the instance for {anchorName StateMonad}`State` should mention the state type {anchorName StateMonad}`σ`, which becomes a parameter to the instance:
+كما وُصف في {ref "numbering-tree-nodes"}[مقدّمة هذا الفصل]، يمثّل {anchorTerm StateEx}`State σ α` البرامج التي تستعمل متغيّرًا قابلًا للتغيير من النوع {anchorName StateEx}`σ` وتُرجع قيمة من النوع {anchorName StateEx}`α`.
+وهذه البرامج في الحقيقة دوال من حالة ابتدائية إلى زوج من قيمة وحالة نهائية.
+وتتطلّب الفئة {anchorName StateMonad}`Monad` أن يتوقّع معاملها {term "type argument"}[وسيطًا نوعيًا] واحدًا، أي أن يكون {anchorTerm StateEx}`Type → Type`.
+وهذا يعني أن المثيل من أجل {anchorName StateMonad}`State` ينبغي أن يذكر نوع الحالة {anchorName StateMonad}`σ`، الذي يصبح {term "parameter"}[معاملًا] للمثيل:
 
 ```anchor StateMonad
 instance : Monad (State σ) where
@@ -158,8 +160,8 @@ instance : Monad (State σ) where
       let (s', x) := first s
       next x s'
 ```
-This means that the type of the state cannot change between calls to {anchorName StateEx}`get` and {anchorName StateEx}`set` that are sequenced using {anchorName StateMonad}`bind`, which is a reasonable rule for stateful computations.
-The operator {anchorName increment}`increment` increases a saved state by a given amount, returning the old value:
+وهذا يعني أن نوع الحالة لا يمكن أن يتغيّر بين استدعاءات {anchorName StateEx}`get` و{anchorName StateEx}`set` المتسلسلة باستعمال {anchorName StateMonad}`bind`، وهي قاعدة معقولة للحسابات ذات الحالة.
+ويزيد المؤثِّر {anchorName increment}`increment` حالةً محفوظة بمقدار معطى، ويُرجع القيمة القديمة:
 
 ```anchor increment
 def increment (howMuch : Int) : State Int Int :=
@@ -170,10 +172,10 @@ def increment (howMuch : Int) : State Int Int :=
 :::
 
 :::paragraph
-Using {anchorName mapMincrementOut}`mapM` with {anchorName mapMincrementOut}`increment` results in a program that computes the sum of the entries in a list.
-More specifically, the mutable variable contains the sum so far, while the resulting list contains a running sum.
-In other words, {anchorTerm mapMincrement}`mapM increment` has type {anchorTerm mapMincrement}`List Int → State Int (List Int)`, and expanding the definition of {anchorName StateMonad}`State` yields {anchorTerm mapMincrement2}`List Int → Int → (Int × List Int)`.
-It takes an initial sum as an argument, which should be {anchorTerm mapMincrementOut}`0`:
+استعمال {anchorName mapMincrementOut}`mapM` مع {anchorName mapMincrementOut}`increment` ينتج برنامجًا يحسب مجموع عناصر قائمة.
+وعلى وجه التحديد، يحتوي المتغيّر القابل للتغيير على المجموع حتى الآن، بينما تحتوي القائمة الناتجة على مجموع تراكمي.
+وبعبارة أخرى، نوع {anchorTerm mapMincrement}`mapM increment` هو {anchorTerm mapMincrement}`List Int → State Int (List Int)`، وتوسيع تعريف {anchorName StateMonad}`State` ينتج {anchorTerm mapMincrement2}`List Int → Int → (Int × List Int)`.
+وهو يأخذ مجموعًا ابتدائيًا وسيطًا، ينبغي أن يكون {anchorTerm mapMincrementOut}`0`:
 ```anchor mapMincrementOut
 #eval mapM increment [1, 2, 3, 4, 5] 0
 ```
@@ -183,8 +185,8 @@ It takes an initial sum as an argument, which should be {anchorTerm mapMincremen
 :::
 
 :::paragraph
-A {ref "logging"}[logging effect] can be represented using {anchorName MonadWriter}`WithLog`.
-Just like {anchorName StateEx}`State`, its {anchorName MonadWriter}`Monad` instance is polymorphic with respect to the type of the logged data:
+يمكن تمثيل {ref "logging"}[أثر التسجيل] باستعمال {anchorName MonadWriter}`WithLog`.
+وتمامًا مثل {anchorName StateEx}`State`، فإن مثيل {anchorName MonadWriter}`Monad` الخاص به متعدد الأشكال بالنسبة إلى نوع البيانات المسجَّلة:
 
 ```anchor MonadWriter
 instance : Monad (WithLog logged) where
@@ -197,7 +199,7 @@ instance : Monad (WithLog logged) where
 :::
 
 :::paragraph
-{anchorName saveIfEven}`saveIfEven` is a function that logs even numbers but returns its argument unchanged:
+{anchorName saveIfEven}`saveIfEven` دالة تسجّل الأعداد الزوجية لكنها تُرجع وسيطها دون تغيير:
 
 ```anchor saveIfEven
 def saveIfEven (i : Int) : WithLog Int Int :=
@@ -206,7 +208,7 @@ def saveIfEven (i : Int) : WithLog Int Int :=
    else pure ()) >>= fun () =>
   pure i
 ```
-Using this function with {anchorName mapMsaveIfEven}`mapM` results in a log containing even numbers paired with an unchanged input list:
+واستعمال هذه الدالة مع {anchorName mapMsaveIfEven}`mapM` ينتج سجلًّا يحتوي على الأعداد الزوجية مقرونًا بقائمة الدخل دون تغيير:
 ```anchor mapMsaveIfEven
 #eval mapM saveIfEven [1, 2, 3, 4, 5]
 ```
@@ -216,15 +218,16 @@ Using this function with {anchorName mapMsaveIfEven}`mapM` results in a log cont
 :::
 
 
-# The Identity Monad
+# {term "identity monad"}[موناد الهوية]
 %%%
 tag := "Id-monad"
+file := "Id-monad"
 %%%
 
-Monads encode programs with effects, such as failure, exceptions, or logging, into explicit representations as data and functions.
-Sometimes, however, an API will be written to use a monad for flexibility, but the API's client may not require any encoded effects.
-The {deftech}_identity monad_ is a monad that has no effects.
-It allows pure code to be used with monadic APIs:
+ترمّز المونادات البرامج ذات الآثار، مثل الفشل أو الاستثناءات أو التسجيل، في تمثيلات صريحة على شكل بيانات ودوال.
+لكن أحيانًا تُكتب واجهة برمجة بحيث تستعمل موناد من أجل المرونة، بينما قد لا يحتاج مستعمل واجهة البرمجة إلى أي آثار مرمَّزة.
+{deftech (key := "identity monad")}_موناد الهوية_ (identity monad) موناد ليس له أي آثار.
+وهو يسمح باستعمال الشفرة النقية مع واجهات البرمجة المونادية:
 
 ```anchor IdMonad
 def Id (t : Type) : Type := t
@@ -233,17 +236,17 @@ instance : Monad Id where
   pure x := x
   bind x f := f x
 ```
-The type of {anchorName IdMonad}`pure` should be {anchorTerm IdMore}`α → Id α`, but {anchorTerm IdMore}`Id α` reduces to just {anchorTerm IdMore}`α`.
-Similarly, the type of {anchorName IdMonad}`bind` should be {anchorTerm IdMore}`α → (α → Id β) → Id β`.
-Because this reduces to {anchorTerm IdMore}`α → (α → β) → β`, the second argument can be applied to the first to find the result.
+ينبغي أن يكون نوع {anchorName IdMonad}`pure` هو {anchorTerm IdMore}`α → Id α`، لكن {anchorTerm IdMore}`Id α` يُختزل إلى {anchorTerm IdMore}`α` فقط.
+وبالمثل، ينبغي أن يكون نوع {anchorName IdMonad}`bind` هو {anchorTerm IdMore}`α → (α → Id β) → Id β`.
+ولأن هذا يُختزل إلى {anchorTerm IdMore}`α → (α → β) → β`، يمكن تطبيق الوسيط الثاني على الأول لإيجاد النتيجة.
 
 :::paragraph
-With the identity monad, {anchorName mapMId}`mapM` becomes equivalent to {anchorName Names (show:=map)}`Functor.map`
-To call it this way, however, Lean requires a hint that the intended monad is {anchorName mapMId}`Id`:
+مع موناد الهوية، يصبح {anchorName mapMId}`mapM` مكافئًا لـ {anchorName Names (show:=map)}`Functor.map`
+لكن لاستدعائه بهذه الطريقة، يتطلّب Lean تلميحًا إلى أن الموناد المقصود هو {anchorName mapMId}`Id`:
 ```anchor mapMId
 def numbers := mapM (m := Id) (do return · + 1) [1, 2, 3, 4, 5]
 ```
-Using {anchorName mapMIdId}`mapM` in a context in which the type doesn't provide any specific hints about which monad is to be used results in an “instance problem is stuck” message:
+واستعمال {anchorName mapMIdId}`mapM` في سياق لا يوفّر فيه النوع أي تلميحات محدّدة عن الموناد المراد استعماله ينتج رسالة «instance problem is stuck» (مسألة المثيل عالقة):
 ```anchor mapMIdId
 def numbers := mapM (do return · + 1) [1, 2, 3, 4, 5]
 ```
@@ -257,53 +260,55 @@ Hint: Adding type annotations and supplying implicit arguments to functions can 
 ```
 :::
 
-# The Monad Contract
+# عقد {term "monad"}[الموناد]
 %%%
 tag := "monad-contract"
+file := "monad-contract"
 %%%
 
-Just as every pair of instances of {anchorName MonadContract}`BEq` and {anchorName MonadContract}`Hashable` should ensure that any two equal values have the same hash, there is a contract that each instance of {anchorName MonadContract}`Monad` should obey.
-First, {anchorName MonadContract}`pure` should be a left identity of {anchorName MonadContract}`bind`.
-That is, {anchorTerm MonadContract}`bind (pure v) f` should be the same as {anchorTerm MonadContract}`f v`.
-Secondly, {anchorName MonadContract}`pure` should be a right identity of {anchorName MonadContract}`bind`, so {anchorTerm MonadContract}`bind v pure` is the same as {anchorName MonadContract2}`v`.
-Finally, {anchorName MonadContract}`bind` should be associative, so {anchorTerm MonadContract}`bind (bind v f) g` is the same as {anchorTerm MonadContract}`bind v (fun x => bind (f x) g)`.
+كما أن كل زوج من مثيلات {anchorName MonadContract}`BEq` و{anchorName MonadContract}`Hashable` ينبغي أن يضمن أن لأي قيمتين متساويتين قيمة التجزئة نفسها، هناك عقد ينبغي أن يلتزم به كل مثيل لـ {anchorName MonadContract}`Monad`.
+أولًا، ينبغي أن تكون {anchorName MonadContract}`pure` {term "identity element"}[عنصرًا محايدًا] من اليسار لـ {anchorName MonadContract}`bind`.
+أي إن {anchorTerm MonadContract}`bind (pure v) f` ينبغي أن يكون مثل {anchorTerm MonadContract}`f v`.
+ثانيًا، ينبغي أن تكون {anchorName MonadContract}`pure` عنصرًا محايدًا من اليمين لـ {anchorName MonadContract}`bind`، فيكون {anchorTerm MonadContract}`bind v pure` مثل {anchorName MonadContract2}`v`.
+وأخيرًا، ينبغي أن تكون {anchorName MonadContract}`bind` {term "associative property"}[تجميعية]، فيكون {anchorTerm MonadContract}`bind (bind v f) g` مثل {anchorTerm MonadContract}`bind v (fun x => bind (f x) g)`.
 
-This contract specifies the expected properties of programs with effects more generally.
-Because {anchorName MonadContract}`pure` has no effects, sequencing its effects with {anchorName MonadContract}`bind` shouldn't change the result.
-The associative property of {anchorName MonadContract}`bind` basically says that the sequencing bookkeeping itself doesn't matter, so long as the order in which things are happening is preserved.
+يحدّد هذا العقد الخصائص المتوقَّعة للبرامج ذات الآثار بوجه أعم.
+فلأن {anchorName MonadContract}`pure` ليس لها آثار، ينبغي ألّا يغيّر تسلسل آثارها مع {anchorName MonadContract}`bind` النتيجة.
+وخاصية التجميع لـ {anchorName MonadContract}`bind` تقول في جوهرها إن حسابات التسلسل نفسها لا تهمّ، ما دام الترتيب الذي تقع به الأشياء محفوظًا.
 
-# Exercises
+# تمارين
 %%%
 tag := "monad-class-exercises"
+file := "monad-class-exercises"
 %%%
 
-## Mapping on a Tree
+## التطبيق على {term "tree"}[شجرة]
 %%%
 tag := none
 %%%
 
 :::paragraph
-Define a function {anchorName ex1}`BinTree.mapM`.
-By analogy to {anchorName mapM}`mapM` for lists, this function should apply a monadic function to each data entry in a tree, as a preorder traversal.
-The type signature should be:
+عرّف دالة {anchorName ex1}`BinTree.mapM`.
+وقياسًا على {anchorName mapM}`mapM` للقوائم، ينبغي أن تطبّق هذه الدالة دالةً مونادية على كل عنصر بيانات في شجرة، بوصفها اجتيازًا بالترتيب القبلي.
+وينبغي أن تكون {term "type signature"}[بصمة النوع]:
 ```anchorTerm ex1
 def BinTree.mapM [Monad m] (f : α → m β) : BinTree α → m (BinTree β)
 ```
 :::
 
-## The Option Monad Contract
+## عقد موناد Option
 %%%
 tag := none
 %%%
 
 :::paragraph
-First, write a convincing argument that the {anchorName badOptionMonad}`Monad` instance for {anchorName badOptionMonad}`Option` satisfies the monad contract.
-Then, consider the following instance:
+أولًا، اكتب حجّة مقنعة على أن مثيل {anchorName badOptionMonad}`Monad` من أجل {anchorName badOptionMonad}`Option` يحقّق عقد الموناد.
+ثم انظر في المثيل الآتي:
 ```anchor badOptionMonad
 instance : Monad Option where
   pure x := some x
   bind opt next := none
 ```
-Both methods have the correct type.
-Why does this instance violate the monad contract?
+كلتا {term "method"}[الطريقتين] من النوع الصحيح.
+فلماذا ينتهك هذا المثيل عقد الموناد؟
 :::

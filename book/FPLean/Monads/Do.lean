@@ -10,37 +10,38 @@ open FPLean
 set_option verso.exampleProject "../examples"
 set_option verso.exampleModule "Examples.Monads.Do"
 
-#doc (Manual) "{kw}`do`-Notation for Monads" =>
+#doc (Manual) "{term \"notation\"}[ترميز] {kw}`do` لـ {term \"monad\"}[المونادات]" =>
 %%%
 tag := "monad-do-notation"
+file := "monad-do-notation"
 %%%
 
-While APIs based on monads are very powerful, the explicit use of {lit}`>>=` with anonymous functions is still somewhat noisy.
-Just as infix operators are used instead of explicit calls to {anchorName names}`HAdd.hAdd`, Lean provides a syntax for monads called _{kw}`do`-notation_ that can make programs that use monads easier to read and write.
-This is the very same {kw}`do`-notation that is used to write programs in {anchorName names}`IO`, and {anchorName names}`IO` is also a monad.
+مع أن {term "API"}[واجهات البرمجة] المبنية على المونادات قوية جدًا، فإن الاستعمال الصريح لـ {lit}`>>=` مع {term "anonymous function"}[الدوال المجهولة] يبقى مزدحمًا بعض الشيء.
+وكما تُستعمل {term "infix operator"}[المؤثِّرات الوسطية] بدلًا من الاستدعاءات الصريحة لـ {anchorName names}`HAdd.hAdd`، يوفّر Lean {term "syntax"}[صياغة] للمونادات تُسمّى _ترميز {kw}`do`_ يمكن أن تجعل البرامج التي تستعمل المونادات أسهل قراءةً وكتابةً.
+وهو ترميز {kw}`do` نفسه تمامًا الذي يُستعمل لكتابة البرامج في {anchorName names}`IO`، و{anchorName names}`IO` موناد أيضًا.
 
-In {ref "hello-world"}[Hello, World!], the {kw}`do` syntax is used to combine {anchorName names}`IO` actions, but the meaning of these programs is explained directly.
-Understanding how to program with monads means that {kw}`do` can now be explained in terms of how it translates into uses of the underlying monad operators.
+في {ref "hello-world"}[مرحبًا بالعالم!]، تُستعمل صياغة {kw}`do` لتركيب {term "IO action"}[إجراءات] {anchorName names}`IO`، لكن معنى هذه البرامج يُشرح مباشرةً.
+وفهم كيفية البرمجة بالمونادات يعني أنه يمكن الآن شرح {kw}`do` بدلالة كيفية ترجمتها إلى استعمالات لمؤثِّرات الموناد الأساسية.
 
-The first translation of {kw}`do` is used when the only statement in the {kw}`do` is a single expression {anchorName doSugar1a}`E`.
-In this case, the {kw}`do` is removed, so
+تُستعمل الترجمة الأولى لـ {kw}`do` حين تكون {term "statement (programming)"}[التعليمة] الوحيدة في {kw}`do` تعبيرًا واحدًا {anchorName doSugar1a}`E`.
+في هذه الحالة، تُحذف {kw}`do`، فإن
 ```anchor doSugar1a
 do E
 ```
-translates to
+يُترجم إلى
 ```anchor doSugar1b
 E
 ```
 
-The second translation is used when the first statement of the {kw}`do` is a {kw}`let` with an arrow, binding a local variable.
-This translates to a use of {lit}`>>=` together with a function that binds that very same variable, so
+وتُستعمل الترجمة الثانية حين تكون التعليمة الأولى في {kw}`do` تعليمة {kw}`let` بسهم، تربط {term "local variable"}[متغيّرًا محليًا].
+وهذا يُترجم إلى استعمال {lit}`>>=` مع دالة تربط المتغيّر نفسه تمامًا، فإن
 ```anchor doSugar2a
  do let x ← E₁
     Stmt
     …
     Eₙ
 ```
-translates to
+يُترجم إلى
 ```anchor doSugar2b
 E₁ >>= fun x =>
   do Stmt
@@ -48,14 +49,14 @@ E₁ >>= fun x =>
      Eₙ
 ```
 
-When the first statement of the {kw}`do` block is an expression, then it is considered to be a monadic action that returns {anchorName names}`Unit`, so the function matches the {anchorName names}`Unit` constructor and
+وحين تكون التعليمة الأولى في كتلة {kw}`do` تعبيرًا، فإنها تُعدّ إجراءً مونادياً يُرجع {anchorName names}`Unit`، فتطابق الدالة المُنشئ {anchorName names}`Unit`، وإن
 ```anchor doSugar3a
   do E₁
      Stmt
      …
      Eₙ
 ```
-translates to
+يُترجم إلى
 ```anchor doSugar3b
 E₁ >>= fun () =>
   do Stmt
@@ -63,14 +64,14 @@ E₁ >>= fun () =>
      Eₙ
 ```
 
-Finally, when the first statement of the {kw}`do` block is a {kw}`let` that uses {lit}`:=`, the translated form is an ordinary let expression, so
+وأخيرًا، حين تكون التعليمة الأولى في كتلة {kw}`do` تعليمة {kw}`let` تستعمل {lit}`:=`، يكون الشكل المترجَم تعبير let عاديًا، فإن
 ```anchor doSugar4a
 do let x := E₁
    Stmt
    …
    Eₙ
 ```
-translates to
+يُترجم إلى
 ```anchor doSugar4b
 let x := E₁
 do Stmt
@@ -79,7 +80,7 @@ do Stmt
 ```
 
 :::paragraph
-The definition of {anchorName firstThirdFifthSeventhMonad (module := Examples.Monads.Class)}`firstThirdFifthSeventh` that uses the {anchorName firstThirdFifthSeventhMonad (module := Examples.Monads.Class)}`Monad` class looks like this:
+يبدو تعريف {anchorName firstThirdFifthSeventhMonad (module := Examples.Monads.Class)}`firstThirdFifthSeventh` الذي يستعمل الفئة {anchorName firstThirdFifthSeventhMonad (module := Examples.Monads.Class)}`Monad` هكذا:
 
 ```anchor firstThirdFifthSeventhMonad (module := Examples.Monads.Class)
 def firstThirdFifthSeventh [Monad m] (lookup : List α → Nat → m α)
@@ -90,7 +91,7 @@ def firstThirdFifthSeventh [Monad m] (lookup : List α → Nat → m α)
   lookup xs 6 >>= fun seventh =>
   pure (first, third, fifth, seventh)
 ```
-Using {kw}`do`-notation, it becomes significantly more readable:
+وباستعمال ترميز {kw}`do`، يصبح أسهل قراءةً بكثير:
 ```anchor firstThirdFifthSeventhDo
 def firstThirdFifthSeventh [Monad m] (lookup : List α → Nat → m α)
     (xs : List α) : m (α × α × α × α) := do
@@ -103,7 +104,7 @@ def firstThirdFifthSeventh [Monad m] (lookup : List α → Nat → m α)
 :::
 
 :::paragraph
-Without the {anchorName mapM}`Monad` type class, the function {anchorName numberMonadicish (module := Examples.Monads)}`number` that numbers the nodes of a tree was written:
+من دون {term "type class"}[فئة الأنواع] {anchorName mapM}`Monad`، كُتبت الدالة {anchorName numberMonadicish (module := Examples.Monads)}`number` التي ترقّم عُقد {term "tree"}[شجرة] هكذا:
 
 ```anchor numberMonadicish (module := Examples.Monads)
 def number (t : BinTree α) : BinTree (Nat × α) :=
@@ -117,7 +118,7 @@ def number (t : BinTree α) : BinTree (Nat × α) :=
       ok (BinTree.branch numberedLeft (n, x) numberedRight)
   (helper t 0).snd
 ```
-With {anchorName mapM}`Monad` and {kw}`do`, its definition is much less noisy:
+ومع {anchorName mapM}`Monad` و{kw}`do`، يصبح تعريفها أقل ازدحامًا بكثير:
 
 ```anchor numberDo
 def number (t : BinTree α) : BinTree (Nat × α) :=
@@ -133,9 +134,9 @@ def number (t : BinTree α) : BinTree (Nat × α) :=
 ```
 :::
 
-All of the conveniences from {kw}`do` with {anchorName names}`IO` are also available when using it with other monads.
-For example, nested actions also work in any monad.
-The original definition of {anchorName mapM (module:=Examples.Monads.Class)}`mapM` was:
+كل التسهيلات التي توفّرها {kw}`do` مع {anchorName names}`IO` متاحة أيضًا عند استعمالها مع مونادات أخرى.
+فمثلًا، تعمل {term "nested action"}[الإجراءات المتداخلة] أيضًا في أي موناد.
+كان التعريف الأصلي لـ {anchorName mapM (module:=Examples.Monads.Class)}`mapM`:
 
 ```anchor mapM (module := Examples.Monads.Class)
 def mapM [Monad m] (f : α → m β) : List α → m (List β)
@@ -145,7 +146,7 @@ def mapM [Monad m] (f : α → m β) : List α → m (List β)
     mapM f xs >>= fun tl =>
     pure (hd :: tl)
 ```
-With {kw}`do`-notation, it can be written:
+وبترميز {kw}`do`، يمكن كتابته هكذا:
 
 ```anchor mapM
 def mapM [Monad m] (f : α → m β) : List α → m (List β)
@@ -155,7 +156,7 @@ def mapM [Monad m] (f : α → m β) : List α → m (List β)
     let tl ← mapM f xs
     pure (hd :: tl)
 ```
-Using nested actions makes it almost as short as the original non-monadic {anchorName names}`map`:
+واستعمال الإجراءات المتداخلة يجعله تقريبًا بقِصَر {anchorName names}`map` الأصلية غير المونادية:
 
 ```anchor mapMNested
 def mapM [Monad m] (f : α → m β) : List α → m (List β)
@@ -163,7 +164,7 @@ def mapM [Monad m] (f : α → m β) : List α → m (List β)
   | x :: xs => do
     pure ((← f x) :: (← mapM f xs))
 ```
-Using nested actions, {anchorName numberDoShort}`number` can be made much more concise:
+وباستعمال الإجراءات المتداخلة، يمكن جعل {anchorName numberDoShort}`number` أوجز بكثير:
 
 ```anchor numberDoShort
 def increment : State Nat Nat := do
@@ -185,10 +186,11 @@ def number (t : BinTree α) : BinTree (Nat × α) :=
 
 
 
-# Exercises
+# تمارين
 %%%
 tag := "monad-do-notation-exercises"
+file := "monad-do-notation-exercises"
 %%%
 
- * Rewrite {anchorName evaluateM (module:=Examples.Monads.Class)}`evaluateM`, its helpers, and the different specific use cases using {kw}`do`-notation instead of explicit calls to {lit}`>>=`.
- * Rewrite {anchorName firstThirdFifthSeventhDo}`firstThirdFifthSeventh` using nested actions.
+ * أعِد كتابة {anchorName evaluateM (module:=Examples.Monads.Class)}`evaluateM` ودوالها المساعدة وحالات الاستعمال المحدّدة المختلفة باستعمال ترميز {kw}`do` بدلًا من الاستدعاءات الصريحة لـ {lit}`>>=`.
+ * أعِد كتابة {anchorName firstThirdFifthSeventhDo}`firstThirdFifthSeventh` باستعمال الإجراءات المتداخلة.
