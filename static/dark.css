@@ -1,0 +1,56 @@
+/* Header layout: the dark-mode button at the far top left, the search box just after it.
+   Absolute positions, because the header flex layout put the search box over the title. */
+header #search-wrapper {
+  position: absolute; left: 3.25rem; right: auto; top: 50%; transform: translateY(-50%);
+}
+header #search-wrapper .cb_edit { unicode-bidi: plaintext; text-align: start; }
+#theme-toggle {
+  position: absolute; left: 0.6rem; top: 50%; transform: translateY(-50%);
+  background: none;
+  border: 1px solid var(--verso-toc-border-color);
+  border-radius: 0.4rem;
+  color: var(--verso-text-color);
+  font-size: 1.1rem;
+  line-height: 1;
+  padding: 0.3rem 0.45rem;
+  cursor: pointer;
+}
+#theme-toggle:hover { background: var(--verso-selected-color); }
+
+/* Dark theme: set by the button (saved in localStorage) or by the system setting. */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --verso-background-color: #16181d;
+  --verso-text-color: #e3e3e3;
+  --verso-code-color: #e3e3e3;
+  --verso-structure-color: #f0f0f0;
+  --verso-selected-color: #2b3a55;
+  --verso-toc-background-color: #1d2026;
+  --verso-toc-border-color: #3a3f48;
+  --verso-burger-toc-hidden-color: #e3e3e3;
+  --verso-burger-toc-visible-shadow-color: #16181d;
+  --verso-burger-toc-hidden-shadow-color: #16181d;
+  --verso-tooltip-color: #e3e3e3;
+  --verso-tooltip-bg-color: #2a2e36;
+  --verso-tooltip-border-color: #888;
+  --verso-tooltip-separator-color: #444;
+  --verso-code-hover-bg-color: #2a2e36;
+  --verso-code-info-hover-bg-color: #2c4a99;
+  --verso-code-warning-hover-bg-color: #6b5420;
+  --verso-code-error-hover-bg-color: #6b2a2a;
+  --verso-message-error-color: #ff7b7b;
+  --verso-tactic-state-color: #e3e3e3;
+  --verso-tactic-state-bg-color: #1d2026;
+}
+html[data-theme="dark"] body { background: var(--verso-background-color); color: var(--verso-text-color); }
+html[data-theme="dark"] header { background: #1d2026; box-shadow: 0 0 6px #000; }
+html[data-theme="dark"] .header-title,
+html[data-theme="dark"] .prev-next-buttons > *,
+html[data-theme="dark"] #toc a:hover { color: var(--verso-structure-color); }
+html[data-theme="dark"] #toc a { color: #c8c8c8; }
+html[data-theme="dark"] #toc .split-toc label.toggle-split-toc::before { background-color: #c8c8c8; }
+html[data-theme="dark"] a { color: #8ab4ff; }
+html[data-theme="dark"] .information pre, html[data-theme="dark"] .information code { border-color: #6b8cff; }
+html[data-theme="dark"] img[src$="lean_logo.svg"] { filter: invert(1) hue-rotate(180deg); }
+html[data-theme="dark"] .ar-term { color: #ff8a80; }
+html[data-theme="dark"] .ar-term.term-green { color: #81c784; }

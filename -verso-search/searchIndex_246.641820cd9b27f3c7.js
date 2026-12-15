@@ -1,0 +1,1 @@
+window.docContents[246].resolve({"/getting-to-know/evaluating/#evaluating-exercises":{"contents":"ما قيم التعابير الآتية؟ احسبها يدويًا،\nثم أدخلها في Lean للتحقق من إجابتك.\n\n* * * * * \n\n","context":"البرمجة الدالية  في Lean\u0009التعرّف على Lean\u0009تقييم   التعابير","header":"1.1.2. تمارين","id":"/getting-to-know/evaluating/#evaluating-exercises"}});

@@ -1,0 +1,1 @@
+window.docContents[216].resolve({"/Programming___-Proving___-and-Performance/Summary/#programs-proofs-summary":{"contents":"\n\n\n\n\n\n\n\n\n\n\n\n","context":"البرمجة الدالية  في Lean\u0009البرمجة والبرهان والأداء","header":"8.8. Summary","id":"/Programming___-Proving___-and-Performance/Summary/#programs-proofs-summary"}});

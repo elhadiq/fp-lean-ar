@@ -1,0 +1,1 @@
+window.docContents[14].resolve({"/monads/monads-arithmetic-example/#monads-arithmetic-example-exercises":{"contents":"\n\n\n\n\n\n","context":"البرمجة الدالية  في Lean\u0009المونادات\u0009مثال: الحساب في  المونادات\u0009آثار  أخرى","header":"4.3.3.4. تمارين","id":"/monads/monads-arithmetic-example/#monads-arithmetic-example-exercises"}});

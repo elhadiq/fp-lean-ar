@@ -1,0 +1,2310 @@
+<!DOCTYPE html>
+<html><head><script>
+(function () {
+  const canonical = "Functors___-Applicative-Functors___-and-Monads/universe-levels/";
+  const loc = window.location;
+  const path = loc.pathname;
+
+  // Normalize the path by which the page was accessed to the directory form
+  // that canonical URLs use
+  let dir = path;
+  if (dir.endsWith("/index.html")) {
+    dir = dir.slice(0, -"index.html".length);
+  } else if (dir.endsWith(".html")) {
+    dir = dir.slice(0, -".html".length) + "/";
+  } else if (!dir.endsWith("/")) {
+    dir = dir + "/";
+  }
+
+  // The prefix depends on where the site is served from, so compare only the
+  // final segments, modulo case. Leave any other URL as it is.
+  if (dir.slice(-canonical.length).toLowerCase() !== canonical.toLowerCase()) return;
+
+  // The final segments did match, so redirect to the correct location,
+  // taking into account that we might be served from a different root.
+  const target = dir.slice(0, -canonical.length) + canonical;
+  if (target !== path) {
+    loc.replace(target + loc.search + loc.hash);
+  }
+})();
+</script><script>(function(){
+  const {protocol:proto, host:hostName, pathname:path, search:srch, hash:hsh} = window.location;
+  if (!(path.endsWith("/") || path.endsWith(".html"))) {
+    window.location.replace(`${proto}//${hostName}${path}/${srch}${hsh}`);
+  }
+})()</script><script>// Enable TypeScript checking.
+// @ts-check
+
+// Applies a saved table-of-contents width before the first paint.
+//
+// This is a tiny inline counterpart to toc-resize.js: it runs in the page head so that
+// returning desktop readers do not see the default width flash to their saved width.
+// It only records the width in the --verso-toc-user-width custom property; the
+// stylesheet clamps it and ignores it on mobile, and toc-resize.js then takes over the
+// interactive resizing. Keep the storage key in sync with toc-resize.js.
+
+(function () {
+    try {
+        const saved = localStorage.getItem("verso-toc-width");
+        // Parse to a number (as toc-resize.js does) and write that back, so a stored
+        // value with stray whitespace becomes a valid length rather than `" 420 px"`.
+        const width = saved === null ? NaN : Number(saved);
+        if (Number.isFinite(width)) {
+            document.documentElement.style.setProperty("--verso-toc-user-width", `${width}px`);
+        }
+    } catch (_) {
+        // Leave the default width in place when local storage is unavailable.
+    }
+})();
+</script><base href="./../../"/><meta charset="utf-8"/><meta name="viewport" content="height=device-height, width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1"/><title>الأكوان</title><link rel="stylesheet" href="book.css"/><link rel="stylesheet" href="verso-vars.css"/><script defer="defer" src="-verso-search/elasticlunr.min.js"></script><script defer="defer" src="-verso-search/fuzzysort.min.js"></script><script defer="defer" src="-verso-search/searchIndex.js"></script><script defer="defer" src="-verso-search/search-config.js"></script><script type="module" src="-verso-search/search-init.js"></script><link rel="stylesheet" href="-verso-search/search-box.css"/><link rel="stylesheet" href="-verso-search/search-page.css"/><link rel="stylesheet" href="-verso-search/search-highlight.css"/><link rel="stylesheet" href="-verso-search/domain-display.css"/><script src="-verso-search/search-highlight.js" defer="defer"></script><script src="toc-resize.js" defer="defer"></script><script src="-verso-data/katex/katex.js" defer="defer"></script><script src="-verso-data/katex/math.js" defer="defer"></script><script src="-verso-data/popper.min.js"></script><script src="-verso-data/tippy-bundle.umd.min.js"></script><link rel="stylesheet" href="-verso-data/tippy-border.css"/><link rel="stylesheet" href="-verso-data/katex/katex.css"/><style>
+div.paragraph > .eval-steps:not(:first-child), div.paragraph > .eval-steps:not(:first-child) > * {
+  margin-top: 0.5rem;
+}
+
+div.paragraph > .eval-steps:not(:last-child), div.paragraph > .eval-steps:not(:last-child) > * {
+  margin-bottom: 0.5rem;
+}
+
+.eval-steps .hl.lean.block {
+  margin-top: 0.25em;
+  margin-bottom: 0.25em;
+}
+
+.eval-steps .hl.lean.block:not(:last-child)::after {
+  content: "⟹";
+  display: block;
+  margin-left: 1em;
+  font-size: 175%;
+}
+
+</style><style>
+.shell-commands {
+
+}
+.shell-commands > * {
+  display: block;
+  white-space: pre;
+}
+.shell-commands .command::before {
+  content: "$ ";
+  font-weight: 600;
+}
+
+div.paragraph > .shell-commands:not(:first-child) {
+  margin-top: 0.5rem;
+}
+
+div.paragraph > .shell-commands:not(:last-child) {
+  margin-bottom: 0.5rem;
+}
+</style><style>
+
+.hl.lean {
+  white-space: pre;
+  font-weight: normal;
+  font-style: normal;
+  font-size: inherit;
+}
+
+.hl.lean .keyword {
+  color: var(--verso-code-keyword-color,);
+  font-weight: var(--verso-code-keyword-weight, bold);
+  font-style: var(--verso-code-keyword-style, normal);
+  font-family: var(--verso-code-keyword-font-family,);
+}
+
+.hl.lean .const {
+  color: var(--verso-code-const-color,);
+  font-weight: var(--verso-code-const-weight, normal);
+  font-style: var(--verso-code-const-style, normal);
+  font-family: var(--verso-code-const-font-family,);
+}
+
+.hl.lean .var {
+  color: var(--verso-code-var-color,);
+  font-weight: var(--verso-code-var-weight, normal);
+  font-style: var(--verso-code-var-style, italic);
+  font-family: var(--verso-code-var-font-family,);
+
+  position: relative;
+}
+
+.hl.lean .literal, .hl.lean .unknown {
+  color: var(--verso-code-color,);
+  font-weight: normal;
+  font-style: normal;
+  font-family: var(--verso-code-font-family,);
+}
+
+/* These lexically-classified token kinds default to the `.unknown` appearance. The rule follows
+   `.const` so it wins for the `anon-ctor` tokens, which also carry the `const` class. */
+.hl.lean .anon-ctor,
+.hl.lean .number,
+.hl.lean .char,
+.hl.lean .comment,
+.hl.lean .punctuation,
+.hl.lean .delim,
+.hl.lean .wildcard {
+  color: var(--verso-code-color,);
+  font-weight: normal;
+  font-style: normal;
+  font-family: var(--verso-code-font-family,);
+}
+
+.hover-container {
+  width: 0;
+  height: 0;
+  position: relative;
+  display: inline;
+}
+
+.hl.lean a {
+  color: inherit;
+  text-decoration: currentcolor underline dotted;
+}
+
+.hl.lean a:hover {
+  text-decoration: currentcolor underline solid;
+}
+
+/* Links inside tooltips show their underline only when hovered. */
+.tippy-box .hl.lean a {
+  text-decoration: none;
+}
+
+.hl.lean .hover-info {
+  white-space: normal;
+}
+
+.hl.lean .token .hover-info {
+  display: none;
+  position: absolute;
+  color: var(--verso-tooltip-color, black);
+  background-color: var(--verso-tooltip-bg-color, #e5e5e5);
+  border: 1px solid var(--verso-tooltip-border-color, black);
+  padding: 0.5rem;
+  z-index: 300;
+}
+
+.hl.lean .hover-info.messages {
+  max-height: 10rem;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-gutter: stable;
+  padding: 0 0.5rem 0 0;
+  display: block;
+}
+
+.hl.lean .hover-info code {
+  white-space: pre-wrap;
+  background: none;
+}
+
+.hl.lean .hover-info code:not(.verso-message) {
+  color: var(--verso-tooltip-color, black);
+}
+
+.hl.lean .hover-info.messages > code {
+  padding: 0.5rem;
+  display: block;
+  width: fit-content;
+}
+
+.hl.lean .hover-info.messages > code:only-child {
+  margin: 0;
+}
+
+.hl.lean .hover-info.messages > code {
+  margin: 0.1rem;
+}
+
+.hl.lean .hover-info.messages > code:not(:first-child) {
+  margin-top: 0rem;
+}
+
+.hl.lean {
+}
+
+.hl.lean.block {
+  display: block;
+}
+
+.hl.lean.inline {
+  display: inline;
+  white-space: pre-wrap;
+}
+
+.hl.lean * {
+}
+
+.hl.lean .token {
+  transition: all 0.25s; /* Slight fade for highlights */
+}
+
+@media (hover: hover) {
+  /* Hovered content nested in a collapsed tactic region keeps its plain background: the
+     region's proof state is the tooltip that appears there, and its label is what
+     highlights. `:where` keeps the exclusion out of the specificity computation. */
+  .hl.lean .token.binding-hl,
+  .hl.lean :is(.literal, .token.typed, .token[data-verso-hover]):hover:not(:where(.tactic:has(> .tactic-toggle:not(:checked)) > label *)) {
+    background-color: var(--verso-code-hover-bg-color, #eeeeee);
+    border-radius: 2px;
+    transition: none;
+  }
+
+  /* Within a hovered message span, token hover backgrounds are removed so the span's own
+     hover background shows across the whole span. The exception is a hovered documented
+     token, which keeps its background because its tooltip is the one shown. */
+  .hl.lean .has-info:hover .token.binding-hl:not(:hover),
+  .hl.lean .has-info:hover .token.binding-hl:not([data-verso-hover]),
+  .hl.lean .has-info:hover .literal:hover:not([data-verso-hover]),
+  .hl.lean .has-info:hover .token.typed:hover:not([data-verso-hover]) {
+    background-color: transparent;
+  }
+}
+
+
+.hl.lean .has-info .token:not(.tactic-state):not(.tactic-state *), .hl.lean .has-info .inter-text:not(.tactic-state):not(.tactic-state *) {
+  text-decoration-style: wavy;
+  text-decoration-line: underline;
+  text-decoration-thickness: from-font;
+  text-decoration-skip-ink: none;
+}
+
+/*
+The underline color comes from the nearest enclosing message span: each severity's span rule
+sets `--verso--region-indicator-color`, which inherits, so a region nested inside one of
+another severity keeps its own indicator color.
+*/
+.hl.lean .has-info :not(.tactic-state):not(.tactic-state *) {
+  text-decoration-color: var(--verso--region-indicator-color);
+}
+
+.hl.lean .has-info .hover-info {
+  display: none;
+  position: absolute;
+  transform: translate(0.25rem, 0.3rem);
+  color: var(--verso-tooltip-color, black);
+  border: 1px solid var(--verso-tooltip-border-color, black);
+  padding: 0.5rem;
+  z-index: 400;
+  text-align: left;
+}
+
+.hl.lean .has-info.error {
+  --verso--region-indicator-color: var(--verso-error-indicator-color, #ff0000);
+  --verso--region-hover-color: var(--verso-code-error-hover-color, currentcolor);
+  --verso--region-hover-bg-color: var(--verso-code-error-hover-bg-color, #ffb3b3);
+  color: var(--verso-code-error-color, currentcolor);
+  background-color: var(--verso-code-error-bg-color, transparent);
+}
+
+/*
+The hover highlight follows the tooltip: a message span highlights only when its own tooltip
+is the one that appears. When a hovered nested message span, a hovered documented token, or
+a hovered collapsed tactic label shows its own tooltip instead, the message span does not
+highlight. A span nested in a collapsed tactic region likewise stays plain, because hovering
+it shows the region's proof state; `:where` keeps that exclusion out of the specificity
+computation.
+
+The hover colors come from `--verso--region-hover-color` and `--verso--region-hover-bg-color`,
+which each severity's span rule sets. This keeps the hover conditions in this one rule, and
+because the properties inherit, a region nested inside one of another severity keeps its own
+hover colors.
+*/
+@media (hover: hover) {
+  .hl.lean .has-info:hover:not(:has(.has-info:hover)):not(:has([data-verso-hover]:hover)):not(:has(.tactic > label:hover + .tactic-toggle:not(:checked))):not(:where(.tactic:has(> .tactic-toggle:not(:checked)) > label *)) {
+    color: var(--verso--region-hover-color, currentcolor);
+    background-color: var(--verso--region-hover-bg-color, transparent);
+  }
+}
+
+.hl.lean .hover-info.messages > code.error {
+  background-color: var(--verso-tooltip-error-bg-color, #e5e5e5);
+  border-left: 0.2rem solid var(--verso-tooltip-error-border-color, #ffb3b3);
+}
+
+/*
+A tooltip that shows only messages of the box's own severity leaves severity styling to the
+box itself. When messages of several severities share the tooltip, or a `mixed` tooltip
+combines messages with other content (such as documentation), each message keeps its
+severity accent to distinguish them.
+*/
+.tippy-box .hl.lean.mixed > .hover-info.messages {
+  margin-bottom: 0.5rem;
+}
+
+.tippy-box[data-theme~='error'] .hl.lean:not(.mixed) .hover-info.messages:not(:has(> code.warning)):not(:has(> code.information)) > code.error {
+  background: none;
+  border: none;
+}
+
+.error .verso-message, .error .verso-message .token, .error .verso-message label {
+  color: var(--verso-message-error-color, #cc0000);
+}
+
+.error .verso-message .case-label:has(input[type="checkbox"])::before {
+  background-color: var(--verso-message-error-color, #cc0000) !important;
+}
+
+.hl.lean .has-info.warning {
+  --verso--region-indicator-color: var(--verso-warning-indicator-color, #e7a71d);
+  --verso--region-hover-color: var(--verso-code-warning-hover-color, currentcolor);
+  --verso--region-hover-bg-color: var(--verso-code-warning-hover-bg-color, #ffd580);
+  color: var(--verso-code-warning-color, currentcolor);
+  background-color: var(--verso-code-warning-bg-color, transparent);
+}
+
+.hl.lean .hover-info.messages > code.warning {
+  background-color: var(--verso-tooltip-warning-bg-color, #e5e5e5);
+  border-left: 0.2rem solid var(--verso-tooltip-warning-border-color, #ffd580);
+}
+
+.lean-output {
+  border-left: 0.2em solid transparent;
+  padding: 0 0 0 0.5em;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.lean-output.error {
+  border-color: var(--verso-output-error-color, var(--verso-error-indicator-color, #ff0000));
+}
+
+.lean-output.information {
+  border-color: var(--verso-output-info-color, var(--verso-info-indicator-color, #4777ff));
+}
+
+.lean-output.warning {
+  border-color: var(--verso-output-warning-color, var(--verso-warning-indicator-color, #e7a71d));
+}
+
+.tippy-box[data-theme~='warning'] .hl.lean:not(.mixed) .hover-info.messages:not(:has(> code.error)):not(:has(> code.information)) > code.warning {
+  background: none;
+  border: none;
+}
+
+.warning .verso-message, .warning .verso-message .token, .warning .verso-message label {
+  color: var(--verso-message-warning-color, currentcolor);
+}
+
+.warning .verso-message .case-label:has(input[type="checkbox"])::before {
+  background-color: var(--verso-message-warning-color, currentcolor) !important;
+}
+
+
+.hl.lean .has-info.information {
+  --verso--region-indicator-color: var(--verso-info-indicator-color, #4777ff);
+  --verso--region-hover-color: var(--verso-code-info-hover-color, currentcolor);
+  --verso--region-hover-bg-color: var(--verso-code-info-hover-bg-color, #4777ff);
+  color: var(--verso-code-info-color, currentcolor);
+  background-color: var(--verso-code-info-bg-color, transparent);
+}
+
+
+.hl.lean .hover-info.messages > code.information {
+  background-color: var(--verso-tooltip-info-bg-color, #e5e5e5);
+  border-left: 0.2rem solid var(--verso-tooltip-info-border-color, #4777ff);
+}
+
+.tippy-box[data-theme~='info'] .hl.lean:not(.mixed) .hover-info.messages:not(:has(> code.error)):not(:has(> code.warning)) > code.information {
+  background: none;
+  border: none;
+}
+
+.information .verso-message, .information .verso-message .token, .information .verso-message label {
+  color: var(--verso-message-info-color, currentcolor);
+}
+
+.information .verso-message .case-label:has(input[type="checkbox"])::before {
+  background-color: var(--verso-message-info-color, currentcolor) !important;
+}
+
+.hl.lean div.docstring {
+  font-family: var(--verso-text-font-family, sans-serif);
+  white-space: normal;
+  max-width: calc(min(40rem, 90vw));
+  width: max-content;
+}
+
+.hl.lean div.docstring > :last-child {
+  margin-bottom: 0;
+}
+
+.hl.lean div.docstring > :first-child {
+  margin-top: 0;
+}
+
+.hl.lean .hover-info .sep {
+  display: block;
+  width: auto;
+  margin-left: 1rem;
+  margin-right: 1rem;
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+  padding: 0;
+  height: 1px;
+  border-top: 1px solid var(--verso-tooltip-separator-color, #ccc);
+}
+
+.hl.lean code {
+  font-family: var(--verso-code-font-family);
+}
+
+.hl.lean .tactic-state {
+  display: none;
+  position: relative;
+  width: fit-content;
+  border: 1px solid var(--verso-tactic-state-border-color, #888888);
+  border-radius: 0.1rem;
+  padding: 0.5rem;
+  font-family: sans-serif;
+  color: var(--verso-tactic-state-color, black);
+  background-color: var(--verso-tactic-state-bg-color, white);
+}
+
+.hl.lean.popup .tactic-state {
+  position: static;
+  display: block;
+  width: auto;
+  border: none;
+  padding: 0.5rem;
+  font-family: sans-serif;
+  background-color: var(--verso-tactic-state-bg-color, white);
+}
+
+
+.hl.lean .tactic {
+  position: relative;
+  display: inline;
+  vertical-align: top;
+  /* Without these, mobile Safari will start making font sizes inconsistent when its text size adjustment feature is triggered.*/
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+.hl.lean .tactic:has(> .tactic-toggle:checked) {
+  display: inline-grid;
+  grid-template-columns: 1fr;
+}
+
+.hl.lean .tactic-toggle:checked ~ .tactic-state {
+  display: inline-block;
+  vertical-align: top;
+  grid-row: 2;
+  justify-self: start;
+}
+
+.hl.lean .tactic > label {
+  position: relative;
+  grid-row: 1;
+  display: inline;
+}
+
+@media (hover: hover) {
+  /* Highlight a region on hover only when its own toggle is unchecked, and only the innermost
+     hovered region: `label:hover` bubbles to ancestor labels, so suppress the highlight on a region
+     whose label contains a more deeply nested hovered tactic label. The region's proof state is the
+     tooltip for everything else in its label, so the label keeps its highlight while any of that
+     content is hovered. */
+  .hl.lean .tactic:has(> .tactic-toggle:not(:checked)) > label:hover:not(:has(.tactic > label:hover)) {
+    background-color: var(--verso-code-hover-bg-color, #eeeeee);
+  }
+}
+
+.hl.lean .tactic-toggle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  height: 0;
+  width: 0;
+  z-index: -10;
+}
+
+.hl.lean .tactic > label::after {
+  content: "";
+  border: 1px solid var(--verso-tactic-toggle-color, #bbbbbb);
+  /* These need to be em, not rem, to scale with the font */
+  border-radius: 1em;
+  height: 0.25em;
+  vertical-align: middle;
+  width: 0.6em;
+  margin-left: 0.1em;
+  margin-right: 0.1em;
+  display: inline-block;
+  transition: all 0.5s;
+}
+
+/*
+@media (hover: hover) {
+  .hl.lean .tactic > label:hover::after {
+    border: 1px solid #aaaaaa;
+    background-color: #aaaaaa;
+    transition: all 0.5s;
+  }
+}
+*/
+
+.hl.lean .tactic > label:has(+ .tactic-toggle:checked)::after {
+  border: 1px solid var(--verso-tactic-toggle-checked-color, #999999);
+  background-color: var(--verso-tactic-toggle-checked-color, #999999);
+  transition: all 0.5s;
+}
+
+.hl.lean .tactic-state .goal + .goal {
+  margin-top: 1.5em;
+}
+
+/*
+Some CSS frameworks customize details/summary in ways not compatible with Verso's output.
+*/
+
+.hl.lean details {
+  display: block !important;
+  margin: 0;
+}
+
+.hl.lean details summary {
+  display: list-item !important;
+  margin: 0;
+}
+
+.hl.lean details summary:focus {
+  outline: none;
+  outline-offset: none;
+  color: inherit;
+}
+
+.hl.lean ul > li {
+  margin-bottom: 0;
+}
+
+.hl.lean details summary::marker {
+  display: inline !important;
+}
+
+.hl.lean details > summary:first-of-type {
+  list-style-type: disclosure-closed;
+  list-style-position: inside;
+}
+
+.hl.lean details[open] > summary:first-of-type {
+  list-style-type: disclosure-open;
+}
+
+.hl.lean details summary::before, .hl.lean details summary::after {
+  content: "" !important;
+  background: none;
+  display: none;
+}
+
+.hl.lean .tactic-state summary {
+  /* These need to be em, not rem, to scale with the font */
+  margin-left: -0.5em;
+}
+
+.hl.lean .tactic-state details {
+  /* These need to be em, not rem, to scale with the font */
+  padding-left: 0.5em;
+}
+
+.hl.lean .case-label {
+  display: block;
+  position: relative;
+}
+
+.hl.lean .case-label input[type="checkbox"] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  height: 0;
+  width: 0;
+  z-index: -10;
+}
+
+.hl.lean .case-label:has(input[type="checkbox"])::before {
+  display: inline-block;
+  background-color: currentcolor;
+  content: ' ';
+  transition: ease 0.2s;
+  margin-right: 0.7em;
+  clip-path: polygon(100% 0, 0 0, 50% 100%);
+  width: 0.6em;
+  height: 0.6em;
+  vertical-align: middle;
+}
+
+.hl.lean .case-label:has(input[type="checkbox"]:not(:checked))::before {
+  transform: rotate(-90deg);
+}
+
+.hl.lean .case-label:has(input[type="checkbox"]) {
+
+}
+
+.hl.lean .case-label:has(input[type="checkbox"]:checked) {
+
+}
+
+
+.hl.lean .labeled-case > :not(:first-child) {
+  max-height: 0px;
+  display: block;
+  overflow: hidden;
+  transition: max-height 0.1s ease-in;
+  /* These need to be em, not rem, to scale with the font */
+  margin-left: 0.5em;
+  margin-top: 0.1em;
+}
+
+.hl.lean .labeled-case:has(.case-label input[type="checkbox"]:checked) > :not(:first-child) {
+  max-height: 100%;
+}
+
+
+.hl.lean .goal-name::before {
+  font-style: normal;
+  content: "case ";
+}
+
+.hl.lean .goal-name {
+  font-style: italic;
+  font-family: var(--verso-code-font-family);
+  color: inherit;
+}
+
+.hl.lean .hypotheses {
+  display: table;
+}
+
+.hl.lean .hypothesis {
+  display: table-row;
+}
+
+.hl.lean .hypothesis > * {
+  display: table-cell;
+}
+
+
+.hl.lean .hypotheses .colon {
+  text-align: center;
+  /* This needs to be em, not rem, to scale with the font */
+  min-width: 1em;
+}
+
+.hl.lean .hypotheses .name {
+  text-align: right;
+}
+
+.hl.lean .hypotheses .name,
+.hl.lean .hypotheses .type,
+.hl.lean .conclusion .type {
+  font-family: var(--verso-code-font-family);
+}
+
+.tippy-box {
+  /* Without these, mobile Safari will start making font sizes inconsistent when its text size adjustment feature is triggered.*/
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/*
+Tippy's stylesheet paints each arrow's fill triangle with the arrow element's `color` (its
+placement-specific `::before` rules use `border-color: initial`, which is `currentcolor`),
+and its border extension paints the outline triangle with the box's border color. Setting
+`color` on the arrow therefore matches it to the tooltip background for every placement.
+*/
+.tippy-box[data-theme~='lean'] {
+  background-color: var(--verso-tooltip-bg-color, #e5e5e5);
+  color: var(--verso-tooltip-color, black);
+  border: 1px solid var(--verso-tooltip-border-color, black);
+}
+.tippy-box[data-theme~='lean'] > .tippy-arrow {
+  color: var(--verso-tooltip-bg-color, #e5e5e5);
+}
+
+.tippy-box[data-theme~='message'][data-placement^='top'] > .tippy-arrow::before {
+  border-width: 11px 11px 0;
+}
+.tippy-box[data-theme~='message'][data-placement^='top'] > .tippy-arrow::after {
+  bottom: -11px;
+  border-width: 11px 11px 0;
+}
+.tippy-box[data-theme~='message'][data-placement^='bottom'] > .tippy-arrow::before {
+  border-width: 0 11px 11px;
+}
+.tippy-box[data-theme~='message'][data-placement^='bottom'] > .tippy-arrow::after {
+  top: -11px;
+  border-width: 0 11px 11px;
+}
+.tippy-box[data-theme~='message'][data-placement^='left'] > .tippy-arrow::before {
+  border-width: 11px 0 11px 11px;
+}
+.tippy-box[data-theme~='message'][data-placement^='left'] > .tippy-arrow::after {
+  right: -11px;
+  border-width: 11px 0 11px 11px;
+}
+
+.tippy-box[data-theme~='message'][data-placement^='right'] > .tippy-arrow::before {
+  border-width: 11px 11px 11px 0;
+}
+.tippy-box[data-theme~='message'][data-placement^='right'] > .tippy-arrow::after {
+  left: -11px;
+  border-width: 11px 11px 11px 0;
+}
+
+
+
+.tippy-box[data-theme~='warning'] {
+  background-color: var(--verso-tooltip-warning-bg-color, #e5e5e5);
+  color: var(--verso-tooltip-warning-color, black);
+  border: 3px solid var(--verso-tooltip-warning-border-color, #ffd580);
+}
+.tippy-box[data-theme~='warning'] > .tippy-arrow {
+  color: var(--verso-tooltip-warning-bg-color, #e5e5e5);
+}
+
+.tippy-box[data-theme~='error'] {
+  background-color: var(--verso-tooltip-error-bg-color, #e5e5e5);
+  color: var(--verso-tooltip-error-color, black);
+  border: 3px solid var(--verso-tooltip-error-border-color, #ffb3b3);
+}
+.tippy-box[data-theme~='error'] > .tippy-arrow {
+  color: var(--verso-tooltip-error-bg-color, #e5e5e5);
+}
+
+.tippy-box[data-theme~='info'] {
+  background-color: var(--verso-tooltip-info-bg-color, #e5e5e5);
+  color: var(--verso-tooltip-info-color, black);
+  border: 3px solid var(--verso-tooltip-info-border-color, #4777ff);
+}
+.tippy-box[data-theme~='info'] > .tippy-arrow {
+  color: var(--verso-tooltip-info-bg-color, #e5e5e5);
+}
+
+.tippy-box[data-theme~='tactic'] {
+  background-color: var(--verso-tactic-state-bg-color, white);
+  color: var(--verso-tactic-state-color, black);
+  border: 1px solid var(--verso-tactic-state-border-color, #888888);
+}
+.tippy-box[data-theme~='tactic'] > .tippy-arrow {
+  color: var(--verso-tactic-state-bg-color, white);
+}
+
+.extra-doc-links {
+  list-style-type: none;
+  margin-left: 0;
+  padding: 0;
+}
+
+.extra-doc-links > li {
+  display: inline-block;
+}
+
+.extra-doc-links > li:not(:last-child)::after {
+  content: '|';
+  display: inline-block;
+  margin: 0 0.25em;
+}
+
+.verso-message .trace {
+  display: block;
+}
+
+.verso-message .trace > summary::marker {
+  color: var(--verso-text-color, black);
+}
+
+.verso-message .trace-children {
+  margin: 0;
+  padding: 0;
+}
+
+.verso-message .trace-children > li {
+  list-style-type: none;
+  margin-left: 1.5em;
+}
+
+.verso-message .trace-children > li:not(:has(.trace)) {
+  margin-left: 0;
+}
+
+.verso-message .trace-class {
+  color: color-mix(in srgb, currentColor 70%, transparent);
+  font-weight: bold;
+  margin: 0;
+  padding: 0;
+}
+
+.verso-message .text {
+  white-space: pre-wrap;
+}
+
+</style><style>
+.eq-steps .hl.lean.block {
+  background-color: #f6f7f6;
+  padding: 1rem;
+  margin-top: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+.eq-steps .reason {
+  font-style: italic;
+  margin-left: 2.5em;
+  display: flex;
+}
+.eq-steps .reason::before {
+  content: "={";
+  font-family: var(--verso-code-font-family);
+  font-style: normal;
+  font-weight: 600;
+  margin-right: 0.5em;
+  align-self: center;
+}
+.eq-steps .reason > p {
+  margin: 0;
+  max-width: 25em;
+  align-self: center;
+}
+.eq-steps .reason::after {
+  content: "}=";
+  font-family: var(--verso-code-font-family);
+  font-style: normal;
+  font-weight: 600;
+  margin-left: 1em;
+  align-self: center;
+}
+</style><style>/static/theme.css</style><style>
+.example-file {
+  white-space: normal;
+  font-family: var(--verso-structure-font-family);
+  margin: 1rem;
+  width: fit-content;
+  border: 1px solid #ddd;
+  padding: 0.5rem;
+
+  /* These are necessary for the container to behave nicely on mobile */
+  overflow-x: auto;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.example-file::before {
+  counter-reset: linenumber;
+}
+.example-file > .line {
+  display: block;
+  white-space: pre;
+  counter-increment: linenumber;
+  font-family: var(--verso-code-font-family);
+}
+.example-file > .line::before {
+  -webkit-user-select: none;
+  display: inline-block;
+  content: counter(linenumber);
+  border-right: 1px solid #ddd;
+  width: 2em;
+  padding-right: 0.25em;
+  margin-right: 0.25em;
+  font-family: var(--verso-code-font-family);
+  text-align: right;
+}
+.example-file > .line::after {
+  -webkit-user-select: none;
+  display: inline-block;
+  content: "⏎";
+  opacity: 0;
+}
+.example-file > .line:hover::after {
+  opacity: 1;
+}
+.example-file > .line:hover, .example-file > .line:hover::before {
+  background-color: #eee;
+}
+.example-file > .empty {
+  display: block;
+  white-space: pre;
+  font-family: var(--verso-code-font-family);
+  font-style: italic;
+}
+.example-file > .empty::before {
+  -webkit-user-select: none;
+  display: inline-block;
+  content: "";
+  border-right: 1px solid #ddd;
+  width: 2em;
+  padding-right: 0.25em;
+  margin-right: 0.25em;
+  font-family: var(--verso-code-font-family);
+  text-align: right;
+}
+</style><style>
+.shell-command {
+
+}
+.shell-command.block > * {
+  display: block;
+  white-space: pre;
+}
+.shell-command .command .prompt {
+  font-weight: 600;
+}
+
+div.paragraph > .shell-command:not(:first-child) {
+  margin-top: 0.5rem;
+}
+
+div.paragraph > .shell-command:not(:last-child) {
+  margin-bottom: 0.5rem;
+}
+</style><style>/static/fonts/source-code-pro/source-code-pro.css</style><style>
+.namedocs {
+  position: relative;
+  border: solid 1px #98B2C0;
+  border-radius: .5rem;
+  padding-top: var(--verso--box-padding);
+  margin-top: var(--verso--box-vertical-margin);
+  margin-bottom: var(--verso--box-vertical-margin);
+}
+
+.namedocs .text {
+  /* Causes margins on child elements to collapse inside the element, such
+     that the margins don't extend into parent with the background color.
+     The effect is that weird borders in the definition box don't happen anymore. */
+  display: flow-root;
+  /* Add a padding. this is the same as the margin applied to the first and last child.
+     The effect is that the padding looks the same size on all sides. */
+  padding: 0 var(--verso--box-padding);
+  border-top: 1px solid #98B2C0;
+}
+
+.namedocs .text > pre {
+  overflow-x: auto;
+}
+
+.namedocs .signature {
+  font-family: var(--verso-code-font-family);
+  margin-top: 0 !important;
+  margin-left: var(--verso--box-padding) !important;
+  margin-bottom: .75rem !important;
+}
+
+.namedocs .label {
+  display: block;
+  font-size: small;
+  font-family: var(--verso-structure-font-family);
+  position: absolute;
+  top: -0.65rem;
+  left: 1rem;
+  background: #fff;
+  padding: 0 .5rem .125rem;
+  border: 1px solid #98B2C0;
+  border-radius: 1rem;
+  color: #555;
+}
+
+.namedocs .docstring-section {
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+}
+
+.namedocs .docstring-section-label {
+  font-size: inherit;
+  font-weight: bold;
+  margin-top: 0;
+  margin-bottom: 1rem;
+}
+
+.namedocs > .text .constructor {
+  padding-top: 0;
+  padding-right: 0;
+  padding-bottom: 0;
+  margin-top: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.namedocs > .text .constructor::before {
+  content: '| ';
+  display: block;
+  font-family: var(--verso-code-font-family);
+  font-weight: bold;
+  float: left;
+  width: 0.5rem;
+  white-space: pre;
+}
+
+.namedocs > .text .constructor .name-and-type {
+  padding-left: 0.5rem;
+  float: left;
+  margin-top: 0;
+  max-width: calc(100% - 1rem);
+}
+.namedocs > .text .constructor .docs {
+  clear: both;
+  padding-left: 1rem;
+}
+
+/* These margins work together with the padding on .text */
+.namedocs .text > :first-child {
+  margin-top: var(--verso--box-padding);
+}
+.namedocs .text > :last-child {
+  margin-bottom: var(--verso--box-padding);
+}
+
+.namedocs .methods td, .namedocs .fields td {
+  vertical-align: top;
+}
+.namedocs .inheritance {
+  vertical-align: top;
+  font-size: smaller;
+  font-family: var(--verso-structure-font-family);
+}
+.namedocs .inheritance ol {
+  display: inline-block;
+  margin: 0;
+  padding: 0;
+}
+.namedocs .inheritance ol li {
+  list-style-type: none;
+  display: inline-block;
+}
+.namedocs .inheritance ol li::after {
+  content: " > "
+}
+.namedocs .inheritance ol li:last-child::after {
+  content: "";
+}
+
+.namedocs .extends {
+  display: inline;
+  margin: 0;
+  padding: 0;
+}
+
+.namedocs .extends li {
+  list-style-type: none;
+  display: inline-block;
+}
+
+.namedocs .extends li label {
+  padding-right: 1rem;
+}
+
+.namedocs .subdocs .name-and-type {
+  font-size: 1rem;
+  margin-left: 0;
+  margin-top: 0;
+  margin-right: 0;
+  margin-bottom: 0.5rem;
+}
+
+.namedocs .subdocs .docs {
+  margin-left: 1.5rem;
+  margin-top: 0;
+  margin-right: 0;
+  margin-bottom: 0.5rem;
+}
+
+.namedocs:has(input[data-parent-idx]) [data-inherited-from] {
+  transition-property: opacity, display;
+  transition-duration: 0.4s;
+  transition-behavior: allow-discrete;
+  @starting-style { opacity: 0 !important; }
+}
+
+#this-page-items .tactic-name { font-weight: bold; }
+.namedocs:has(input[data-parent-idx="0"]) [data-inherited-from="0"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="0"]:checked) [data-inherited-from="0"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="0"]:checked):has(.inheritance[data-inherited-from="0"]:hover) [data-inherited-from]:not([data-inherited-from="0"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="1"]) [data-inherited-from="1"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="1"]:checked) [data-inherited-from="1"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="1"]:checked):has(.inheritance[data-inherited-from="1"]:hover) [data-inherited-from]:not([data-inherited-from="1"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="2"]) [data-inherited-from="2"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="2"]:checked) [data-inherited-from="2"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="2"]:checked):has(.inheritance[data-inherited-from="2"]:hover) [data-inherited-from]:not([data-inherited-from="2"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="3"]) [data-inherited-from="3"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="3"]:checked) [data-inherited-from="3"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="3"]:checked):has(.inheritance[data-inherited-from="3"]:hover) [data-inherited-from]:not([data-inherited-from="3"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="4"]) [data-inherited-from="4"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="4"]:checked) [data-inherited-from="4"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="4"]:checked):has(.inheritance[data-inherited-from="4"]:hover) [data-inherited-from]:not([data-inherited-from="4"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="5"]) [data-inherited-from="5"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="5"]:checked) [data-inherited-from="5"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="5"]:checked):has(.inheritance[data-inherited-from="5"]:hover) [data-inherited-from]:not([data-inherited-from="5"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="6"]) [data-inherited-from="6"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="6"]:checked) [data-inherited-from="6"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="6"]:checked):has(.inheritance[data-inherited-from="6"]:hover) [data-inherited-from]:not([data-inherited-from="6"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="7"]) [data-inherited-from="7"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="7"]:checked) [data-inherited-from="7"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="7"]:checked):has(.inheritance[data-inherited-from="7"]:hover) [data-inherited-from]:not([data-inherited-from="7"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="8"]) [data-inherited-from="8"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="8"]:checked) [data-inherited-from="8"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="8"]:checked):has(.inheritance[data-inherited-from="8"]:hover) [data-inherited-from]:not([data-inherited-from="8"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="9"]) [data-inherited-from="9"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="9"]:checked) [data-inherited-from="9"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="9"]:checked):has(.inheritance[data-inherited-from="9"]:hover) [data-inherited-from]:not([data-inherited-from="9"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="10"]) [data-inherited-from="10"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="10"]:checked) [data-inherited-from="10"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="10"]:checked):has(.inheritance[data-inherited-from="10"]:hover) [data-inherited-from]:not([data-inherited-from="10"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="11"]) [data-inherited-from="11"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="11"]:checked) [data-inherited-from="11"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="11"]:checked):has(.inheritance[data-inherited-from="11"]:hover) [data-inherited-from]:not([data-inherited-from="11"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="12"]) [data-inherited-from="12"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="12"]:checked) [data-inherited-from="12"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="12"]:checked):has(.inheritance[data-inherited-from="12"]:hover) [data-inherited-from]:not([data-inherited-from="12"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="13"]) [data-inherited-from="13"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="13"]:checked) [data-inherited-from="13"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="13"]:checked):has(.inheritance[data-inherited-from="13"]:hover) [data-inherited-from]:not([data-inherited-from="13"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="14"]) [data-inherited-from="14"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="14"]:checked) [data-inherited-from="14"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="14"]:checked):has(.inheritance[data-inherited-from="14"]:hover) [data-inherited-from]:not([data-inherited-from="14"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="15"]) [data-inherited-from="15"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="15"]:checked) [data-inherited-from="15"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="15"]:checked):has(.inheritance[data-inherited-from="15"]:hover) [data-inherited-from]:not([data-inherited-from="15"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="16"]) [data-inherited-from="16"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="16"]:checked) [data-inherited-from="16"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="16"]:checked):has(.inheritance[data-inherited-from="16"]:hover) [data-inherited-from]:not([data-inherited-from="16"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="17"]) [data-inherited-from="17"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="17"]:checked) [data-inherited-from="17"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="17"]:checked):has(.inheritance[data-inherited-from="17"]:hover) [data-inherited-from]:not([data-inherited-from="17"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="18"]) [data-inherited-from="18"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="18"]:checked) [data-inherited-from="18"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="18"]:checked):has(.inheritance[data-inherited-from="18"]:hover) [data-inherited-from]:not([data-inherited-from="18"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="19"]) [data-inherited-from="19"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="19"]:checked) [data-inherited-from="19"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="19"]:checked):has(.inheritance[data-inherited-from="19"]:hover) [data-inherited-from]:not([data-inherited-from="19"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="20"]) [data-inherited-from="20"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="20"]:checked) [data-inherited-from="20"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="20"]:checked):has(.inheritance[data-inherited-from="20"]:hover) [data-inherited-from]:not([data-inherited-from="20"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="21"]) [data-inherited-from="21"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="21"]:checked) [data-inherited-from="21"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="21"]:checked):has(.inheritance[data-inherited-from="21"]:hover) [data-inherited-from]:not([data-inherited-from="21"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="22"]) [data-inherited-from="22"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="22"]:checked) [data-inherited-from="22"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="22"]:checked):has(.inheritance[data-inherited-from="22"]:hover) [data-inherited-from]:not([data-inherited-from="22"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="23"]) [data-inherited-from="23"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="23"]:checked) [data-inherited-from="23"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="23"]:checked):has(.inheritance[data-inherited-from="23"]:hover) [data-inherited-from]:not([data-inherited-from="23"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="24"]) [data-inherited-from="24"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="24"]:checked) [data-inherited-from="24"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="24"]:checked):has(.inheritance[data-inherited-from="24"]:hover) [data-inherited-from]:not([data-inherited-from="24"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="25"]) [data-inherited-from="25"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="25"]:checked) [data-inherited-from="25"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="25"]:checked):has(.inheritance[data-inherited-from="25"]:hover) [data-inherited-from]:not([data-inherited-from="25"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="26"]) [data-inherited-from="26"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="26"]:checked) [data-inherited-from="26"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="26"]:checked):has(.inheritance[data-inherited-from="26"]:hover) [data-inherited-from]:not([data-inherited-from="26"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="27"]) [data-inherited-from="27"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="27"]:checked) [data-inherited-from="27"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="27"]:checked):has(.inheritance[data-inherited-from="27"]:hover) [data-inherited-from]:not([data-inherited-from="27"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="28"]) [data-inherited-from="28"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="28"]:checked) [data-inherited-from="28"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="28"]:checked):has(.inheritance[data-inherited-from="28"]:hover) [data-inherited-from]:not([data-inherited-from="28"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="29"]) [data-inherited-from="29"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="29"]:checked) [data-inherited-from="29"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="29"]:checked):has(.inheritance[data-inherited-from="29"]:hover) [data-inherited-from]:not([data-inherited-from="29"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="30"]) [data-inherited-from="30"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="30"]:checked) [data-inherited-from="30"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="30"]:checked):has(.inheritance[data-inherited-from="30"]:hover) [data-inherited-from]:not([data-inherited-from="30"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="31"]) [data-inherited-from="31"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="31"]:checked) [data-inherited-from="31"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="31"]:checked):has(.inheritance[data-inherited-from="31"]:hover) [data-inherited-from]:not([data-inherited-from="31"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="32"]) [data-inherited-from="32"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="32"]:checked) [data-inherited-from="32"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="32"]:checked):has(.inheritance[data-inherited-from="32"]:hover) [data-inherited-from]:not([data-inherited-from="32"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="33"]) [data-inherited-from="33"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="33"]:checked) [data-inherited-from="33"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="33"]:checked):has(.inheritance[data-inherited-from="33"]:hover) [data-inherited-from]:not([data-inherited-from="33"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="34"]) [data-inherited-from="34"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="34"]:checked) [data-inherited-from="34"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="34"]:checked):has(.inheritance[data-inherited-from="34"]:hover) [data-inherited-from]:not([data-inherited-from="34"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="35"]) [data-inherited-from="35"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="35"]:checked) [data-inherited-from="35"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="35"]:checked):has(.inheritance[data-inherited-from="35"]:hover) [data-inherited-from]:not([data-inherited-from="35"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="36"]) [data-inherited-from="36"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="36"]:checked) [data-inherited-from="36"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="36"]:checked):has(.inheritance[data-inherited-from="36"]:hover) [data-inherited-from]:not([data-inherited-from="36"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="37"]) [data-inherited-from="37"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="37"]:checked) [data-inherited-from="37"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="37"]:checked):has(.inheritance[data-inherited-from="37"]:hover) [data-inherited-from]:not([data-inherited-from="37"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="38"]) [data-inherited-from="38"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="38"]:checked) [data-inherited-from="38"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="38"]:checked):has(.inheritance[data-inherited-from="38"]:hover) [data-inherited-from]:not([data-inherited-from="38"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="39"]) [data-inherited-from="39"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="39"]:checked) [data-inherited-from="39"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="39"]:checked):has(.inheritance[data-inherited-from="39"]:hover) [data-inherited-from]:not([data-inherited-from="39"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="40"]) [data-inherited-from="40"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="40"]:checked) [data-inherited-from="40"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="40"]:checked):has(.inheritance[data-inherited-from="40"]:hover) [data-inherited-from]:not([data-inherited-from="40"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="41"]) [data-inherited-from="41"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="41"]:checked) [data-inherited-from="41"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="41"]:checked):has(.inheritance[data-inherited-from="41"]:hover) [data-inherited-from]:not([data-inherited-from="41"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="42"]) [data-inherited-from="42"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="42"]:checked) [data-inherited-from="42"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="42"]:checked):has(.inheritance[data-inherited-from="42"]:hover) [data-inherited-from]:not([data-inherited-from="42"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="43"]) [data-inherited-from="43"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="43"]:checked) [data-inherited-from="43"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="43"]:checked):has(.inheritance[data-inherited-from="43"]:hover) [data-inherited-from]:not([data-inherited-from="43"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="44"]) [data-inherited-from="44"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="44"]:checked) [data-inherited-from="44"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="44"]:checked):has(.inheritance[data-inherited-from="44"]:hover) [data-inherited-from]:not([data-inherited-from="44"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="45"]) [data-inherited-from="45"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="45"]:checked) [data-inherited-from="45"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="45"]:checked):has(.inheritance[data-inherited-from="45"]:hover) [data-inherited-from]:not([data-inherited-from="45"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="46"]) [data-inherited-from="46"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="46"]:checked) [data-inherited-from="46"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="46"]:checked):has(.inheritance[data-inherited-from="46"]:hover) [data-inherited-from]:not([data-inherited-from="46"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="47"]) [data-inherited-from="47"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="47"]:checked) [data-inherited-from="47"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="47"]:checked):has(.inheritance[data-inherited-from="47"]:hover) [data-inherited-from]:not([data-inherited-from="47"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="48"]) [data-inherited-from="48"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="48"]:checked) [data-inherited-from="48"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="48"]:checked):has(.inheritance[data-inherited-from="48"]:hover) [data-inherited-from]:not([data-inherited-from="48"]) {
+  opacity: 0.5;
+}
+.namedocs:has(input[data-parent-idx="49"]) [data-inherited-from="49"] {
+  display: none;
+  opacity: 0;
+}
+.namedocs:has(input[data-parent-idx="49"]:checked) [data-inherited-from="49"] {
+  display: block;
+  transform: none;
+  opacity: 1;
+}
+.namedocs:has(input[data-parent-idx="49"]:checked):has(.inheritance[data-inherited-from="49"]:hover) [data-inherited-from]:not([data-inherited-from="49"]) {
+  opacity: 0.5;
+}
+</style><style>
+table.tabular {
+  margin: auto;
+  border-spacing: 1rem;
+}
+table.tabular.left-align {
+  margin-right: auto;
+  margin-left: 0;
+}
+table.tabular.center-align {
+  margin: auto;
+}
+table.tabular.right-align {
+  margin-left auto;
+  margin-right: 0;
+}
+table.tabular td, table.tabular th {
+  text-align: left;
+  vertical-align: top;
+}
+table.tabular td > p:first-child, table.tabular th > p:first-child {
+  margin-top: 0;
+}
+table.tabular td > p:last-child, table.tabular th > p:first-child {
+  margin-bottom: 0;
+}
+</style><style>/static/fonts/source-serif/source-serif-text.css</style><style>/static/fonts/source-sans/source-sans-3.css</style><style>
+a.technical-term {
+  color: inherit;
+  text-decoration: currentcolor underline dotted;
+}
+a.technical-term:hover {
+  text-decoration: currentcolor underline solid;
+}
+/* Highlight the clicked term */
+.def-technical-term:target {
+  background-color: var(--verso-selected-color);
+  outline: auto;
+}
+</style><style>
+.shell-command {
+
+}
+.shell-command.inline > * {
+  display: inline;
+  white-space: pre;
+}
+.shell-command.inline .command::before {
+  content: "$ ";
+  font-weight: 600;
+}
+</style><style>/static/fonts/noto-sans-mono/noto-sans-mono.css</style><style>
+.interaction {
+  overflow-x: auto;
+}
+.interaction > * {
+  display: inline;
+  white-space: pre;
+}
+.interaction .command::before {
+  content: "$ ";
+  font-weight: 600;
+}
+.interaction .input {
+  font-weight: 600;
+  color: #0000c0;
+}
+
+div.paragraph > .interaction:not(:first-child) {
+  margin-top: 0.5rem;
+}
+
+div.paragraph > .interaction:not(:last-child) {
+  margin-bottom: 0.5rem;
+}
+</style><style>
+div.paragraph > .eq-steps:not(:first-child) {
+  margin-top: 0.5rem;
+}
+
+div.paragraph > .eq-steps:not(:last-child) {
+  margin-bottom: 0.5rem;
+}
+</style><script>
+window.onload = async () => {
+
+    // Don't show hovers inside of closed tactic states
+    function blockedByTactic(elem) {
+      let parent = elem.parentNode;
+      while (parent && "classList" in parent) {
+        if (parent.classList.contains("tactic")) {
+          const toggle = parent.querySelector(":scope > input.tactic-toggle");
+          if (toggle) {
+            return !toggle.checked;
+          }
+        }
+        parent = parent.parentNode;
+      }
+      return false;
+    }
+
+    // The innermost element under the pointer, used to show only the most specific hover
+    let hoverTarget = null;
+    document.addEventListener('mouseover', (e) => { hoverTarget = e.target; }, true);
+
+    // Visible tippy references; a tooltip is blocked while an unrelated one is visible
+    const visibleTippies = new Set();
+    function blockedByTippy(elem) {
+      for (const ref of visibleTippies) {
+        if (!ref.contains(elem) && !elem.contains(ref)) return true;
+      }
+      return false;
+    }
+
+    // Whether the element's tooltip would have content to show. Content nested in a
+    // collapsed tactic region is covered by the region's proof-state tooltip, whether or
+    // not a tippy instance is currently attached to it.
+    function showsContent(el) {
+      if (!el._tippy) return false;
+      if (el.classList.contains('tactic')) {
+        const toggle = el.querySelector(':scope > input.tactic-toggle');
+        return !!toggle && !toggle.checked;
+      }
+      return (!!el.querySelector('.hover-info') || 'versoHover' in el.dataset) &&
+        !blockedByTactic(el);
+    }
+
+    // The nearest enclosing element whose tooltip has content
+    function innermostShowable(el) {
+      while (el && el.nodeType === Node.ELEMENT_NODE) {
+        if (showsContent(el)) return el;
+        el = el.parentElement;
+      }
+      return null;
+    }
+
+    // Binding highlights via event delegation with cached lookups
+    const bindingCache = new Map(); // context+binding -> [token elements]
+    let highlightedTokens = [];
+    function getBindingTokens(context, binding) {
+      const key = context + "\0" + binding;
+      let tokens = bindingCache.get(key);
+      if (!tokens) {
+        tokens = [];
+        for (const example of document.querySelectorAll(".hl.lean")) {
+          if (example.dataset.leanContext == context) {
+            for (const tok of example.querySelectorAll(".token[data-binding=\"" + CSS.escape(binding) + "\"]")) {
+              tokens.push(tok);
+            }
+          }
+        }
+        bindingCache.set(key, tokens);
+      }
+      return tokens;
+    }
+    for (const container of document.querySelectorAll(".hl.lean")) {
+      container.addEventListener("mouseover", (event) => {
+        const c = event.target.closest(".token");
+        if (!c || !c.dataset.binding || c.dataset.binding === "" || !container.contains(c)) return;
+        if (blockedByTactic(c)) return;
+        const tokens = getBindingTokens(container.dataset.leanContext, c.dataset.binding);
+        for (const tok of tokens) {
+          tok.classList.add("binding-hl");
+        }
+        highlightedTokens = tokens;
+      });
+      container.addEventListener("mouseout", (event) => {
+        const c = event.target.closest(".token");
+        if (!c || !container.contains(c)) return;
+        for (const tok of highlightedTokens) {
+          tok.classList.remove("binding-hl");
+        }
+        highlightedTokens = [];
+      });
+    }
+    // Add hovers
+    const versoDocData = await (fetch("-verso-docs.json").then((resp) => resp.json()));
+
+    function hideParentTooltips(element) {
+      let parent = element.parentElement;
+      while (parent) {
+        const tippyInstance = parent._tippy;
+        if (tippyInstance) {
+          tippyInstance.hide();
+        }
+        parent = parent.parentElement;
+      }
+    }
+
+    function hideDescendantTooltips(element) {
+      for (const ref of visibleTippies) {
+        if (ref !== element && element.contains(ref)) {
+          ref._tippy.hide();
+        }
+      }
+    }
+
+    // Renders the documentation for a hover ID from the doc table
+    function docHoverContent(hoverId) {
+      const info = document.createElement('span');
+      info.className = 'hover-info';
+      info.style.display = 'block';
+      const data = versoDocData[hoverId];
+      if (data) {
+        /* Verso generated the HTML from the Markdown at site build time. */
+        const parsed = new DOMParser().parseFromString(data, 'text/html');
+        info.append(...parsed.body.childNodes);
+        if (typeof versoRenderMath === 'function') versoRenderMath(info);
+      } else {
+        info.textContent = 'Failed to load doc ID: ' + hoverId;
+      }
+      return info;
+    }
+
+
+
+
+    const defaultTippyProps = {
+      /* DEBUG -- remove the space: * /
+      onHide(any) { return false; },
+      trigger: "click",
+      // */
+      /* theme: "lean", */
+      maxWidth: "none",
+      appendTo: () => document.body,
+      interactive: true,
+      delay: [100, null],
+      /* ignoreAttributes: true, */
+      followCursor: 'initial',
+      onShow(inst) {
+        const ref = inst.reference;
+        if (ref.className == 'tactic') {
+          const toggle = ref.querySelector(":scope > input.tactic-toggle");
+          if (toggle && toggle.checked) {
+            return false;
+          }
+        } else if (ref.querySelector(".hover-info") || "versoHover" in ref.dataset) {
+          if (blockedByTactic(ref)) { return false };
+        } else { // Nothing to show here!
+          return false;
+        }
+        // Show only the most specific hover under the pointer
+        if (hoverTarget && ref.contains(hoverTarget) && innermostShowable(hoverTarget) !== ref) {
+          return false;
+        }
+        hideParentTooltips(ref);
+        hideDescendantTooltips(ref);
+        if (blockedByTippy(ref)) { return false; }
+      },
+      onShown(inst) { visibleTippies.add(inst.reference); },
+      onHidden(inst) { visibleTippies.delete(inst.reference); },
+      content (tgt) {
+        const content = document.createElement("span");
+        if (tgt.className == 'tactic') {
+          const state = tgt.querySelector(":scope > .tactic-state").cloneNode(true);
+          state.style.display = "block";
+          content.appendChild(state);
+          content.style.display = "block";
+          content.className = "hl lean popup";
+        } else {
+          content.className = "hl lean";
+          content.style.display = "block";
+          content.style.maxHeight = "300px";
+          content.style.overflowY = "auto";
+          content.style.overflowX = "hidden";
+          // Messages come from the inline hover-info; documentation comes from the doc
+          // table. An element with both (a message span sharing a documented token's
+          // extent) shows both in one tooltip.
+          const hoverId = tgt.dataset.versoHover;
+          const hoverInfo = tgt.querySelector(".hover-info");
+          if (hoverInfo) {
+            content.appendChild(hoverInfo.cloneNode(true));
+          }
+          if (hoverId) {
+            // TODO stop doing an implicit conversion from string to number here
+            content.appendChild(docHoverContent(hoverId));
+          }
+          if (hoverInfo && hoverId) {
+            content.classList.add('mixed');
+          }
+          const extraLinks = tgt.dataset['versoLinks'] || tgt.parentElement.dataset['versoLinks'];
+          if (extraLinks) {
+            try {
+              const extras = JSON.parse(extraLinks);
+              const links = document.createElement('ul');
+              links.className = 'extra-doc-links';
+              extras.forEach((l) => {
+                const li = document.createElement('li');
+                const a = document.createElement('a');
+                a.href = l['href'];
+                a.title = l.long;
+                a.textContent = l.short;
+                li.appendChild(a);
+                links.appendChild(li);
+              });
+              content.appendChild(links);
+            } catch (error) {
+              console.error(error);
+            }
+          }
+        }
+        return content;
+      }
+    };
+
+
+    document.querySelectorAll('.hl.lean .const.token, .hl.lean .keyword.token, .hl.lean .literal.token, .hl.lean .option.token, .hl.lean .var.token, .hl.lean .typed.token, .hl.lean .level-var, .hl.lean .level-const, .hl.lean .level-op, .hl.lean .sort').forEach(element => {
+      element.setAttribute('data-tippy-theme', 'lean');
+    });
+    document.querySelectorAll('.hl.lean .has-info.warning').forEach(element => {
+      element.setAttribute('data-tippy-theme', 'warning message');
+    });
+    document.querySelectorAll('.hl.lean .has-info.information').forEach(element => {
+      element.setAttribute('data-tippy-theme', 'info message');
+    });
+    document.querySelectorAll('.hl.lean .has-info.error').forEach(element => {
+      element.setAttribute('data-tippy-theme', 'error message');
+    });
+    document.querySelectorAll('.hl.lean .tactic').forEach(element => {
+      element.setAttribute('data-tippy-theme', 'tactic');
+    });
+    // Skip tokens inside closed tactics — they interfere with tactic tippys
+    const closedTactics = new Set();
+    document.querySelectorAll('.hl.lean .tactic').forEach(tactic => {
+      const toggle = tactic.querySelector(':scope > input.tactic-toggle');
+      if (toggle && !toggle.checked) closedTactics.add(tactic);
+    });
+    function isInsideClosedTactic(el) {
+      const tactic = el.closest('.tactic');
+      return tactic && tactic !== el && closedTactics.has(tactic);
+    }
+
+    const tokenSelector = '.hl.lean .const.token, .hl.lean .keyword.token, .hl.lean .literal.token, .hl.lean .option.token, .hl.lean .var.token, .hl.lean .typed.token, .hl.lean .has-info, .hl.lean .tactic, .hl.lean .level-var, .hl.lean .level-const, .hl.lean .level-op, .hl.lean .sort';
+    tippy(Array.from(document.querySelectorAll(tokenSelector)).filter(el => !isInsideClosedTactic(el)), defaultTippyProps);
+
+    // Create/destroy token tippys when tactic checkbox toggles
+    const tacticTippySelector = '.const.token, .keyword.token, .literal.token, .option.token, .var.token, .typed.token, .has-info, .level-var, .level-const, .level-op, .sort';
+    document.querySelectorAll('.hl.lean .tactic').forEach(tactic => {
+      const toggle = tactic.querySelector(':scope > input.tactic-toggle');
+      if (toggle) toggle.addEventListener('change', () => {
+        if (toggle.checked) {
+          closedTactics.delete(tactic);
+          tactic.querySelectorAll(tacticTippySelector).forEach(el => {
+            if (!el._tippy) {
+              tippy(el, defaultTippyProps);
+            }
+          });
+        } else {
+          closedTactics.add(tactic);
+          tactic.querySelectorAll(tacticTippySelector).forEach(el => {
+            if (el._tippy) el._tippy.destroy();
+          });
+        }
+        // The toggle changes which element's tooltip belongs to the pointer's position,
+        // but the pointer stays put, so no hover event announces the change. Show the
+        // right tooltip once the click that flipped the toggle has hidden the old one.
+        setTimeout(() => {
+          if (hoverTarget && hoverTarget.isConnected) {
+            const showable = innermostShowable(hoverTarget);
+            if (showable && showable._tippy) showable._tippy.show();
+          }
+        }, 0);
+      });
+  });
+}
+</script><script>document.documentElement.lang='ar';document.documentElement.dir='rtl';</script><link rel="stylesheet" href="static/rtl.css"/><script src="static/term-status.js"></script><script>
+      document.addEventListener('DOMContentLoaded', function () {
+        var status = window.TERM_STATUS || {};
+        var seen = {};
+        document.querySelectorAll('.ar-term').forEach(function (el) {
+          var key = (el.dataset.term || '').trim();
+          var en = key.toLowerCase();
+          var s = status[en];
+          if (s && s.s === 'green') {
+            el.classList.add('term-green');
+            el.title = en + ' — معتمد (القائمة الخضراء)';
+            return;
+          } else if (s) {
+            el.title = en + ' — غير معتمد' + (s.todo ? ' (القائمة الحمراء)' : '');
+          } else {
+            el.classList.add('term-missing');
+            el.title = en + ' — غير موجود في قاعدة المصطلحات';
+          }
+          // English reminder: first occurrence in the page's text, and first occurrence in
+          // each table of contents (the side table and the section lists in the page)
+          var toc = el.closest('#toc, .section-toc');
+          var scope;
+          if (toc) {
+            scope = toc.__termSeen || (toc.__termSeen = {});
+          } else if (el.closest('h1, h2, h3, h4, h5, h6, a, nav, header')) {
+            return;
+          } else {
+            scope = seen;
+          }
+          if (scope[en]) return;
+          scope[en] = true;
+          var label = key.replace(/\s*\([^)]*\)\s*$/, '');
+          var note = document.createElement('span');
+          note.className = 'term-en';
+          note.append(' (');
+          var b = document.createElement('bdi');
+          b.dir = 'ltr';
+          b.textContent = label;
+          note.append(b, ')');
+          el.append(note);
+        });
+      });
+    </script><link rel="stylesheet" href="static/dark.css"/><script>
+      (function () {
+        var saved = localStorage.getItem('theme');
+        var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        function label(b) {
+          var d = document.documentElement.dataset.theme === 'dark';
+          b.textContent = d ? '☀' : '☾';
+          b.title = d ? 'الوضع الفاتح' : 'الوضع الداكن';
+          b.setAttribute('aria-label', b.title);
+        }
+        document.addEventListener('DOMContentLoaded', function () {
+          var header = document.querySelector('header');
+          if (!header) return;
+          var b = document.createElement('button');
+          b.id = 'theme-toggle';
+          b.type = 'button';
+          label(b);
+          b.addEventListener('click', function () {
+            var d = document.documentElement.dataset.theme !== 'dark';
+            document.documentElement.dataset.theme = d ? 'dark' : 'light';
+            localStorage.setItem('theme', d ? 'dark' : 'light');
+            label(b);
+          });
+          header.append(b);
+        });
+        window.addEventListener('load', function () {
+          setTimeout(function () {
+            var s = document.querySelector('#search-wrapper .cb_edit');
+            if (s) { s.setAttribute('placeholder', 'ابحث…'); s.setAttribute('aria-label', 'بحث'); }
+          }, 0);
+        });
+        // Arabic labels for the interface text that Verso writes in English
+        document.addEventListener('DOMContentLoaded', function () {
+          var labels = {
+            'Contents': 'المحتويات',
+            'Table of Contents': 'جدول المحتويات',
+            'Source Code': 'شفرة المصدر',
+            'Report Issues': 'الإبلاغ عن المشكلات'
+          };
+          document.querySelectorAll('h2, .toggle-split-toc + span, nav span, #meta-links a').forEach(function (e) {
+            var t = e.textContent.trim();
+            if (e.children.length === 0 && labels.hasOwnProperty(t)) e.textContent = labels[t];
+          });
+          document.querySelectorAll('[title="Permalink"]').forEach(function (e) {
+            e.setAttribute('title', 'رابط دائم');
+          });
+        });
+      })();
+    </script></head><body><header><div class="header-logo-wrapper"><a href id="logo"><img src="static/lean_logo.svg"/></a></div><div class="header-title-wrapper"><a href class="header-title"><h1><span class="ar-term" data-term="functional programming">البرمجة الدالية</span> في Lean</h1></a></div></header><label for="toggle-toc" id="toggle-toc-click"><span class="line line1"></span><span class="line line2"></span><span class="line line3"></span></label><div class="with-toc"><div class="toc-backdrop" onclick="document.getElementById('toggle-toc-click')?.click()"></div><nav id="toc"><input type="checkbox" id="toggle-toc"/><div class="first"><a href class="toc-title"><h1><span class="ar-term" data-term="functional programming">البرمجة الدالية</span> في Lean</h1></a><div class="split-tocs"><div class="split-toc book"><div class="title"><label for="--verso-manual-toc-----bookRoot" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="--verso-manual-toc-----bookRoot"/></label><span class>Table of Contents</span></div><table><tr class="unnumbered"><td class="num"></td><td><a href="Introduction/#_____________________-_____________________--______-Lean--__________________">مقدّمة</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="Acknowledgments/#_____________________-_____________________--______-Lean--_________-__________________">شكر وتقدير</a></td></tr><tr class="numbered"><td class="num">1.</td><td><a href="getting-to-know/#getting-to-know">التعرّف على Lean</a></td></tr><tr class="numbered"><td class="num">2.</td><td><a href="hello-world/#hello-world">Hello, World!</a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="props-proofs-indexing/#props-proofs-indexing">فاصل: <span class="ar-term" data-term="proposition">القضايا</span> و<span class="ar-term" data-term="proof">البراهين</span> و<span class="ar-term" data-term="indexing">الفهرسة</span></a></td></tr><tr class="numbered"><td class="num">3.</td><td><a href="type-classes/#type-classes"><span class="ar-term" data-term="overloading">التحميل الزائد</span> و<span class="ar-term" data-term="type class">فئات الأنواع</span></a></td></tr><tr class="numbered"><td class="num">4.</td><td><a href="monads/#monads"><span class="ar-term" data-term="monad">المونادات</span></a></td></tr><tr class="current numbered"><td class="num">5.</td><td><a href="Functors___-Applicative-Functors___-and-Monads/#_____________________-_____________________--______-Lean--________________________-___-___-________________________-___________________________-___-___-___________________________"><span class="ar-term" data-term="functor">الداليات</span>، و<span class="ar-term" data-term="applicative functor">الداليات التطبيقية</span>، و<span class="ar-term" data-term="monad">المونادات</span></a></td></tr><tr class="numbered"><td class="num">6.</td><td><a href="Monad-Transformers/#_____________________-_____________________--______-Lean--________________________-___________________________"><span class="ar-term" data-term="monad transformer">محوِّلات المونادات</span></a></td></tr><tr class="numbered"><td class="num">7.</td><td><a href="dependent-types/#dependent-types">البرمجة <span class="ar-term" data-term="dependent type">بالأنواع المعتمدة</span></a></td></tr><tr class="unnumbered"><td class="num"></td><td><a href="tactics-induction-proofs/#tactics-induction-proofs">فاصل: <span class="ar-term" data-term="tactic">التكتيكات</span> و<span class="ar-term" data-term="induction">الاستقراء</span> و<span class="ar-term" data-term="proof">البراهين</span></a></td></tr><tr class="numbered"><td class="num">8.</td><td><a href="Programming___-Proving___-and-Performance/#_____________________-_____________________--______-Lean--_____________________-________________________-_____________________">البرمجة والبرهان والأداء</a></td></tr><tr class="numbered"><td class="num">9.</td><td><a href="next-steps/#next-steps">الخطوات التالية</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="--verso-manual-toc-_____________________-_____________________--______-Lean--________________________-___-___-________________________-___________________________-___-___-___________________________" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="--verso-manual-toc-_____________________-_____________________--______-Lean--________________________-___-___-________________________-___________________________-___-___-___________________________" checked="checked"/></label><span class="number">5.</span> <span class><a href="Functors___-Applicative-Functors___-and-Monads/#_____________________-_____________________--______-Lean--________________________-___-___-________________________-___________________________-___-___-___________________________"><span class="ar-term" data-term="functor">الداليات</span>، و<span class="ar-term" data-term="applicative functor">الداليات التطبيقية</span>، و<span class="ar-term" data-term="monad">المونادات</span></a></span></div><table><tr class="numbered"><td class="num">5.1.</td><td><a href="Functors___-Applicative-Functors___-and-Monads/structure-inheritance/#structure-inheritance"><span class="ar-term" data-term="structure">البنى</span> و<span class="ar-term" data-term="inheritance">الوراثة</span></a></td></tr><tr class="numbered"><td class="num">5.2.</td><td><a href="Functors___-Applicative-Functors___-and-Monads/applicative/#applicative"><span class="ar-term" data-term="applicative functor">الداليات التطبيقية</span></a></td></tr><tr class="numbered"><td class="num">5.3.</td><td><a href="Functors___-Applicative-Functors___-and-Monads/applicative-laws/#applicative-laws">عقد <span class="ar-term" data-term="applicative functor">الدالي التطبيقي</span></a></td></tr><tr class="numbered"><td class="num">5.4.</td><td><a href="Functors___-Applicative-Functors___-and-Monads/alternative/#alternative">البدائل</a></td></tr><tr class="current numbered"><td class="num">5.5.</td><td><a href="Functors___-Applicative-Functors___-and-Monads/universe-levels/#universe-levels"><span class="ar-term" data-term="universe">الأكوان</span></a></td></tr><tr class="numbered"><td class="num">5.6.</td><td><a href="Functors___-Applicative-Functors___-and-Monads/complete-definitions/#complete-definitions">التعريفات الكاملة</a></td></tr><tr class="numbered"><td class="num">5.7.</td><td><a href="Functors___-Applicative-Functors___-and-Monads/structure-applicative-monad-summary/#structure-applicative-monad-summary">ملخّص</a></td></tr></table></div><div class="split-toc"><div class="title"><label for="--verso-manual-toc-universe-levels" class="toggle-split-toc"><input type="checkbox" class="toggle-split-toc" id="--verso-manual-toc-universe-levels" checked="checked"/></label><span class="number">5.5.</span> <span class="current"><a href="Functors___-Applicative-Functors___-and-Monads/universe-levels/#universe-levels"><span class="ar-term" data-term="universe">الأكوان</span></a></span></div><table><tr class="numbered"><td class="num">5.5.1.</td><td><a href="Functors___-Applicative-Functors___-and-Monads/universe-levels/#inductive-type-universes">الأنواع التي يعرّفها المستعمل</a></td></tr><tr class="numbered"><td class="num">5.5.2.</td><td><a href="Functors___-Applicative-Functors___-and-Monads/universe-levels/#universe-polymorphism"><span class="ar-term" data-term="universe polymorphism">تعددية الأكوان</span></a></td></tr><tr class="numbered"><td class="num">5.5.3.</td><td><a href="Functors___-Applicative-Functors___-and-Monads/universe-levels/#_____________________-_____________________--______-Lean--________________________-___-___-________________________-___________________________-___-___-___________________________--_____________________--____________-_____________________-______-_____________________-__________________">تعدد الأشكال في التطبيق العملي</a></td></tr></table></div></div></div><div class="last"><ul id="meta-links"><li><a href="https://github.com/elhadiq/fp-lean-ar">Source Code</a></li><li><a href="https://github.com/elhadiq/fp-lean-ar/issues">Report Issues</a></li></ul></div></nav><div class="toc-resize-handle"></div><main><div class="content-wrapper"><nav class="prev-next-buttons"><a class="local-button active" href="Functors___-Applicative-Functors___-and-Monads/alternative/#alternative" rel="prev" title="5.4. البدائل"><span class="arrow">←</span><span class="where">5.4. البدائل</span></a><a class="local-button active" href="Functors___-Applicative-Functors___-and-Monads/complete-definitions/#complete-definitions" rel="next" title="5.6. التعريفات الكاملة"><span class="where">5.6. التعريفات الكاملة</span><span class="arrow">→</span></a></nav><section><h1 id="universe-levels">5.5. <span class="ar-term" data-term="universe">الأكوان</span><span class="permalink-widget inline"><a href="find/?domain=Verso.Genre.Manual.section&amp;name=universe-levels" title="Permalink">🔗</a></span></h1><p>توخّيًا للبساطة، تغاضى هذا الكتاب حتى الآن عن ميزة مهمّة في Lean: <em><span class="ar-term" data-term="universe">الأكوان</span></em>.
+الكون <span class="ar-term" data-term="type">نوع</span> يصنّف أنواعًا أخرى.
+واثنان منها مألوفان: <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span></code> و<code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-14430969920833713138" data-verso-hover="3">Prop</span></code>.
+يصنّف <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span></code> الأنواع العادية، مثل <code class="hl lean inline" data-lean-context="examples"><a href="https://lean-lang.org/doc/reference/4.33.0/Basic-Types/Natural-Numbers/#Nat___zero" title="Documentation for Nat in Lean Language Reference"><span class="const token" data-binding="const-Nat" data-verso-hover="6">Nat</span></a></code> و<code class="hl lean inline" data-lean-context="examples"><a href="https://lean-lang.org/doc/reference/4.33.0/Basic-Types/Strings/#String___ofByteArray" title="Documentation for String in Lean Language Reference"><span class="const token" data-binding="const-String" data-verso-hover="9">String</span></a></code> و<code class="hl lean inline" data-lean-context="examples"><a href="https://lean-lang.org/doc/reference/4.33.0/Basic-Types/Integers/#Int___ofNat" title="Documentation for Int in Lean Language Reference"><span class="const token" data-binding="const-Int" data-verso-hover="32">Int</span></a><span class="inter-text"> </span><span class="punctuation operator token" data-binding="kw-occ-Lean.Parser.Term.arrow-81">→</span><span class="inter-text"> </span><a href="https://lean-lang.org/doc/reference/4.33.0/Basic-Types/Strings/#String___ofByteArray" title="Documentation for String in Lean Language Reference"><span class="const token" data-binding="const-String" data-verso-hover="9">String</span></a><span class="inter-text"> </span><span class="punctuation operator token" data-binding="kw-occ-«term_×_»-89">×</span><span class="inter-text"> </span><a href="https://lean-lang.org/doc/reference/4.33.0/Basic-Types/Characters/#Char___mk" title="Documentation for Char in Lean Language Reference"><span class="const token" data-binding="const-Char" data-verso-hover="226">Char</span></a></code> و<code class="hl lean inline" data-lean-context="examples"><a href="https://lean-lang.org/doc/reference/4.33.0/IO/Logical-Model/#IO" title="Documentation for IO in Lean Language Reference"><span class="const token" data-binding="const-IO" data-verso-hover="2">IO</span></a><span class="inter-text"> </span><a href="https://lean-lang.org/doc/reference/4.33.0/Basic-Types/The-Unit-Type/#Unit" title="Documentation for Unit in Lean Language Reference"><span class="const token" data-binding="const-Unit" data-verso-hover="198">Unit</span></a></code>.
+ويصنّف <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-14430969920833713138" data-verso-hover="3">Prop</span></code> <span class="ar-term" data-term="proposition">القضايا</span> التي قد تكون صادقة أو كاذبة، مثل <code class="hl lean inline" data-lean-context="examples"><span class="literal string token" data-binding data-verso-hover="1269">"nisse"</span><span class="inter-text"> </span><span class="punctuation operator token" data-binding="kw-occ-«term_=_»-138">=</span><span class="inter-text"> </span><span class="literal string token" data-binding data-verso-hover="1270">"elf"</span></code> أو <code class="hl lean inline" data-lean-context="examples"><span class="literal number token" data-binding data-verso-hover="5">3</span><span class="inter-text"> </span><span class="punctuation operator token" data-binding="kw-occ-«term_>_»-155">&gt;</span><span class="inter-text"> </span><span class="literal number token" data-binding data-verso-hover="5">2</span></code>.
+ونوع <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-14430969920833713138" data-verso-hover="3">Prop</span></code> هو <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span></code>:</p><code class="hl lean block" data-lean-context="examples"><span class="has-info information"><span class="hover-container"><span class="hover-info messages"><code class="verso-message information"><span class="text"></span><span class="highlighted"><span class="inter-text"></span><span class="sort token" data-binding="sort-14430969920833713138" data-verso-hover="3">Prop</span><span class="inter-text"></span></span><span class="text"> : </span><span class="highlighted"><span class="inter-text"></span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"></span></span></code></span></span><a href="https://lean-lang.org/doc/reference/4.33.0/Interacting-with-Lean/#Lean___Parser___Command___check" title="Documentation for syntax in Lean Language Reference"><span class="keyword token" data-binding="kw-occ-Lean.Parser.Command.check-371">#check</span></a></span><span class="inter-text"> </span><span class="sort token" data-binding="sort-14430969920833713138" data-verso-hover="3">Prop</span></code><pre class="hl lean lean-output information"><span class="verso-message"><span class="text"></span><span class="highlighted"><span class="sort token" data-binding="sort-14430969920833713138" data-verso-hover="3">Prop</span></span><span class="text"> : </span><span class="highlighted"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span></span></span></pre><p>لأسباب تقنية، تلزم أكوان أكثر من هذين الكونين.
+وعلى وجه الخصوص، لا يمكن أن يكون <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span></code> نفسه من النوع <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span></code>.
+فذلك سيسمح ببناء <span class="ar-term" data-term="paradox">مفارقة</span> منطقية ويقوّض فائدة Lean بوصفه <span class="ar-term" data-term="theorem prover">مُثبِتًا للمبرهنات</span>.</p><p>تُعرف الحجّة الصورية على ذلك باسم <em>مفارقة جيرار</em> (Girard's Paradox).
+وهي مرتبطة بمفارقة أشهر تُعرف باسم <em>مفارقة راسل</em> (Russell's Paradox)، استُعملت لإظهار أن النسخ الأولى من <span class="ar-term" data-term="set theory">نظرية المجموعات</span> غير متّسقة.
+في نظريات المجموعات هذه، يمكن تعريف <span class="ar-term" data-term="set">مجموعة</span> بخاصية.
+فمثلًا، قد تكون لدينا مجموعة كل الأشياء الحمراء، أو مجموعة كل الفواكه، أو مجموعة كل <span class="ar-term" data-term="natural numbers">الأعداد الطبيعية</span>، أو حتى مجموعة كل المجموعات.
+وبمعلومية مجموعة، يمكن السؤال عما إذا كان <span class="ar-term" data-term="element">عنصر</span> معيّن محتوًى فيها.
+فمثلًا، الطائر الأزرق ليس محتوًى في مجموعة كل الأشياء الحمراء، لكن مجموعة كل الأشياء الحمراء محتواة في مجموعة كل المجموعات.
+بل إن مجموعة كل المجموعات تحتوي حتى على نفسها.</p><p>فماذا عن مجموعة كل المجموعات التي لا تحتوي على نفسها؟
+إنها تحتوي على مجموعة كل الأشياء الحمراء، لأن مجموعة كل الأشياء الحمراء ليست هي نفسها حمراء.
+ولا تحتوي على مجموعة كل المجموعات، لأن مجموعة كل المجموعات تحتوي على نفسها.
+لكن هل تحتوي على نفسها؟
+إن كانت تحتوي على نفسها، فلا يمكن أن تحتوي على نفسها.
+وإن كانت لا تحتوي على نفسها، فيجب أن تحتوي على نفسها.</p><p>هذا <span class="ar-term" data-term="contradiction">تناقض</span>، وهو يبيّن أن هناك خللًا في الافتراضات الأولية.
+وعلى وجه الخصوص، السماح ببناء المجموعات بإعطاء خاصية اعتباطية أقوى مما ينبغي.
+وتقيّد النسخ اللاحقة من نظرية المجموعات تكوين المجموعات لإزالة المفارقة.</p><p>يمكن بناء مفارقة مرتبطة بها في نسخ من <span class="ar-term" data-term="dependent type theory">نظرية الأنواع المعتمدة</span> تُسند النوع <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span></code> إلى <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span></code>.
+ولضمان أن تكون لـ Lean أسس منطقية متّسقة وأن يمكن استعماله أداةً للرياضيات، يلزم أن يكون لـ <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span></code> نوع آخر.
+ويُسمّى هذا النوع <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="level-const token" data-binding="level-const-1" data-verso-hover="1271">1</span></code>:</p><code class="hl lean block" data-lean-context="examples"><span class="has-info information"><span class="hover-container"><span class="hover-info messages"><code class="verso-message information"><span class="text"></span><span class="highlighted"><span class="inter-text"></span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"></span></span><span class="text"> : </span><span class="highlighted"><span class="inter-text"></span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type 1</span><span class="inter-text"></span></span></code></span></span><a href="https://lean-lang.org/doc/reference/4.33.0/Interacting-with-Lean/#Lean___Parser___Command___check" title="Documentation for syntax in Lean Language Reference"><span class="keyword token" data-binding="kw-occ-Lean.Parser.Command.check-471">#check</span></a></span><span class="inter-text"> </span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span></code><pre class="hl lean lean-output information"><span class="verso-message"><span class="text"></span><span class="highlighted"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span></span><span class="text"> : </span><span class="highlighted"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type 1</span></span></span></pre><p>وبالمثل، نوع <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="level-const token" data-binding="level-const-1" data-verso-hover="1271">1</span></code> هو <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="level-const token" data-binding="level-const-2" data-verso-hover="1272">2</span></code>،
+ونوع <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="level-const token" data-binding="level-const-2" data-verso-hover="1272">2</span></code> هو <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="level-const token" data-binding="level-const-3" data-verso-hover="1273">3</span></code>،
+ونوع <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="level-const token" data-binding="level-const-3" data-verso-hover="1273">3</span></code> هو <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="level-const token" data-binding="level-const-4" data-verso-hover="1274">4</span></code>، وهكذا.</p><p>تقع <span class="ar-term" data-term="function type">أنواع الدوال</span> في أصغر كون يمكنه احتواء نوع <span class="ar-term" data-term="argument">الوسيط</span> و<span class="ar-term" data-term="return type">نوع الإرجاع</span> معًا.
+وهذا يعني أن نوع <code class="hl lean inline" data-lean-context="examples"><a href="https://lean-lang.org/doc/reference/4.33.0/Basic-Types/Natural-Numbers/#Nat___zero" title="Documentation for Nat in Lean Language Reference"><span class="const token" data-binding="const-Nat" data-verso-hover="6">Nat</span></a><span class="inter-text"> </span><span class="punctuation operator token" data-binding="kw-occ-Lean.Parser.Term.arrow-892">→</span><span class="inter-text"> </span><a href="https://lean-lang.org/doc/reference/4.33.0/Basic-Types/Natural-Numbers/#Nat___zero" title="Documentation for Nat in Lean Language Reference"><span class="const token" data-binding="const-Nat" data-verso-hover="6">Nat</span></a></code> هو <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span></code>، ونوع <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="punctuation operator token" data-binding="kw-occ-Lean.Parser.Term.arrow-973">→</span><span class="inter-text"> </span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span></code> هو <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="level-const token" data-binding="level-const-1" data-verso-hover="1271">1</span></code>، ونوع <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="level-const token" data-binding="level-const-1" data-verso-hover="1271">1</span><span class="inter-text"> </span><span class="punctuation operator token" data-binding="kw-occ-Lean.Parser.Term.arrow-1055">→</span><span class="inter-text"> </span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="level-const token" data-binding="level-const-2" data-verso-hover="1272">2</span></code> هو <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="level-const token" data-binding="level-const-3" data-verso-hover="1273">3</span></code>.</p><p>ولهذه القاعدة استثناء واحد.
+إذا كان نوع إرجاع دالة ما <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-14430969920833713138" data-verso-hover="3">Prop</span></code>، فإن نوع الدالة كله يقع في <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-14430969920833713138" data-verso-hover="3">Prop</span></code>، حتى لو كان الوسيط في كون أكبر مثل <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span></code> أو حتى <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="level-const token" data-binding="level-const-1" data-verso-hover="1271">1</span></code>.
+وعلى وجه الخصوص، يعني هذا أن <span class="ar-term" data-term="predicate">المحمولات</span> على القيم ذات الأنواع العادية تقع في <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-14430969920833713138" data-verso-hover="3">Prop</span></code>.
+فمثلًا، يمثّل النوع <code class="hl lean inline" data-lean-context="examples"><span class="punctuation bracket token" data-binding="kw-occ-Lean.Parser.Term.explicitBinder-1140">(</span><span class="var token" data-binding="var-_uniq.280" data-verso-hover="5">n</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Term.explicitBinder-1140">:</span><span class="inter-text"> </span><a href="https://lean-lang.org/doc/reference/4.33.0/Basic-Types/Natural-Numbers/#Nat___zero" title="Documentation for Nat in Lean Language Reference"><span class="const token" data-binding="const-Nat" data-verso-hover="6">Nat</span></a><span class="punctuation bracket token" data-binding="kw-occ-Lean.Parser.Term.explicitBinder-1140">)</span><span class="inter-text"> </span><span class="punctuation operator token" data-binding="kw-occ-Lean.Parser.Term.depArrow-1140">→</span><span class="inter-text"> </span><span class="var token" data-binding="var-_uniq.280" data-verso-hover="5">n</span><span class="inter-text"> </span><span class="punctuation operator token" data-binding="kw-occ-«term_=_»-1154">=</span><span class="inter-text"> </span><span class="var token" data-binding="var-_uniq.280" data-verso-hover="5">n</span><span class="inter-text"> </span><span class="punctuation operator token" data-binding="kw-occ-«term_+_»-1158">+</span><span class="inter-text"> </span><span class="literal number token" data-binding data-verso-hover="5">0</span></code> دالة من <code class="hl lean inline" data-lean-context="examples"><a href="https://lean-lang.org/doc/reference/4.33.0/Basic-Types/Natural-Numbers/#Nat___zero" title="Documentation for Nat in Lean Language Reference"><span class="const token" data-binding="const-Nat" data-verso-hover="6">Nat</span></a></code> إلى <span class="ar-term" data-term="evidence">دليل</span> على أنه يساوي نفسه زائد صفر.
+ومع أن <code class="hl lean inline" data-lean-context="examples"><a href="https://lean-lang.org/doc/reference/4.33.0/Basic-Types/Natural-Numbers/#Nat___zero" title="Documentation for Nat in Lean Language Reference"><span class="const token" data-binding="const-Nat" data-verso-hover="6">Nat</span></a></code> يقع في <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span></code>، فإن نوع الدالة هذا يقع في <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-14430969920833713138" data-verso-hover="3">Prop</span></code> بسبب هذه القاعدة.
+وبالمثل، مع أن <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span></code> يقع في <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="level-const token" data-binding="level-const-1" data-verso-hover="1271">1</span></code>، فإن نوع الدالة <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="punctuation operator token" data-binding="kw-occ-Lean.Parser.Term.arrow-1237">→</span><span class="inter-text"> </span><span class="literal number token" data-binding data-verso-hover="5">2</span><span class="inter-text"> </span><span class="punctuation operator token" data-binding="kw-occ-«term_+_»-1246">+</span><span class="inter-text"> </span><span class="literal number token" data-binding data-verso-hover="5">2</span><span class="inter-text"> </span><span class="punctuation operator token" data-binding="kw-occ-«term_=_»-1246">=</span><span class="inter-text"> </span><span class="literal number token" data-binding data-verso-hover="5">4</span></code> يظلّ في <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-14430969920833713138" data-verso-hover="3">Prop</span></code>.</p><section><h2 id="inductive-type-universes">5.5.1. الأنواع التي يعرّفها المستعمل<span class="permalink-widget inline"><a href="find/?domain=Verso.Genre.Manual.section&amp;name=inductive-type-universes" title="Permalink">🔗</a></span></h2><p>يمكن التصريح بأن <span class="ar-term" data-term="structure">البنى</span> و<span class="ar-term" data-term="inductive datatype">أنواع البيانات الاستقرائية</span> تقع في أكوان معيّنة.
+ثم يفحص Lean ما إذا كان كل نوع بيانات يتجنّب المفارقات بوجوده في كون كبير بما يكفي لمنعه من احتواء نوعه نفسه.
+فمثلًا، في التصريح الآتي، صُرِّح بأن <code class="hl lean inline" data-lean-context="examples"><span class="const token" data-binding="const-MyList1.MyList" data-verso-hover="1275">MyList</span></code> يقع في <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span></code>، وكذلك <span class="ar-term" data-term="type argument">وسيطه النوعي</span> <code class="hl lean inline" data-lean-context="examples"><span class="var token" data-binding="var-_uniq.641" data-verso-hover="130">α</span></code>:</p><code class="hl lean block" data-lean-context="examples"><span class="keyword token" data-binding="kw-occ-Lean.Parser.Command.inductive-1327" data-verso-hover="107">inductive</span><span class="inter-text"> </span><span class="const token" data-binding="const-MyList1.MyList" data-verso-hover="1275">MyList</span><span class="inter-text"> </span><span class="punctuation bracket token" data-binding="kw-occ-Lean.Parser.Term.explicitBinder-1344">(</span><span class="var token" data-binding="var-_uniq.641" data-verso-hover="130">α</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Term.explicitBinder-1344">:</span><span class="inter-text"> </span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="punctuation bracket token" data-binding="kw-occ-Lean.Parser.Term.explicitBinder-1344">)</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Term.typeSpec-1356">:</span><span class="inter-text"> </span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="keyword token" data-binding="kw-occ-Lean.Parser.Command.inductive-1327" data-verso-hover="107">where</span><span class="inter-text">
+  </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Command.ctor-1371">|</span><span class="inter-text"> </span><span class="const token" data-binding="const-MyList1.MyList.nil" data-verso-hover="1276" id="MyList1___MyList___nil">nil</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Term.typeSpec-1377">:</span><span class="inter-text"> </span><span class="const token" data-binding="const-MyList1.MyList" data-verso-hover="1275">MyList</span><span class="inter-text"> </span><span class="var token" data-binding="var-_uniq.641" data-verso-hover="130">α</span><span class="inter-text">
+  </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Command.ctor-1391">|</span><span class="inter-text"> </span><span class="const token" data-binding="const-MyList1.MyList.cons" data-verso-hover="1277" id="MyList1___MyList___cons">cons</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Term.typeSpec-1398">:</span><span class="inter-text"> </span><span class="var token" data-binding="var-_uniq.641" data-verso-hover="130">α</span><span class="inter-text"> </span><span class="punctuation operator token" data-binding="kw-occ-Lean.Parser.Term.arrow-1400">→</span><span class="inter-text"> </span><span class="const token" data-binding="const-MyList1.MyList" data-verso-hover="1275">MyList</span><span class="inter-text"> </span><span class="var token" data-binding="var-_uniq.641" data-verso-hover="130">α</span><span class="inter-text"> </span><span class="punctuation operator token" data-binding="kw-occ-Lean.Parser.Term.arrow-1407">→</span><span class="inter-text"> </span><span class="const token" data-binding="const-MyList1.MyList" data-verso-hover="1275">MyList</span><span class="inter-text"> </span><span class="var token" data-binding="var-_uniq.641" data-verso-hover="130">α</span></code><p>و<code class="hl lean inline" data-lean-context="examples"><span class="const token" data-binding="const-MyList1.MyList" data-verso-hover="1275">MyList</span></code> نفسه من النوع <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="punctuation operator token" data-binding="kw-occ-Lean.Parser.Term.arrow-1488">→</span><span class="inter-text"> </span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span></code>.
+وهذا يعني أنه لا يمكن استعماله لاحتواء أنواع فعلية، لأن وسيطه سيكون عندئذ <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span></code>، الذي هو من النوع <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="level-const token" data-binding="level-const-1" data-verso-hover="1271">1</span></code>:</p><code class="hl lean block" data-lean-context="examples"><span class="keyword token" data-binding="kw-occ-Lean.Parser.Command.definition-1763">def</span><span class="inter-text"> </span><span class="const token" data-binding="const-MyList1.myListOfNat" data-verso-hover="1278" id="MyList1___myListOfNat">myListOfNat</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Term.typeSpec-1779">:</span><span class="inter-text"> </span><span class="const token" data-binding="const-MyList1.MyList" data-verso-hover="1275">MyList</span><span class="inter-text"> </span><span class="has-info error" data-verso-hover="59"><span class="hover-container"><span class="hover-info messages"><code class="verso-message error"><span class="text"></span><span class="text">Application type mismatch: The </span><span class="text">argument</span><span class="text">
+  </span><span class="highlighted"><span class="inter-text"></span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"></span></span><span class="text"></span><span class="text">
+</span><span class="text"></span><span class="text">has type</span><span class="text">
+  </span><span class="highlighted"><span class="inter-text"></span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type 1</span><span class="inter-text"></span></span><span class="text"></span><span class="text">
+</span><span class="text">of sort</span><span class="text"> `</span><span class="highlighted"><span class="inter-text"></span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type 2</span><span class="inter-text"></span></span><span class="text">` </span><span class="text">but is expected to have type</span><span class="text">
+  </span><span class="highlighted"><span class="inter-text"></span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"></span></span><span class="text"></span><span class="text">
+</span><span class="text">of sort</span><span class="text"> `</span><span class="highlighted"><span class="inter-text"></span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type 1</span><span class="inter-text"></span></span><span class="text">` </span><span class="text">in the application</span><span class="text">
+  </span><span class="highlighted"><span class="inter-text"></span><span class="const token" data-binding="const-MyList1.MyList" data-verso-hover="1275">MyList</span><span class="inter-text"> </span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span></span><span class="text"></span></code></span></span><span class="sort token" data-binding="sort-7243200735919010059">Type</span></span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Command.declValSimple-1793">:=</span><span class="inter-text">
+  </span><a href="Functors___-Applicative-Functors___-and-Monads/universe-levels/#MyList1___MyList___cons" title="Definition of example"><span class="const token" data-binding="const-MyList1.MyList.cons" data-verso-hover="1277">.cons</span></a><span class="inter-text"> </span><a href="https://lean-lang.org/doc/reference/4.33.0/Basic-Types/Natural-Numbers/#Nat___zero" title="Documentation for Nat in Lean Language Reference"><span class="const token" data-binding="const-Nat" data-verso-hover="6">Nat</span></a><span class="inter-text"> </span><a href="Functors___-Applicative-Functors___-and-Monads/universe-levels/#MyList1___MyList___nil" title="Definition of example"><span class="const token" data-binding="const-MyList1.MyList.nil" data-verso-hover="1276">.nil</span></a></code><pre class="hl lean lean-output error"><span class="verso-message"><span class="text"></span><span class="text">Application type mismatch: The </span><span class="text">argument</span><span class="text">
+  </span><span class="highlighted"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span></span><span class="text"></span><span class="text">
+</span><span class="text"></span><span class="text">has type</span><span class="text">
+  </span><span class="highlighted"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type 1</span></span><span class="text"></span><span class="text">
+</span><span class="text">of sort</span><span class="text"> `</span><span class="highlighted"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type 2</span></span><span class="text">` </span><span class="text">but is expected to have type</span><span class="text">
+  </span><span class="highlighted"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span></span><span class="text"></span><span class="text">
+</span><span class="text">of sort</span><span class="text"> `</span><span class="highlighted"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type 1</span></span><span class="text">` </span><span class="text">in the application</span><span class="text">
+  </span><span class="highlighted"><span class="const token" data-binding="const-MyList1.MyList" data-verso-hover="1275">MyList</span><span class="inter-text"> </span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span></span><span class="text"></span></span></pre><p>وتعديل <code class="hl lean inline" data-lean-context="examples"><span class="const token" data-binding="const-MyList" data-verso-hover="1279">MyList</span></code> بحيث يكون وسيطه من <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="level-const token" data-binding="level-const-1" data-verso-hover="1271">1</span></code> يؤدّي إلى تعريف يرفضه Lean:</p><code class="hl lean block" data-lean-context="examples"><span class="keyword token" data-binding="kw-occ-Lean.Parser.Command.inductive-2475" data-verso-hover="107">inductive</span><span class="inter-text"> </span><span class="const token" data-binding="const-MyList" data-verso-hover="1279">MyList</span><span class="inter-text"> </span><span class="punctuation bracket token" data-binding="kw-occ-Lean.Parser.Term.explicitBinder-2492">(</span><span class="var token" data-binding="var-_uniq.1981" data-verso-hover="1280">α</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Term.explicitBinder-2492">:</span><span class="inter-text"> </span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="level-const token" data-binding="level-const-1" data-verso-hover="1271">1</span><span class="punctuation bracket token" data-binding="kw-occ-Lean.Parser.Term.explicitBinder-2492">)</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Term.typeSpec-2506">:</span><span class="inter-text"> </span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="keyword token" data-binding="kw-occ-Lean.Parser.Command.inductive-2475" data-verso-hover="107">where</span><span class="inter-text">
+  </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Command.ctor-2521">|</span><span class="inter-text"> </span><span class="unknown token" data-binding>nil</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Term.typeSpec-2527">:</span><span class="inter-text"> </span><span class="const token" data-binding="const-MyList" data-verso-hover="1279">MyList</span><span class="inter-text"> </span><span class="var token" data-binding="var-_uniq.1981" data-verso-hover="1280">α</span><span class="inter-text">
+  </span><span class="has-info error"><span class="hover-container"><span class="hover-info messages"><code class="verso-message error"><span class="text"></span><span class="text">Invalid universe level in constructor `</span><span class="text">MyList.cons</span><span class="text">`: Parameter</span><span class="text"> has type</span><span class="text">
+  </span><span class="highlighted"><span class="inter-text"></span><span class="var token" data-binding="var-_uniq.2006" data-verso-hover="1280">α</span><span class="inter-text"></span></span><span class="text"></span><span class="text">
+</span><span class="text">at universe level</span><span class="text">
+  </span><span class="text">2</span><span class="text"></span><span class="text">
+</span><span class="text">which is not less than or equal to the inductive type's resulting universe level</span><span class="text">
+  </span><span class="text">1</span></code></span></span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Command.ctor-2541">|</span><span class="inter-text"> </span><span class="unknown token" data-binding>cons</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Term.typeSpec-2548">:</span><span class="inter-text"> </span><span class="var token" data-binding="var-_uniq.1981" data-verso-hover="1280">α</span><span class="inter-text"> </span><span class="punctuation operator token" data-binding="kw-occ-Lean.Parser.Term.arrow-2550">→</span><span class="inter-text"> </span><span class="const token" data-binding="const-MyList" data-verso-hover="1279">MyList</span><span class="inter-text"> </span><span class="var token" data-binding="var-_uniq.1981" data-verso-hover="1280">α</span><span class="inter-text"> </span><span class="punctuation operator token" data-binding="kw-occ-Lean.Parser.Term.arrow-2557">→</span><span class="inter-text"> </span><span class="const token" data-binding="const-MyList" data-verso-hover="1279">MyList</span><span class="inter-text"> </span><span class="var token" data-binding="var-_uniq.1981" data-verso-hover="1280">α</span></span></code><pre class="hl lean lean-output error"><span class="verso-message"><span class="text"></span><span class="text">Invalid universe level in constructor `</span><span class="text">MyList.cons</span><span class="text">`: Parameter</span><span class="text"> has type</span><span class="text">
+  </span><span class="highlighted"><span class="var token" data-binding="var-_uniq.2006" data-verso-hover="1280">α</span></span><span class="text"></span><span class="text">
+</span><span class="text">at universe level</span><span class="text">
+  </span><span class="text">2</span><span class="text"></span><span class="text">
+</span><span class="text">which is not less than or equal to the inductive type's resulting universe level</span><span class="text">
+  </span><span class="text">1</span></span></pre><p>يقع هذا الخطأ لأن وسيط <code class="hl lean inline" data-lean-context="examples"><span class="unknown token" data-binding>cons</span></code> الذي نوعه <code class="hl lean inline" data-lean-context="examples"><span class="var token" data-binding="var-_uniq.1981" data-verso-hover="1280">α</span></code> من كون أكبر من كون <code class="hl lean inline" data-lean-context="examples"><span class="const token" data-binding="const-MyList" data-verso-hover="1279">MyList</span></code>.
+ووضع <code class="hl lean inline" data-lean-context="examples"><span class="const token" data-binding="const-MyList" data-verso-hover="1279">MyList</span></code> نفسه في <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="level-const token" data-binding="level-const-1" data-verso-hover="1271">1</span></code> يحلّ هذه المشكلة، لكن على حساب أن يصبح <code class="hl lean inline" data-lean-context="examples"><span class="const token" data-binding="const-MyList" data-verso-hover="1279">MyList</span></code> نفسه غير مريح للاستعمال في السياقات التي تتوقّع <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span></code>.</p><p>القواعد المحدّدة التي تحكم ما إذا كان نوع البيانات مسموحًا به معقّدة بعض الشيء.
+وعمومًا، الأسهل أن تبدأ بنوع البيانات في الكون نفسه الذي فيه أكبر وسائطه.
+ثم إذا رفض Lean التعريف، فارفع مستواه بواحد، وعادةً ما ينجح ذلك.</p></section><section><h2 id="universe-polymorphism">5.5.2. <span class="ar-term" data-term="universe polymorphism">تعددية الأكوان</span><span class="permalink-widget inline"><a href="find/?domain=Verso.Genre.Manual.section&amp;name=universe-polymorphism" title="Permalink">🔗</a></span></h2><p>قد يؤدّي تعريف نوع بيانات في كون معيّن إلى تكرار الشفرة.
+فوضع <code class="hl lean inline" data-lean-context="examples"><span class="const token" data-binding="const-MyList1.MyList" data-verso-hover="1275">MyList</span></code> في <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="punctuation operator token" data-binding="kw-occ-Lean.Parser.Term.arrow-1488">→</span><span class="inter-text"> </span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span></code> يعني أنه لا يمكن استعماله من أجل قائمة فعلية من الأنواع.
+ووضعه في <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="level-const token" data-binding="level-const-1" data-verso-hover="1271">1</span><span class="inter-text"> </span><span class="punctuation operator token" data-binding="kw-occ-Lean.Parser.Term.arrow-2064">→</span><span class="inter-text"> </span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="level-const token" data-binding="level-const-1" data-verso-hover="1271">1</span></code> يعني أنه لا يمكن استعماله من أجل قائمة من قوائم الأنواع.
+وبدلًا من نسخ نوع البيانات ولصقه لإنشاء نسخ في <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span></code> و<code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="level-const token" data-binding="level-const-1" data-verso-hover="1271">1</span></code> و<code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="level-const token" data-binding="level-const-2" data-verso-hover="1272">2</span></code> وهكذا، يمكن استعمال ميزة تُسمّى <em><span class="ar-term" data-term="universe polymorphism">تعددية الأكوان</span></em> لكتابة تعريف واحد يمكن استعماله في أيٍّ من هذه الأكوان.</p><p>تستعمل <span class="ar-term" data-term="polymorphic type">الأنواع متعدّدة الأشكال</span> العادية متغيّرات تنوب عن الأنواع في التعريف.
+وهذا يسمح لـ Lean بملء المتغيّرات بطرق مختلفة، مما يتيح استعمال هذه التعريفات مع أنواع متنوّعة.
+وبالمثل، تسمح تعددية الأكوان لمتغيّرات بأن تنوب عن الأكوان في التعريف، مما يتيح لـ Lean ملأها بطرق مختلفة بحيث يمكن استعمالها مع أكوان متنوّعة.
+وكما جرى العُرف على تسمية الوسائط النوعية بحروف يونانية، جرى العُرف على تسمية وسائط الأكوان <code>u</code> و<code>v</code> و<code>w</code>.</p><p>لا يحدّد هذا التعريف لـ <code class="hl lean inline" data-lean-context="examples"><span class="const token" data-binding="const-MyList3.MyList" data-verso-hover="1281">MyList</span></code> <span class="ar-term" data-term="universe level">مستوى كون</span> معيّنًا، بل يستعمل متغيّرًا <code class="hl lean inline" data-lean-context="examples"><span class="level-var token" data-binding="level-var-u" data-verso-hover="1026">u</span></code> ينوب عن أي مستوى.
+فإذا استُعمل نوع البيانات الناتج مع <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span></code>، فإن <code class="hl lean inline" data-lean-context="examples"><span class="level-var token" data-binding="level-var-u" data-verso-hover="1026">u</span></code> هو <code>0</code>، وإذا استُعمل مع <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="level-const token" data-binding="level-const-3" data-verso-hover="1273">3</span></code>، فإن <code class="hl lean inline" data-lean-context="examples"><span class="level-var token" data-binding="level-var-u" data-verso-hover="1026">u</span></code> هو <code>3</code>:</p><code class="hl lean block" data-lean-context="examples"><span class="keyword token" data-binding="kw-occ-Lean.Parser.Command.inductive-2725" data-verso-hover="107">inductive</span><span class="inter-text"> </span><span class="const token" data-binding="const-MyList3.MyList" data-verso-hover="1281">MyList</span><span class="inter-text"> </span><span class="punctuation bracket token" data-binding="kw-occ-Lean.Parser.Term.explicitBinder-2742">(</span><span class="var token" data-binding="var-_uniq.2022" data-verso-hover="1025">α</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Term.explicitBinder-2742">:</span><span class="inter-text"> </span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="level-var token" data-binding="level-var-u" data-verso-hover="1026">u</span><span class="punctuation bracket token" data-binding="kw-occ-Lean.Parser.Term.explicitBinder-2742">)</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Term.typeSpec-2756">:</span><span class="inter-text"> </span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="level-var token" data-binding="level-var-u" data-verso-hover="1026">u</span><span class="inter-text"> </span><span class="keyword token" data-binding="kw-occ-Lean.Parser.Command.inductive-2725" data-verso-hover="107">where</span><span class="inter-text">
+  </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Command.ctor-2773">|</span><span class="inter-text"> </span><span class="const token" data-binding="const-MyList3.MyList.nil" data-verso-hover="1282" id="MyList3___MyList___nil">nil</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Term.typeSpec-2779">:</span><span class="inter-text"> </span><span class="const token" data-binding="const-MyList3.MyList" data-verso-hover="1281">MyList</span><span class="inter-text"> </span><span class="var token" data-binding="var-_uniq.2022" data-verso-hover="1025">α</span><span class="inter-text">
+  </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Command.ctor-2793">|</span><span class="inter-text"> </span><span class="const token" data-binding="const-MyList3.MyList.cons" data-verso-hover="1283" id="MyList3___MyList___cons">cons</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Term.typeSpec-2800">:</span><span class="inter-text"> </span><span class="var token" data-binding="var-_uniq.2022" data-verso-hover="1025">α</span><span class="inter-text"> </span><span class="punctuation operator token" data-binding="kw-occ-Lean.Parser.Term.arrow-2802">→</span><span class="inter-text"> </span><span class="const token" data-binding="const-MyList3.MyList" data-verso-hover="1281">MyList</span><span class="inter-text"> </span><span class="var token" data-binding="var-_uniq.2022" data-verso-hover="1025">α</span><span class="inter-text"> </span><span class="punctuation operator token" data-binding="kw-occ-Lean.Parser.Term.arrow-2809">→</span><span class="inter-text"> </span><span class="const token" data-binding="const-MyList3.MyList" data-verso-hover="1281">MyList</span><span class="inter-text"> </span><span class="var token" data-binding="var-_uniq.2022" data-verso-hover="1025">α</span></code><p>وبهذا التعريف، يمكن استعمال التعريف نفسه لـ <code class="hl lean inline" data-lean-context="examples"><span class="const token" data-binding="const-MyList3.MyList" data-verso-hover="1281">MyList</span></code> لاحتواء أعداد طبيعية فعلية ولاحتواء نوع الأعداد الطبيعية نفسه:</p><code class="hl lean block" data-lean-context="examples"><span class="keyword token" data-binding="kw-occ-Lean.Parser.Command.definition-2881">def</span><span class="inter-text"> </span><span class="const token" data-binding="const-MyList3.myListOfNumbers" data-verso-hover="1284" id="MyList3___myListOfNumbers">myListOfNumbers</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Term.typeSpec-2901">:</span><span class="inter-text"> </span><span class="const token" data-binding="const-MyList3.MyList" data-verso-hover="1281">MyList</span><span class="inter-text"> </span><a href="https://lean-lang.org/doc/reference/4.33.0/Basic-Types/Natural-Numbers/#Nat___zero" title="Documentation for Nat in Lean Language Reference"><span class="const token" data-binding="const-Nat" data-verso-hover="6">Nat</span></a><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Command.declValSimple-2914">:=</span><span class="inter-text">
+  </span><a href="Functors___-Applicative-Functors___-and-Monads/universe-levels/#MyList3___MyList___cons" title="Definition of example"><span class="const token" data-binding="const-MyList3.MyList.cons" data-verso-hover="1283">.cons</span></a><span class="inter-text"> </span><span class="literal number token" data-binding data-verso-hover="5">0</span><span class="inter-text"> </span><span class="punctuation bracket token" data-binding="kw-occ-Lean.Parser.Term.hygienicLParen-2927">(</span><a href="Functors___-Applicative-Functors___-and-Monads/universe-levels/#MyList3___MyList___cons" title="Definition of example"><span class="const token" data-binding="const-MyList3.MyList.cons" data-verso-hover="1283">.cons</span></a><span class="inter-text"> </span><span class="literal number token" data-binding data-verso-hover="5">1</span><span class="inter-text"> </span><a href="Functors___-Applicative-Functors___-and-Monads/universe-levels/#MyList3___MyList___nil" title="Definition of example"><span class="const token" data-binding="const-MyList3.MyList.nil" data-verso-hover="1282">.nil</span></a><span class="punctuation bracket token" data-binding="kw-occ-Lean.Parser.Term.paren-2927">)</span><span class="inter-text">
+
+</span><span class="keyword token" data-binding="kw-occ-Lean.Parser.Command.definition-2943">def</span><span class="inter-text"> </span><span class="const token" data-binding="const-MyList3.myListOfNat" data-verso-hover="1285" id="MyList3___myListOfNat">myListOfNat</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Term.typeSpec-2959">:</span><span class="inter-text"> </span><span class="const token" data-binding="const-MyList3.MyList" data-verso-hover="1281">MyList</span><span class="inter-text"> </span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Command.declValSimple-2973">:=</span><span class="inter-text">
+  </span><a href="Functors___-Applicative-Functors___-and-Monads/universe-levels/#MyList3___MyList___cons" title="Definition of example"><span class="const token" data-binding="const-MyList3.MyList.cons" data-verso-hover="1283">.cons</span></a><span class="inter-text"> </span><a href="https://lean-lang.org/doc/reference/4.33.0/Basic-Types/Natural-Numbers/#Nat___zero" title="Documentation for Nat in Lean Language Reference"><span class="const token" data-binding="const-Nat" data-verso-hover="6">Nat</span></a><span class="inter-text"> </span><a href="Functors___-Applicative-Functors___-and-Monads/universe-levels/#MyList3___MyList___nil" title="Definition of example"><span class="const token" data-binding="const-MyList3.MyList.nil" data-verso-hover="1282">.nil</span></a></code><p>ويمكنه حتى احتواء نفسه:</p><code class="hl lean block" data-lean-context="examples"><span class="keyword token" data-binding="kw-occ-Lean.Parser.Command.definition-3047">def</span><span class="inter-text"> </span><span class="const token" data-binding="const-MyList3.myListOfList" data-verso-hover="1286" id="MyList3___myListOfList">myListOfList</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Term.typeSpec-3064">:</span><span class="inter-text"> </span><span class="const token" data-binding="const-MyList3.MyList" data-verso-hover="1281">MyList</span><span class="inter-text"> </span><span class="punctuation bracket token" data-binding="kw-occ-Lean.Parser.Term.hygienicLParen-3073">(</span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="punctuation operator token" data-binding="kw-occ-Lean.Parser.Term.arrow-3074">→</span><span class="inter-text"> </span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="punctuation bracket token" data-binding="kw-occ-Lean.Parser.Term.paren-3073">)</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Command.declValSimple-3089">:=</span><span class="inter-text">
+  </span><a href="Functors___-Applicative-Functors___-and-Monads/universe-levels/#MyList3___MyList___cons" title="Definition of example"><span class="const token" data-binding="const-MyList3.MyList.cons" data-verso-hover="1283">.cons</span></a><span class="inter-text"> </span><span class="const token" data-binding="const-MyList3.MyList" data-verso-hover="1281">MyList</span><span class="inter-text"> </span><a href="Functors___-Applicative-Functors___-and-Monads/universe-levels/#MyList3___MyList___nil" title="Definition of example"><span class="const token" data-binding="const-MyList3.MyList.nil" data-verso-hover="1282">.nil</span></a></code><p>قد يبدو أن هذا يجعل كتابة مفارقة منطقية ممكنة.
+ففي النهاية، الغاية كلها من نظام الأكوان هي استبعاد الأنواع التي تشير إلى نفسها.
+لكن خلف الكواليس، يُزوَّد كل ورود لـ <code class="hl lean inline" data-lean-context="examples"><span class="const token" data-binding="const-MyList3.MyList" data-verso-hover="1281">MyList</span></code> بوسيط هو مستوى كون.
+وفي الجوهر، أنشأ التعريف متعدد الأكوان لـ <code class="hl lean inline" data-lean-context="examples"><span class="const token" data-binding="const-MyList3.MyList" data-verso-hover="1281">MyList</span></code> <em>نسخة</em> من نوع البيانات في كل مستوى، ووسيط المستوى يختار النسخة المطلوب استعمالها.
+وتُكتب وسائط المستوى هذه بنقطة و<span class="ar-term" data-term="curly braces">أقواس معقوصة</span>، أي <code class="hl lean inline" data-lean-context="examples"><span class="const token" data-binding="const-MyList3.MyList" data-verso-hover="1281">MyList</span><span class="unknown token" data-binding>.{</span><span class="literal number token" data-binding>0</span><span class="punctuation bracket token" data-binding="kw-occ-Lean.Parser.Term.explicitUniv-3199">}</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Term.typeAscription-3198">:</span><span class="inter-text"> </span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="punctuation operator token" data-binding="kw-occ-Lean.Parser.Term.arrow-3212">→</span><span class="inter-text"> </span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span></code> و<code class="hl lean inline" data-lean-context="examples"><span class="const token" data-binding="const-MyList3.MyList" data-verso-hover="1281">MyList</span><span class="unknown token" data-binding>.{</span><span class="literal number token" data-binding>1</span><span class="punctuation bracket token" data-binding="kw-occ-Lean.Parser.Term.explicitUniv-3292">}</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Term.typeAscription-3291">:</span><span class="inter-text"> </span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="level-const token" data-binding="level-const-1" data-verso-hover="1271">1</span><span class="inter-text"> </span><span class="punctuation operator token" data-binding="kw-occ-Lean.Parser.Term.arrow-3305">→</span><span class="inter-text"> </span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="level-const token" data-binding="level-const-1" data-verso-hover="1271">1</span></code> و<code class="hl lean inline" data-lean-context="examples"><span class="const token" data-binding="const-MyList3.MyList" data-verso-hover="1281">MyList</span><span class="unknown token" data-binding>.{</span><span class="literal number token" data-binding>2</span><span class="punctuation bracket token" data-binding="kw-occ-Lean.Parser.Term.explicitUniv-3388">}</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Term.typeAscription-3387">:</span><span class="inter-text"> </span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="level-const token" data-binding="level-const-2" data-verso-hover="1272">2</span><span class="inter-text"> </span><span class="punctuation operator token" data-binding="kw-occ-Lean.Parser.Term.arrow-3401">→</span><span class="inter-text"> </span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="level-const token" data-binding="level-const-2" data-verso-hover="1272">2</span></code>.</p><p>وبكتابة المستويات صراحةً، يصبح المثال السابق:</p><code class="hl lean block" data-lean-context="examples"><span class="keyword token" data-binding="kw-occ-Lean.Parser.Command.definition-3479">def</span><span class="inter-text"> </span><span class="const token" data-binding="const-MyList3.Explicit.myListOfNumbers" data-verso-hover="1287" id="MyList3___Explicit___myListOfNumbers">myListOfNumbers</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Term.typeSpec-3499">:</span><span class="inter-text"> </span><span class="const token" data-binding="const-MyList3.MyList" data-verso-hover="1281">MyList</span><span class="unknown token" data-binding>.{</span><span class="literal number token" data-binding>0</span><span class="punctuation bracket token" data-binding="kw-occ-Lean.Parser.Term.explicitUniv-3501">}</span><span class="inter-text"> </span><a href="https://lean-lang.org/doc/reference/4.33.0/Basic-Types/Natural-Numbers/#Nat___zero" title="Documentation for Nat in Lean Language Reference"><span class="const token" data-binding="const-Nat" data-verso-hover="6">Nat</span></a><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Command.declValSimple-3516">:=</span><span class="inter-text">
+  </span><a href="Functors___-Applicative-Functors___-and-Monads/universe-levels/#MyList3___MyList___cons" title="Definition of example"><span class="const token" data-binding="const-MyList3.MyList.cons" data-verso-hover="1283">.cons</span></a><span class="inter-text"> </span><span class="literal number token" data-binding data-verso-hover="5">0</span><span class="inter-text"> </span><span class="punctuation bracket token" data-binding="kw-occ-Lean.Parser.Term.hygienicLParen-3529">(</span><a href="Functors___-Applicative-Functors___-and-Monads/universe-levels/#MyList3___MyList___cons" title="Definition of example"><span class="const token" data-binding="const-MyList3.MyList.cons" data-verso-hover="1283">.cons</span></a><span class="inter-text"> </span><span class="literal number token" data-binding data-verso-hover="5">1</span><span class="inter-text"> </span><a href="Functors___-Applicative-Functors___-and-Monads/universe-levels/#MyList3___MyList___nil" title="Definition of example"><span class="const token" data-binding="const-MyList3.MyList.nil" data-verso-hover="1282">.nil</span></a><span class="punctuation bracket token" data-binding="kw-occ-Lean.Parser.Term.paren-3529">)</span><span class="inter-text">
+
+</span><span class="keyword token" data-binding="kw-occ-Lean.Parser.Command.definition-3545">def</span><span class="inter-text"> </span><span class="const token" data-binding="const-MyList3.Explicit.myListOfNat" data-verso-hover="1288" id="MyList3___Explicit___myListOfNat">myListOfNat</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Term.typeSpec-3561">:</span><span class="inter-text"> </span><span class="const token" data-binding="const-MyList3.MyList" data-verso-hover="1281">MyList</span><span class="unknown token" data-binding>.{</span><span class="literal number token" data-binding>1</span><span class="punctuation bracket token" data-binding="kw-occ-Lean.Parser.Term.explicitUniv-3563">}</span><span class="inter-text"> </span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Command.declValSimple-3579">:=</span><span class="inter-text">
+  </span><a href="Functors___-Applicative-Functors___-and-Monads/universe-levels/#MyList3___MyList___cons" title="Definition of example"><span class="const token" data-binding="const-MyList3.MyList.cons" data-verso-hover="1283">.cons</span></a><span class="inter-text"> </span><a href="https://lean-lang.org/doc/reference/4.33.0/Basic-Types/Natural-Numbers/#Nat___zero" title="Documentation for Nat in Lean Language Reference"><span class="const token" data-binding="const-Nat" data-verso-hover="6">Nat</span></a><span class="inter-text"> </span><a href="Functors___-Applicative-Functors___-and-Monads/universe-levels/#MyList3___MyList___nil" title="Definition of example"><span class="const token" data-binding="const-MyList3.MyList.nil" data-verso-hover="1282">.nil</span></a><span class="inter-text">
+
+</span><span class="keyword token" data-binding="kw-occ-Lean.Parser.Command.definition-3600">def</span><span class="inter-text"> </span><span class="const token" data-binding="const-MyList3.Explicit.myListOfList" data-verso-hover="1289" id="MyList3___Explicit___myListOfList">myListOfList</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Term.typeSpec-3617">:</span><span class="inter-text"> </span><span class="const token" data-binding="const-MyList3.MyList" data-verso-hover="1281">MyList</span><span class="unknown token" data-binding>.{</span><span class="literal number token" data-binding>1</span><span class="punctuation bracket token" data-binding="kw-occ-Lean.Parser.Term.explicitUniv-3619">}</span><span class="inter-text"> </span><span class="punctuation bracket token" data-binding="kw-occ-Lean.Parser.Term.hygienicLParen-3630">(</span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="punctuation operator token" data-binding="kw-occ-Lean.Parser.Term.arrow-3631">→</span><span class="inter-text"> </span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="punctuation bracket token" data-binding="kw-occ-Lean.Parser.Term.paren-3630">)</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Command.declValSimple-3646">:=</span><span class="inter-text">
+  </span><a href="Functors___-Applicative-Functors___-and-Monads/universe-levels/#MyList3___MyList___cons" title="Definition of example"><span class="const token" data-binding="const-MyList3.MyList.cons" data-verso-hover="1283">.cons</span></a><span class="inter-text"> </span><span class="const token" data-binding="const-MyList3.MyList" data-verso-hover="1281">MyList</span><span class="unknown token" data-binding>.{</span><span class="literal number token" data-binding>0</span><span class="punctuation bracket token" data-binding="kw-occ-Lean.Parser.Term.explicitUniv-3657">}</span><span class="inter-text"> </span><a href="Functors___-Applicative-Functors___-and-Monads/universe-levels/#MyList3___MyList___nil" title="Definition of example"><span class="const token" data-binding="const-MyList3.MyList.nil" data-verso-hover="1282">.nil</span></a></code><p>حين يأخذ تعريف متعدد الأكوان عدة أنواع وسائط، من الجيد إعطاء كل وسيط متغيّر مستوى خاصًا به لتحقيق أكبر قدر من المرونة.
+فمثلًا، يمكن كتابة نسخة من <code class="hl lean inline" data-lean-context="examples"><span class="const token" data-binding="const-MySum.Inflexible.Sum" data-verso-hover="1290">Sum</span></code> بوسيط مستوى واحد كما يأتي:</p><code class="hl lean block" data-lean-context="examples"><span class="keyword token" data-binding="kw-occ-Lean.Parser.Command.inductive-3796" data-verso-hover="107">inductive</span><span class="inter-text"> </span><span class="const token" data-binding="const-MySum.Inflexible.Sum" data-verso-hover="1290">Sum</span><span class="inter-text"> </span><span class="punctuation bracket token" data-binding="kw-occ-Lean.Parser.Term.explicitBinder-3810">(</span><span class="var token" data-binding="var-_uniq.2713" data-verso-hover="1025">α</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Term.explicitBinder-3810">:</span><span class="inter-text"> </span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="level-var token" data-binding="level-var-u" data-verso-hover="1026">u</span><span class="punctuation bracket token" data-binding="kw-occ-Lean.Parser.Term.explicitBinder-3810">)</span><span class="inter-text"> </span><span class="punctuation bracket token" data-binding="kw-occ-Lean.Parser.Term.explicitBinder-3824">(</span><span class="var token" data-binding="var-_uniq.2715" data-verso-hover="1025">β</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Term.explicitBinder-3824">:</span><span class="inter-text"> </span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="level-var token" data-binding="level-var-u" data-verso-hover="1026">u</span><span class="punctuation bracket token" data-binding="kw-occ-Lean.Parser.Term.explicitBinder-3824">)</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Term.typeSpec-3838">:</span><span class="inter-text"> </span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="level-var token" data-binding="level-var-u" data-verso-hover="1026">u</span><span class="inter-text"> </span><span class="keyword token" data-binding="kw-occ-Lean.Parser.Command.inductive-3796" data-verso-hover="107">where</span><span class="inter-text">
+  </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Command.ctor-3855">|</span><span class="inter-text"> </span><span class="const token" data-binding="const-MySum.Inflexible.Sum.inl" data-verso-hover="1291" id="MySum___Inflexible___Sum___inl">inl</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Term.typeSpec-3861">:</span><span class="inter-text"> </span><span class="var token" data-binding="var-_uniq.2713" data-verso-hover="1025">α</span><span class="inter-text"> </span><span class="punctuation operator token" data-binding="kw-occ-Lean.Parser.Term.arrow-3863">→</span><span class="inter-text"> </span><span class="const token" data-binding="const-MySum.Inflexible.Sum" data-verso-hover="1290">Sum</span><span class="inter-text"> </span><span class="var token" data-binding="var-_uniq.2713" data-verso-hover="1025">α</span><span class="inter-text"> </span><span class="var token" data-binding="var-_uniq.2715" data-verso-hover="1025">β</span><span class="inter-text">
+  </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Command.ctor-3882">|</span><span class="inter-text"> </span><span class="const token" data-binding="const-MySum.Inflexible.Sum.inr" data-verso-hover="1292" id="MySum___Inflexible___Sum___inr">inr</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Term.typeSpec-3888">:</span><span class="inter-text"> </span><span class="var token" data-binding="var-_uniq.2715" data-verso-hover="1025">β</span><span class="inter-text"> </span><span class="punctuation operator token" data-binding="kw-occ-Lean.Parser.Term.arrow-3890">→</span><span class="inter-text"> </span><span class="const token" data-binding="const-MySum.Inflexible.Sum" data-verso-hover="1290">Sum</span><span class="inter-text"> </span><span class="var token" data-binding="var-_uniq.2713" data-verso-hover="1025">α</span><span class="inter-text"> </span><span class="var token" data-binding="var-_uniq.2715" data-verso-hover="1025">β</span></code><p>ويمكن استعمال هذا التعريف في مستويات متعددة:</p><code class="hl lean block" data-lean-context="examples"><span class="keyword token" data-binding="kw-occ-Lean.Parser.Command.definition-3952">def</span><span class="inter-text"> </span><span class="const token" data-binding="const-MySum.Inflexible.stringOrNat" data-verso-hover="1293" id="MySum___Inflexible___stringOrNat">stringOrNat</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Term.typeSpec-3968">:</span><span class="inter-text"> </span><span class="const token" data-binding="const-MySum.Inflexible.Sum" data-verso-hover="1290">Sum</span><span class="inter-text"> </span><a href="https://lean-lang.org/doc/reference/4.33.0/Basic-Types/Strings/#String___ofByteArray" title="Documentation for String in Lean Language Reference"><span class="const token" data-binding="const-String" data-verso-hover="9">String</span></a><span class="inter-text"> </span><a href="https://lean-lang.org/doc/reference/4.33.0/Basic-Types/Natural-Numbers/#Nat___zero" title="Documentation for Nat in Lean Language Reference"><span class="const token" data-binding="const-Nat" data-verso-hover="6">Nat</span></a><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Command.declValSimple-3985">:=</span><span class="inter-text"> </span><a href="Functors___-Applicative-Functors___-and-Monads/universe-levels/#MySum___Inflexible___Sum___inl" title="Definition of example"><span class="const token" data-binding="const-MySum.Inflexible.Sum.inl" data-verso-hover="1291">.inl</span></a><span class="inter-text"> </span><span class="literal string token" data-binding data-verso-hover="35">"hello"</span><span class="inter-text">
+
+</span><span class="keyword token" data-binding="kw-occ-Lean.Parser.Command.definition-4002">def</span><span class="inter-text"> </span><span class="const token" data-binding="const-MySum.Inflexible.typeOrType" data-verso-hover="1294" id="MySum___Inflexible___typeOrType">typeOrType</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Term.typeSpec-4017">:</span><span class="inter-text"> </span><span class="const token" data-binding="const-MySum.Inflexible.Sum" data-verso-hover="1290">Sum</span><span class="inter-text"> </span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Command.declValSimple-4033">:=</span><span class="inter-text"> </span><a href="Functors___-Applicative-Functors___-and-Monads/universe-levels/#MySum___Inflexible___Sum___inr" title="Definition of example"><span class="const token" data-binding="const-MySum.Inflexible.Sum.inr" data-verso-hover="1292">.inr</span></a><span class="inter-text"> </span><a href="https://lean-lang.org/doc/reference/4.33.0/Basic-Types/Natural-Numbers/#Nat___zero" title="Documentation for Nat in Lean Language Reference"><span class="const token" data-binding="const-Nat" data-verso-hover="6">Nat</span></a></code><p>لكنه يتطلّب أن يكون كلا الوسيطين في الكون نفسه:</p><code class="hl lean block" data-lean-context="examples"><span class="keyword token" data-binding="kw-occ-Lean.Parser.Command.definition-4300">def</span><span class="inter-text"> </span><span class="const token" data-binding="const-MySum.Inflexible.stringOrType" data-verso-hover="1295" id="MySum___Inflexible___stringOrType">stringOrType</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Term.typeSpec-4317">:</span><span class="inter-text"> </span><span class="const token" data-binding="const-MySum.Inflexible.Sum" data-verso-hover="1290">Sum</span><span class="inter-text"> </span><a href="https://lean-lang.org/doc/reference/4.33.0/Basic-Types/Strings/#String___ofByteArray" title="Documentation for String in Lean Language Reference"><span class="const token" data-binding="const-String" data-verso-hover="9">String</span></a><span class="inter-text"> </span><span class="has-info error" data-verso-hover="59"><span class="hover-container"><span class="hover-info messages"><code class="verso-message error"><span class="text"></span><span class="text">Application type mismatch: The </span><span class="text">argument</span><span class="text">
+  </span><span class="highlighted"><span class="inter-text"></span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"></span></span><span class="text"></span><span class="text">
+</span><span class="text"></span><span class="text">has type</span><span class="text">
+  </span><span class="highlighted"><span class="inter-text"></span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type 1</span><span class="inter-text"></span></span><span class="text"></span><span class="text">
+</span><span class="text">of sort</span><span class="text"> `</span><span class="highlighted"><span class="inter-text"></span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type 2</span><span class="inter-text"></span></span><span class="text">` </span><span class="text">but is expected to have type</span><span class="text">
+  </span><span class="highlighted"><span class="inter-text"></span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"></span></span><span class="text"></span><span class="text">
+</span><span class="text">of sort</span><span class="text"> `</span><span class="highlighted"><span class="inter-text"></span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type 1</span><span class="inter-text"></span></span><span class="text">` </span><span class="text">in the application</span><span class="text">
+  </span><span class="highlighted"><span class="inter-text"></span><span class="const token" data-binding="const-MySum.Inflexible.Sum" data-verso-hover="1290">Sum</span><span class="inter-text"> </span><a href="https://lean-lang.org/doc/reference/4.33.0/Basic-Types/Strings/#String___ofByteArray" title="Documentation for String in Lean Language Reference"><span class="const token" data-binding="const-String" data-verso-hover="9">String</span></a><span class="inter-text"> </span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span></span><span class="text"></span></code></span></span><span class="sort token" data-binding="sort-7243200735919010059">Type</span></span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Command.declValSimple-4335">:=</span><span class="inter-text"> </span><a href="Functors___-Applicative-Functors___-and-Monads/universe-levels/#MySum___Inflexible___Sum___inr" title="Definition of example"><span class="const token" data-binding="const-MySum.Inflexible.Sum.inr" data-verso-hover="1292">.inr</span></a><span class="inter-text"> </span><a href="https://lean-lang.org/doc/reference/4.33.0/Basic-Types/Natural-Numbers/#Nat___zero" title="Documentation for Nat in Lean Language Reference"><span class="const token" data-binding="const-Nat" data-verso-hover="6">Nat</span></a></code><pre class="hl lean lean-output error"><span class="verso-message"><span class="text"></span><span class="text">Application type mismatch: The </span><span class="text">argument</span><span class="text">
+  </span><span class="highlighted"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span></span><span class="text"></span><span class="text">
+</span><span class="text"></span><span class="text">has type</span><span class="text">
+  </span><span class="highlighted"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type 1</span></span><span class="text"></span><span class="text">
+</span><span class="text">of sort</span><span class="text"> `</span><span class="highlighted"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type 2</span></span><span class="text">` </span><span class="text">but is expected to have type</span><span class="text">
+  </span><span class="highlighted"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span></span><span class="text"></span><span class="text">
+</span><span class="text">of sort</span><span class="text"> `</span><span class="highlighted"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type 1</span></span><span class="text">` </span><span class="text">in the application</span><span class="text">
+  </span><span class="highlighted"><span class="const token" data-binding="const-MySum.Inflexible.Sum" data-verso-hover="1290">Sum</span><span class="inter-text"> </span><a href="https://lean-lang.org/doc/reference/4.33.0/Basic-Types/Strings/#String___ofByteArray" title="Documentation for String in Lean Language Reference"><span class="const token" data-binding="const-String" data-verso-hover="9">String</span></a><span class="inter-text"> </span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span></span><span class="text"></span></span></pre><p>يمكن جعل نوع البيانات هذا أكثر مرونة باستعمال متغيّرين مختلفين لمستويَي كونَي الوسيطين النوعيين، ثم التصريح بأن نوع البيانات الناتج يقع في أكبرهما:</p><code class="hl lean block" data-lean-context="examples"><span class="keyword token" data-binding="kw-occ-Lean.Parser.Command.inductive-4417" data-verso-hover="107">inductive</span><span class="inter-text"> </span><span class="const token" data-binding="const-MySum.Sum" data-verso-hover="1296">Sum</span><span class="inter-text"> </span><span class="punctuation bracket token" data-binding="kw-occ-Lean.Parser.Term.explicitBinder-4431">(</span><span class="var token" data-binding="var-_uniq.3644" data-verso-hover="1025">α</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Term.explicitBinder-4431">:</span><span class="inter-text"> </span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="level-var token" data-binding="level-var-u" data-verso-hover="1026">u</span><span class="punctuation bracket token" data-binding="kw-occ-Lean.Parser.Term.explicitBinder-4431">)</span><span class="inter-text"> </span><span class="punctuation bracket token" data-binding="kw-occ-Lean.Parser.Term.explicitBinder-4445">(</span><span class="var token" data-binding="var-_uniq.3646" data-verso-hover="1297">β</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Term.explicitBinder-4445">:</span><span class="inter-text"> </span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="level-var token" data-binding="level-var-v" data-verso-hover="1298">v</span><span class="punctuation bracket token" data-binding="kw-occ-Lean.Parser.Term.explicitBinder-4445">)</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Term.typeSpec-4459">:</span><span class="inter-text"> </span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="unknown token" data-binding>(</span><span class="level-op token" data-binding="level-op-max" data-verso-hover="1299">max</span><span class="inter-text"> </span><span class="level-var token" data-binding="level-var-u" data-verso-hover="1026">u</span><span class="inter-text"> </span><span class="level-var token" data-binding="level-var-v" data-verso-hover="1298">v</span><span class="unknown token" data-binding>)</span><span class="inter-text"> </span><span class="keyword token" data-binding="kw-occ-Lean.Parser.Command.inductive-4417" data-verso-hover="107">where</span><span class="inter-text">
+  </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Command.ctor-4484">|</span><span class="inter-text"> </span><span class="const token" data-binding="const-MySum.Sum.inl" data-verso-hover="1300" id="MySum___Sum___inl">inl</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Term.typeSpec-4490">:</span><span class="inter-text"> </span><span class="var token" data-binding="var-_uniq.3644" data-verso-hover="1025">α</span><span class="inter-text"> </span><span class="punctuation operator token" data-binding="kw-occ-Lean.Parser.Term.arrow-4492">→</span><span class="inter-text"> </span><span class="const token" data-binding="const-MySum.Sum" data-verso-hover="1296">Sum</span><span class="inter-text"> </span><span class="var token" data-binding="var-_uniq.3644" data-verso-hover="1025">α</span><span class="inter-text"> </span><span class="var token" data-binding="var-_uniq.3646" data-verso-hover="1297">β</span><span class="inter-text">
+  </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Command.ctor-4511">|</span><span class="inter-text"> </span><span class="const token" data-binding="const-MySum.Sum.inr" data-verso-hover="1301" id="MySum___Sum___inr">inr</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Term.typeSpec-4517">:</span><span class="inter-text"> </span><span class="var token" data-binding="var-_uniq.3646" data-verso-hover="1297">β</span><span class="inter-text"> </span><span class="punctuation operator token" data-binding="kw-occ-Lean.Parser.Term.arrow-4519">→</span><span class="inter-text"> </span><span class="const token" data-binding="const-MySum.Sum" data-verso-hover="1296">Sum</span><span class="inter-text"> </span><span class="var token" data-binding="var-_uniq.3644" data-verso-hover="1025">α</span><span class="inter-text"> </span><span class="var token" data-binding="var-_uniq.3646" data-verso-hover="1297">β</span></code><p>وهذا يسمح باستعمال <code class="hl lean inline" data-lean-context="examples"><span class="const token" data-binding="const-MySum.Sum" data-verso-hover="1296">Sum</span></code> مع وسائط من أكوان مختلفة:</p><code class="hl lean block" data-lean-context="examples"><span class="keyword token" data-binding="kw-occ-Lean.Parser.Command.definition-4587">def</span><span class="inter-text"> </span><span class="const token" data-binding="const-MySum.stringOrType" data-verso-hover="1302" id="MySum___stringOrType">stringOrType</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Term.typeSpec-4604">:</span><span class="inter-text"> </span><span class="const token" data-binding="const-MySum.Sum" data-verso-hover="1296">Sum</span><span class="inter-text"> </span><a href="https://lean-lang.org/doc/reference/4.33.0/Basic-Types/Strings/#String___ofByteArray" title="Documentation for String in Lean Language Reference"><span class="const token" data-binding="const-String" data-verso-hover="9">String</span></a><span class="inter-text"> </span><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Command.declValSimple-4622">:=</span><span class="inter-text"> </span><a href="Functors___-Applicative-Functors___-and-Monads/universe-levels/#MySum___Sum___inr" title="Definition of example"><span class="const token" data-binding="const-MySum.Sum.inr" data-verso-hover="1301">.inr</span></a><span class="inter-text"> </span><a href="https://lean-lang.org/doc/reference/4.33.0/Basic-Types/Natural-Numbers/#Nat___zero" title="Documentation for Nat in Lean Language Reference"><span class="const token" data-binding="const-Nat" data-verso-hover="6">Nat</span></a></code><p>في المواضع التي يتوقّع فيها Lean مستوى كون، يُسمح بأيٍّ مما يأتي:</p><ul><li><p>مستوى معيّن، مثل <code>0</code> أو <code>1</code></p></li><li><p>متغيّر ينوب عن مستوى، مثل <code class="hl lean inline" data-lean-context="examples"><span class="level-var token" data-binding="level-var-u" data-verso-hover="1026">u</span></code> أو <code class="hl lean inline" data-lean-context="examples"><span class="level-var token" data-binding="level-var-v" data-verso-hover="1298">v</span></code></p></li><li><p>أكبر مستويين، ويُكتب <code class="hl lean inline" data-lean-context="examples"><span class="level-op token" data-binding="level-op-max" data-verso-hover="1299">max</span></code> مطبَّقًا على المستويين</p></li><li><p>زيادة في المستوى، وتُكتب بـ <code class="hl lean inline" data-lean-context="examples"><span class="punctuation operator token" data-binding="kw-occ-«term_+_»-4768">+</span><span class="inter-text"> </span><span class="literal number token" data-binding data-verso-hover="5">1</span></code></p></li></ul><section><h3 id="_____________________-_____________________--______-Lean--________________________-___-___-________________________-___________________________-___-___-___________________________--_____________________--__________________-_____________________--_______________-_____________________-__________________-_____________________">5.5.2.1. كتابة تعريفات متعددة الأكوان<span class="permalink-widget inline"><a href="find/?domain=Verso.Genre.Manual.section&amp;name=_____________________-_____________________--______-Lean--________________________-___-___-________________________-___________________________-___-___-___________________________--_____________________--__________________-_____________________--_______________-_____________________-__________________-_____________________" title="Permalink">🔗</a></span></h3><p>حتى الآن، كان كل نوع بيانات عُرِّف في هذا الكتاب في <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span></code>، وهو أصغر كون للبيانات.
+وعند عرض أنواع بيانات متعددة الأشكال من <span class="ar-term" data-term="standard library">المكتبة المعيارية</span> في Lean، مثل <code class="hl lean inline" data-lean-context="examples"><a href="https://lean-lang.org/doc/reference/4.33.0/Basic-Types/Linked-Lists/#List___nil" title="Documentation for List in Lean Language Reference"><span class="const token" data-binding="const-List" data-verso-hover="38">List</span></a></code> و<code class="hl lean inline" data-lean-context="examples"><span class="const token" data-binding="const-MySum.Sum" data-verso-hover="1296">Sum</span></code>، أنشأ هذا الكتاب نسخًا منها ليست متعددة الأكوان.
+أما النسخ الحقيقية فتستعمل تعددية الأكوان لإتاحة إعادة استعمال الشفرة بين البرامج على مستوى الأنواع والبرامج التي ليست على مستوى الأنواع.</p><p>هناك بضعة إرشادات عامة تُتَّبع عند كتابة أنواع متعددة الأكوان.
+أولًا، ينبغي أن تكون للوسائط النوعية المستقلة متغيّرات كون مختلفة، مما يتيح استعمال التعريف متعدد الأشكال مع وسائط أكثر تنوّعًا، ويزيد إمكان إعادة استعمال الشفرة.
+ثانيًا، يقع النوع كله عادةً إما في أكبر متغيّرات الكون كلها، وإما في ما يزيد على هذا الأكبر بواحد.
+جرّب أصغر الاثنين أولًا.
+وأخيرًا، من الجيد وضع النوع الجديد في أصغر كون ممكن، مما يسمح باستعماله بمرونة أكبر في سياقات أخرى.
+أما الأنواع غير متعددة الأشكال، مثل <code class="hl lean inline" data-lean-context="examples"><a href="https://lean-lang.org/doc/reference/4.33.0/Basic-Types/Natural-Numbers/#Nat___zero" title="Documentation for Nat in Lean Language Reference"><span class="const token" data-binding="const-Nat" data-verso-hover="6">Nat</span></a></code> و<code class="hl lean inline" data-lean-context="examples"><a href="https://lean-lang.org/doc/reference/4.33.0/Basic-Types/Strings/#String___ofByteArray" title="Documentation for String in Lean Language Reference"><span class="const token" data-binding="const-String" data-verso-hover="9">String</span></a></code>، فيمكن وضعها مباشرةً في <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="level-const token" data-binding="level-const-0" data-verso-hover="1303">0</span></code>.</p></section><section><h3 id="_____________________-_____________________--______-Lean--________________________-___-___-________________________-___________________________-___-___-___________________________--_____________________--__________________-_____________________--Prop--_______________-_____________________">5.5.2.2. <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-14430969920833713138" data-verso-hover="3">Prop</span></code> وتعدد الأشكال<span class="permalink-widget inline"><a href="find/?domain=Verso.Genre.Manual.section&amp;name=_____________________-_____________________--______-Lean--________________________-___-___-________________________-___________________________-___-___-___________________________--_____________________--__________________-_____________________--Prop--_______________-_____________________" title="Permalink">🔗</a></span></h3><p>وكما يصف <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span></code> و<code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="level-const token" data-binding="level-const-1" data-verso-hover="1271">1</span></code> وهكذا أنواعًا تصنّف البرامج والبيانات، يصنّف <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-14430969920833713138" data-verso-hover="3">Prop</span></code> القضايا المنطقية.
+والنوع الواقع في <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-14430969920833713138" data-verso-hover="3">Prop</span></code> يصف ما يُعدّ دليلًا مقنعًا على صدق عبارة ما.
+والقضايا تشبه الأنواع العادية من وجوه كثيرة: فيمكن التصريح بها استقرائيًا، ويمكن أن تكون لها <span class="ar-term" data-term="constructor">مُنشئات</span>، ويمكن للدوال أن تأخذ القضايا وسائط.
+لكن خلافًا لأنواع البيانات، لا يهمّ عادةً <em>أي</em> دليل يُقدَّم على صدق العبارة، بل يهمّ فقط <em>أن</em> يُقدَّم دليل.
+وفي المقابل، من المهم جدًا ألا يكتفي البرنامج بإرجاع <code class="hl lean inline" data-lean-context="examples"><a href="https://lean-lang.org/doc/reference/4.33.0/Basic-Types/Natural-Numbers/#Nat___zero" title="Documentation for Nat in Lean Language Reference"><span class="const token" data-binding="const-Nat" data-verso-hover="6">Nat</span></a></code>، بل أن يكون هو <code class="hl lean inline" data-lean-context="examples"><a href="https://lean-lang.org/doc/reference/4.33.0/Basic-Types/Natural-Numbers/#Nat___zero" title="Documentation for Nat in Lean Language Reference"><span class="const token" data-binding="const-Nat" data-verso-hover="6">Nat</span></a></code> <em>الصحيح</em>.</p><p>يقع <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-14430969920833713138" data-verso-hover="3">Prop</span></code> في أسفل <span class="ar-term" data-term="hierarchy">هرمية</span> الأكوان، ونوع <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-14430969920833713138" data-verso-hover="3">Prop</span></code> هو <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span></code>.
+وهذا يعني أن <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-14430969920833713138" data-verso-hover="3">Prop</span></code> وسيط مناسب يُعطى لـ <code class="hl lean inline" data-lean-context="examples"><a href="https://lean-lang.org/doc/reference/4.33.0/Basic-Types/Linked-Lists/#List___nil" title="Documentation for List in Lean Language Reference"><span class="const token" data-binding="const-List" data-verso-hover="38">List</span></a></code>، للسبب نفسه الذي يجعل <code class="hl lean inline" data-lean-context="examples"><a href="https://lean-lang.org/doc/reference/4.33.0/Basic-Types/Natural-Numbers/#Nat___zero" title="Documentation for Nat in Lean Language Reference"><span class="const token" data-binding="const-Nat" data-verso-hover="6">Nat</span></a></code> مناسبًا.
+وقوائم القضايا نوعها <code class="hl lean inline" data-lean-context="examples"><a href="https://lean-lang.org/doc/reference/4.33.0/Basic-Types/Linked-Lists/#List___nil" title="Documentation for List in Lean Language Reference"><span class="const token" data-binding="const-List" data-verso-hover="38">List</span></a><span class="inter-text"> </span><span class="sort token" data-binding="sort-14430969920833713138" data-verso-hover="3">Prop</span></code>:</p><code class="hl lean block" data-lean-context="examples"><span class="keyword token" data-binding="kw-occ-Lean.Parser.Command.definition-4724">def</span><span class="inter-text"> </span><span class="const token" data-binding="const-PropStuff.someTruePropositions" data-verso-hover="1304" id="PropStuff___someTruePropositions">someTruePropositions</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Term.typeSpec-4749">:</span><span class="inter-text"> </span><a href="https://lean-lang.org/doc/reference/4.33.0/Basic-Types/Linked-Lists/#List___nil" title="Documentation for List in Lean Language Reference"><span class="const token" data-binding="const-List" data-verso-hover="38">List</span></a><span class="inter-text"> </span><span class="sort token" data-binding="sort-14430969920833713138" data-verso-hover="3">Prop</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Command.declValSimple-4761">:=</span><span class="inter-text"> </span><span class="punctuation bracket token" data-binding="kw-occ-«term[_]»-4764">[</span><span class="inter-text">
+  </span><span class="literal number token" data-binding data-verso-hover="5">1</span><span class="inter-text"> </span><span class="punctuation operator token" data-binding="kw-occ-«term_+_»-4768">+</span><span class="inter-text"> </span><span class="literal number token" data-binding data-verso-hover="5">1</span><span class="inter-text"> </span><span class="punctuation operator token" data-binding="kw-occ-«term_=_»-4768">=</span><span class="inter-text"> </span><span class="literal number token" data-binding data-verso-hover="5">2</span><span class="punctuation separator token" data-binding="kw-occ-«term[_]»-4764">,</span><span class="inter-text">
+  </span><span class="literal string token" data-binding data-verso-hover="13">"Hello, "</span><span class="inter-text"> </span><span class="punctuation operator token" data-binding="kw-occ-«term_++_»-4781">++</span><span class="inter-text"> </span><span class="literal string token" data-binding data-verso-hover="1305">"world!"</span><span class="inter-text"> </span><span class="punctuation operator token" data-binding="kw-occ-«term_=_»-4781">=</span><span class="inter-text"> </span><span class="literal string token" data-binding data-verso-hover="10">"Hello, world!"</span><span class="inter-text">
+</span><span class="punctuation bracket token" data-binding="kw-occ-«term[_]»-4764">]</span></code><p>وملء وسيط الكون صراحةً يبيّن أن <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-14430969920833713138" data-verso-hover="3">Prop</span></code> من النوع <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span></code>:</p><code class="hl lean block" data-lean-context="examples"><span class="keyword token" data-binding="kw-occ-Lean.Parser.Command.definition-4901">def</span><span class="inter-text"> </span><span class="const token" data-binding="const-PropStuff.Explicit.someTruePropositions" data-verso-hover="1306" id="PropStuff___Explicit___someTruePropositions">someTruePropositions</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Term.typeSpec-4926">:</span><span class="inter-text"> </span><a href="https://lean-lang.org/doc/reference/4.33.0/Basic-Types/Linked-Lists/#List___nil" title="Documentation for List in Lean Language Reference"><span class="const token" data-binding="const-List" data-verso-hover="38">List</span></a><span class="unknown token" data-binding>.{</span><span class="literal number token" data-binding>0</span><span class="punctuation bracket token" data-binding="kw-occ-Lean.Parser.Term.explicitUniv-4928">}</span><span class="inter-text"> </span><span class="sort token" data-binding="sort-14430969920833713138" data-verso-hover="3">Prop</span><span class="inter-text"> </span><span class="built-in delim token" data-binding="kw-occ-Lean.Parser.Command.declValSimple-4942">:=</span><span class="inter-text"> </span><span class="punctuation bracket token" data-binding="kw-occ-«term[_]»-4945">[</span><span class="inter-text">
+  </span><span class="literal number token" data-binding data-verso-hover="5">1</span><span class="inter-text"> </span><span class="punctuation operator token" data-binding="kw-occ-«term_+_»-4949">+</span><span class="inter-text"> </span><span class="literal number token" data-binding data-verso-hover="5">1</span><span class="inter-text"> </span><span class="punctuation operator token" data-binding="kw-occ-«term_=_»-4949">=</span><span class="inter-text"> </span><span class="literal number token" data-binding data-verso-hover="5">2</span><span class="punctuation separator token" data-binding="kw-occ-«term[_]»-4945">,</span><span class="inter-text">
+  </span><span class="literal string token" data-binding data-verso-hover="13">"Hello, "</span><span class="inter-text"> </span><span class="punctuation operator token" data-binding="kw-occ-«term_++_»-4962">++</span><span class="inter-text"> </span><span class="literal string token" data-binding data-verso-hover="1305">"world!"</span><span class="inter-text"> </span><span class="punctuation operator token" data-binding="kw-occ-«term_=_»-4962">=</span><span class="inter-text"> </span><span class="literal string token" data-binding data-verso-hover="10">"Hello, world!"</span><span class="inter-text">
+</span><span class="punctuation bracket token" data-binding="kw-occ-«term[_]»-4945">]</span></code><p>خلف الكواليس، يتّحد <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-14430969920833713138" data-verso-hover="3">Prop</span></code> و<code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span></code> في هرمية واحدة تُسمّى <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-112978979043057490" data-verso-hover="1307">Sort</span></code>.
+فـ <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-14430969920833713138" data-verso-hover="3">Prop</span></code> هو نفسه <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-112978979043057490" data-verso-hover="1307">Sort</span><span class="inter-text"> </span><span class="level-const token" data-binding="level-const-0" data-verso-hover="1303">0</span></code>، و<code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="level-const token" data-binding="level-const-0" data-verso-hover="1303">0</span></code> هو <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-112978979043057490" data-verso-hover="1307">Sort</span><span class="inter-text"> </span><span class="level-const token" data-binding="level-const-1" data-verso-hover="1271">1</span></code>، و<code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="level-const token" data-binding="level-const-1" data-verso-hover="1271">1</span></code> هو <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-112978979043057490" data-verso-hover="1307">Sort</span><span class="inter-text"> </span><span class="level-const token" data-binding="level-const-2" data-verso-hover="1272">2</span></code>، وهكذا.
+بل إن <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span><span class="inter-text"> </span><span class="level-var token" data-binding="level-var-u" data-verso-hover="1026">u</span></code> هو نفسه <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-112978979043057490" data-verso-hover="1307">Sort</span><span class="inter-text"> </span><span class="unknown token" data-binding>(</span><span class="level-var token" data-binding="level-var-u" data-verso-hover="1026">u</span><span class="level-op token" data-binding="level-op-+">+</span><span class="level-const token" data-binding="level-const-1" data-verso-hover="1271">1</span><span class="unknown token" data-binding>)</span></code>.
+وعند كتابة برامج بـ Lean، لا يكون هذا مهمًّا عادةً، لكنه قد يظهر في رسائل الخطأ من حين إلى آخر، وهو يفسّر اسم الفئة <code class="hl lean inline" data-lean-context="examples"><a href="https://lean-lang.org/doc/reference/4.33.0/Coercions/Coercing-to-Sorts/#CoeSort___mk" title="Documentation for CoeSort in Lean Language Reference"><span class="const token" data-binding="const-CoeSort" data-verso-hover="685">CoeSort</span></a></code>.
+وإضافة إلى ذلك، فإن كون <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-14430969920833713138" data-verso-hover="3">Prop</span></code> هو <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-112978979043057490" data-verso-hover="1307">Sort</span><span class="inter-text"> </span><span class="level-const token" data-binding="level-const-0" data-verso-hover="1303">0</span></code> يجعل مؤثِّر كون آخر مفيدًا.
+فمستوى الكون <code>imax u v</code> هو <code>0</code> حين يكون <code class="hl lean inline" data-lean-context="examples"><span class="unknown token" data-binding>v</span></code> هو <code>0</code>، وإلا فهو الأكبر من بين <code class="hl lean inline" data-lean-context="examples"><span class="unknown token" data-binding>u</span></code> و<code class="hl lean inline" data-lean-context="examples"><span class="unknown token" data-binding>v</span></code>.
+ومع <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-112978979043057490" data-verso-hover="1307">Sort</span></code>، يسمح هذا باستعمال القاعدة الخاصة بالدوال التي تُرجع <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-14430969920833713138" data-verso-hover="3">Prop</span></code> عند كتابة شفرة ينبغي أن تكون قابلة للنقل قدر الإمكان بين كونَي <code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-14430969920833713138" data-verso-hover="3">Prop</span></code> و<code class="hl lean inline" data-lean-context="examples"><span class="sort token" data-binding="sort-7243200735919010059" data-verso-hover="59">Type</span></code>.</p></section></section><section><h2 id="_____________________-_____________________--______-Lean--________________________-___-___-________________________-___________________________-___-___-___________________________--_____________________--____________-_____________________-______-_____________________-__________________">5.5.3. تعدد الأشكال في التطبيق العملي<span class="permalink-widget inline"><a href="find/?domain=Verso.Genre.Manual.section&amp;name=_____________________-_____________________--______-Lean--________________________-___-___-________________________-___________________________-___-___-___________________________--_____________________--____________-_____________________-______-_____________________-__________________" title="Permalink">🔗</a></span></h2><p>في بقية الكتاب، ستستعمل تعريفات أنواع البيانات والبنى والفئات متعددة الأشكال تعددية الأكوان كي تكون متّسقة مع مكتبة Lean المعيارية.
+وسيتيح ذلك أن يكون العرض الكامل للفئات <code class="hl lean inline" data-lean-context="examples"><a href="https://lean-lang.org/doc/reference/4.33.0/Functors___-Monads-and--do--Notation/#Functor___mk" title="Documentation for Functor in Lean Language Reference"><span class="const token" data-binding="const-Functor" data-verso-hover="619">Functor</span></a></code> و<code class="hl lean inline" data-lean-context="examples"><a href="https://lean-lang.org/doc/reference/4.33.0/Functors___-Monads-and--do--Notation/#Applicative___mk" title="Documentation for Applicative in Lean Language Reference"><span class="const token" data-binding="const-Applicative" data-verso-hover="1064">Applicative</span></a></code> و<code class="hl lean inline" data-lean-context="examples"><a href="https://lean-lang.org/doc/reference/4.33.0/Functors___-Monads-and--do--Notation/#Monad___mk" title="Documentation for Monad in Lean Language Reference"><span class="const token" data-binding="const-Monad" data-verso-hover="776">Monad</span></a></code> متّسقًا تمامًا مع تعريفاتها الفعلية.</p></section></section><nav class="prev-next-buttons"><a class="local-button active" href="Functors___-Applicative-Functors___-and-Monads/alternative/#alternative" rel="prev" title="5.4. البدائل"><span class="arrow">←</span><span class="where">5.4. البدائل</span></a><a class="local-button active" href="Functors___-Applicative-Functors___-and-Monads/complete-definitions/#complete-definitions" rel="next" title="5.6. التعريفات الكاملة"><span class="where">5.6. التعريفات الكاملة</span><span class="arrow">→</span></a></nav></div></main></div></body></html>

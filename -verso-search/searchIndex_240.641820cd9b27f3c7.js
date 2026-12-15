@@ -1,0 +1,1 @@
+window.docContents[240].resolve({"/getting-to-know/getting-to-know-summary/#getting-to-know-summary":{"contents":"\n\n\n\n\n\n\n\n\n\n\n\n","context":"البرمجة الدالية  في Lean\u0009التعرّف على Lean","header":"1.9. ملخّص","id":"/getting-to-know/getting-to-know-summary/#getting-to-know-summary"}});

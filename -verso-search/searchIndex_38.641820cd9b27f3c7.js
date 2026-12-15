@@ -1,0 +1,1 @@
+window.docContents[38].resolve({"/Monad-Transformers/monad-transformer-summary/#monad-transformer-summary":{"contents":"\n\n\n\n\n\n\n\n","context":"البرمجة الدالية  في Lean\u0009محوِّلات المونادات","header":"6.6. ملخّص","id":"/Monad-Transformers/monad-transformer-summary/#monad-transformer-summary"}});

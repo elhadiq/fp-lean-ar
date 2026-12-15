@@ -1,0 +1,1 @@
+window.docContents[144].resolve({"/monads/monads-conveniences/#monads-conveniences":{"contents":"\n\n\n\n\n\n","context":"البرمجة الدالية  في Lean\u0009المونادات","header":"4.6. تسهيلات إضافية","id":"/monads/monads-conveniences/#monads-conveniences"}});
