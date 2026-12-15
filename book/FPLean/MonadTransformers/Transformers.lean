@@ -10,42 +10,46 @@ open FPLean
 set_option verso.exampleProject "../examples"
 set_option verso.exampleModule "Examples.MonadTransformers.Defs"
 
-#doc (Manual) "A Monad Construction Kit" =>
+#doc (Manual) "عُدّة لبناء {term \"monad\"}[المونادات]" =>
+%%%
+file := "A-Monad-Construction-Kit"
+%%%
 
-{anchorName m}`ReaderT` is far from the only useful monad transformer.
-This section describes a number of additional transformers.
-Each monad transformer consists of the following:
- 1. A definition or datatype {anchorName general}`T` that takes a monad as an argument.
-    It should have a type like {anchorTerm general}`(Type u → Type v) → Type u → Type v`, though it may accept additional arguments prior to the monad.
- 2. A {anchorName general}`Monad` instance for {anchorTerm general}`T m` that relies on an instance of {anchorTerm general}`Monad m`. This enables the transformed monad to be used as a monad.
- 3. A {anchorName general}`MonadLift` instance that translates actions of type {anchorTerm general}`m α` into actions of type {anchorTerm general}`T m α`, for arbitrary monads {anchorName general}`m`. This enables actions from the underlying monad to be used in the transformed monad.
+ليس {anchorName m}`ReaderT` هو {term "monad transformer"}[محوِّل المونادات] المفيد الوحيد، بل هو أبعد ما يكون عن ذلك.
+يصف هذا القسم عددًا من المحوِّلات الإضافية.
+يتكوّن كل محوِّل مونادات مما يأتي:
+ 1. تعريف أو {term "datatype"}[نوع بيانات] {anchorName general}`T` يأخذ مونادًا {term "argument"}[وسيطًا].
+    وينبغي أن يكون نوعه مثل {anchorTerm general}`(Type u → Type v) → Type u → Type v`، وإن كان يمكنه قبول وسائط إضافية قبل الموناد.
+ 2. {term "instance"}[مثيل] {anchorName general}`Monad` من أجل {anchorTerm general}`T m` يعتمد على مثيل {anchorTerm general}`Monad m`. وهذا يتيح استعمال الموناد المحوَّل مونادًا.
+ 3. مثيل {anchorName general}`MonadLift` ينقل الإجراءات من النوع {anchorTerm general}`m α` إلى إجراءات من النوع {anchorTerm general}`T m α`، من أجل مونادات اعتباطية {anchorName general}`m`. وهذا يتيح استعمال إجراءات من الموناد الأساسي في الموناد المحوَّل.
 
-Furthermore, the {anchorName general}`Monad` instance for the transformer should obey the contract for {anchorName general}`Monad`, at least if the underlying {anchorName general}`Monad` instance does.
-In addition, {anchorTerm general}`monadLift (pure x : m α)` should be equivalent to {anchorTerm general}`pure x` in the transformed monad, and {anchorName general}`monadLift` should distribute over {anchorName MonadStateT}`bind` so that {anchorTerm general}`monadLift (x >>= f : m α)` is the same as {anchorTerm general}`(monadLift x : m α) >>= fun y => monadLift (f y)`.
+وفضلًا عن ذلك، ينبغي أن يلتزم مثيل {anchorName general}`Monad` الخاص بالمحوِّل بعقد {anchorName general}`Monad`، على الأقل إذا كان مثيل {anchorName general}`Monad` الأساسي يلتزم به.
+وإضافة إلى ذلك، ينبغي أن يكون {anchorTerm general}`monadLift (pure x : m α)` مكافئًا لـ {anchorTerm general}`pure x` في الموناد المحوَّل، وينبغي أن تتوزّع {anchorName general}`monadLift` على {anchorName MonadStateT}`bind` بحيث يكون {anchorTerm general}`monadLift (x >>= f : m α)` مثل {anchorTerm general}`(monadLift x : m α) >>= fun y => monadLift (f y)`.
 
-Many monad transformers additionally define type classes in the style of {anchorName m}`MonadReader` that describe the actual effects available in the monad.
-This can provide more flexibility: it allows programs to be written that rely only on an interface, and don't constrain the underlying monad to be implemented by a given transformer.
-The type classes are a way for programs to express their requirements, and monad transformers are a convenient way to meet these requirements.
+تعرّف محوِّلات مونادات كثيرة إضافةً إلى ذلك {term "type class"}[فئات أنواع] على نمط {anchorName m}`MonadReader` تصف {term "effect"}[الآثار] الفعلية المتاحة في الموناد.
+ويمكن أن يوفّر هذا مرونة أكبر: فهو يسمح بكتابة برامج تعتمد على {term "interface"}[واجهة] فقط، ولا تفرض أن يكون الموناد الأساسي منفَّذًا بمحوِّل معيّن.
+ففئات الأنواع وسيلة تعبّر بها البرامج عن متطلّباتها، ومحوِّلات المونادات وسيلة مريحة لتلبية هذه المتطلّبات.
 
 
-# Failure with {lit}`OptionT`
+# الفشل مع {lit}`OptionT`
 %%%
 tag := "OptionT"
+file := "OptionT"
 %%%
 
-Failure, represented by the {anchorName OptionExcept}`Option` monad, and exceptions, represented by the {anchorName M1eval}`Except` monad, both have corresponding transformers.
-In the case of {anchorName OptionTdef}`Option`, failure can be added to a monad by having it contain values of type {anchorTerm OptionTdef}`Option α` where it would otherwise contain values of type {anchorName OptionTdef}`α`.
-For example, {anchorTerm m}`IO (Option α)` represents {anchorName m}`IO` actions that don't always return a value of type {anchorName m}`α`.
-This suggests the definition of the monad transformer {anchorName OptionTdef}`OptionT`:
+للفشل، الذي يمثّله الموناد {anchorName OptionExcept}`Option`، و{term "exception"}[للاستثناءات]، التي يمثّلها الموناد {anchorName M1eval}`Except`، محوِّلان مقابلان.
+وفي حالة {anchorName OptionTdef}`Option`، يمكن إضافة الفشل إلى موناد بجعله يحتوي على قيم من النوع {anchorTerm OptionTdef}`Option α` حيث كان سيحتوي لولا ذلك على قيم من النوع {anchorName OptionTdef}`α`.
+فمثلًا، يمثّل {anchorTerm m}`IO (Option α)` إجراءات {anchorName m}`IO` التي لا تُرجع دائمًا قيمة من النوع {anchorName m}`α`.
+وهذا يوحي بتعريف محوِّل المونادات {anchorName OptionTdef}`OptionT`:
 
 ```anchor OptionTdef
 def OptionT (m : Type u → Type v) (α : Type u) : Type v :=
   m (Option α)
 ```
 
-As an example of {anchorName OptionTdef}`OptionT` in action, consider a program that asks the user questions.
-The function {anchorName getSomeInput}`getSomeInput` asks for a line of input and removes whitespace from both ends.
-If the resulting trimmed input is non-empty, then it is returned, but the function fails if there are no non-whitespace characters:
+مثالًا على عمل {anchorName OptionTdef}`OptionT`، خذ برنامجًا يطرح على المستعمل أسئلة.
+تطلب الدالة {anchorName getSomeInput}`getSomeInput` سطرًا من {term "input"}[المُدخَل] وتزيل {term "whitespace"}[الفواصل البيضاء] من طرفيه.
+فإذا كان المُدخَل المشذَّب الناتج غير فارغ، أُرجع، لكن الدالة تفشل إذا لم تكن هناك محارف غير الفواصل البيضاء:
 
 ```anchor getSomeInput
 def getSomeInput : OptionT IO String := do
@@ -55,14 +59,14 @@ def getSomeInput : OptionT IO String := do
     failure
   else pure trimmed.copy
 ```
-This particular application tracks users with their name and their favorite species of beetle:
+يتتبّع هذا التطبيق المعيّن المستعملين بأسمائهم وبأنواع الخنافس المفضّلة لديهم:
 
 ```anchor UserInfo
 structure UserInfo where
   name : String
   favoriteBeetle : String
 ```
-Asking the user for input is no more verbose than a function that uses only {anchorName m}`IO` would be:
+وطلب المُدخَل من المستعمل ليس أكثر إسهابًا مما كان سيكون في دالة تستعمل {anchorName m}`IO` وحده:
 
 ```anchor getUserInfo
 def getUserInfo : OptionT IO UserInfo := do
@@ -72,8 +76,8 @@ def getUserInfo : OptionT IO UserInfo := do
   let beetle ← getSomeInput
   pure ⟨name, beetle⟩
 ```
-However, because the function runs in an {anchorTerm getSomeInput}`OptionT IO` context rather than just in {anchorName m}`IO`, failure in the first call to {anchorName getSomeInput}`getSomeInput` causes the whole {anchorName getUserInfo}`getUserInfo` to fail, with control never reaching the question about beetles.
-The main function, {anchorName interact}`interact`, invokes {anchorName interact}`getUserInfo` in a purely {anchorName m}`IO` context, which allows it to check whether the call succeeded or failed by matching on the inner {anchorName m}`Option`:
+لكن لأن الدالة تعمل في سياق {anchorTerm getSomeInput}`OptionT IO` لا في {anchorName m}`IO` فحسب، فإن الفشل في الاستدعاء الأول لـ {anchorName getSomeInput}`getSomeInput` يجعل {anchorName getUserInfo}`getUserInfo` كلها تفشل، فلا يصل التحكّم أبدًا إلى السؤال عن الخنافس.
+تستدعي الدالة الرئيسية {anchorName interact}`interact` الدالة {anchorName interact}`getUserInfo` في سياق {anchorName m}`IO` خالص، مما يسمح لها بفحص ما إذا كان الاستدعاء قد نجح أو فشل بمطابقة {anchorName m}`Option` الداخلي:
 
 ```anchor interact
 def interact : IO Unit := do
@@ -84,15 +88,16 @@ def interact : IO Unit := do
     IO.println s!"Hello {name}, whose favorite beetle is {beetle}."
 ```
 
-## The Monad Instance
+## مثيل الموناد
 %%%
 tag := "OptionT-monad-instance"
+file := "OptionT-monad-instance"
 %%%
 
-Writing the monad instance reveals a difficulty.
-Based on the types, {anchorName MonadExceptT}`pure` should use {anchorName MonadMissingUni}`pure` from the underlying monad {anchorName firstMonadOptionT}`m` together with {anchorName firstMonadOptionT}`some`.
-Just as {anchorName firstMonadOptionT}`bind` for {anchorName m}`Option` branches on the first argument, propagating {anchorName firstMonadOptionT}`none`, {anchorName firstMonadOptionT}`bind` for {anchorName firstMonadOptionT}`OptionT` should run the monadic action that makes up the first argument, branch on the result, and then propagate {anchorName firstMonadOptionT}`none`.
-Following this sketch yields the following definition, which Lean does not accept:
+تكشف كتابة مثيل الموناد صعوبة.
+فبناءً على الأنواع، ينبغي أن تستعمل {anchorName MonadExceptT}`pure` الدالة {anchorName MonadMissingUni}`pure` من الموناد الأساسي {anchorName firstMonadOptionT}`m` مع {anchorName firstMonadOptionT}`some`.
+وكما أن {anchorName firstMonadOptionT}`bind` من أجل {anchorName m}`Option` تتفرّع بحسب الوسيط الأول، ناشرةً {anchorName firstMonadOptionT}`none`، ينبغي لـ {anchorName firstMonadOptionT}`bind` من أجل {anchorName firstMonadOptionT}`OptionT` أن تشغّل الإجراء المونادي الذي يشكّل الوسيط الأول، ثم تتفرّع بحسب النتيجة، ثم تنشر {anchorName firstMonadOptionT}`none`.
+واتّباع هذا المخطّط ينتج التعريف الآتي الذي لا يقبله Lean:
 ```anchor firstMonadOptionT
 instance [Monad m] : Monad (OptionT m) where
   pure x := pure (some x)
@@ -101,7 +106,7 @@ instance [Monad m] : Monad (OptionT m) where
     | none => pure none
     | some v => next v
 ```
-The error message shows a cryptic type mismatch:
+تُظهر {term "error message"}[رسالة الخطأ] عدم تطابق غامضًا في الأنواع:
 ```anchorError firstMonadOptionT
 Application type mismatch: The argument
   some x
@@ -112,9 +117,9 @@ but is expected to have type
 in the application
   pure (some x)
 ```
-The problem here is that Lean is selecting the wrong {anchorName firstMonadOptionT}`Monad` instance for the surrounding use of {anchorName firstMonadOptionT}`pure`.
-Similar errors occur for the definition of {anchorName firstMonadOptionT}`bind`.
-One solution is to use type annotations to guide Lean to the correct {anchorName MonadOptionTAnnots}`Monad` instance:
+المشكلة هنا أن Lean يختار مثيل {anchorName firstMonadOptionT}`Monad` الخطأ للاستعمال المحيط لـ {anchorName firstMonadOptionT}`pure`.
+وتقع أخطاء مماثلة لتعريف {anchorName firstMonadOptionT}`bind`.
+ومن الحلول استعمال {term "type annotation"}[التصريحات بالنوع] لإرشاد Lean إلى مثيل {anchorName MonadOptionTAnnots}`Monad` الصحيح:
 
 ```anchor MonadOptionTAnnots
 instance [Monad m] : Monad (OptionT m) where
@@ -124,26 +129,26 @@ instance [Monad m] : Monad (OptionT m) where
     | none => pure none
     | some v => next v : m (Option _))
 ```
-While this solution works, it is inelegant and the code becomes a bit noisy.
+مع أن هذا الحل يعمل، فإنه غير أنيق، وتصبح الشفرة مزدحمة قليلًا.
 
-An alternative solution is to define functions whose type signatures guide Lean to the correct instances.
-In fact, {anchorName OptionTStructure}`OptionT` could have been defined as a structure:
+والحل البديل هو تعريف دوال ترشد {term "type signature"}[بصمات أنواعها] Lean إلى المثيلات الصحيحة.
+بل كان يمكن تعريف {anchorName OptionTStructure}`OptionT` بوصفه {term "structure"}[بنية]:
 
 ```anchor OptionTStructure
 structure OptionT (m : Type u → Type v) (α : Type u) : Type v where
   run : m (Option α)
 ```
-This would solve the problem, because the constructor {anchorName OptionTStructuredefs}`OptionT.mk` and the field accessor {anchorName OptionTStructuredefs}`OptionT.run` would guide type class inference to the correct instances.
-The downside to doing this is that the resulting code is more complicated, and these structures can make it more difficult to read proofs.
-The best of both worlds can be achieved by defining functions that serve the same role as the constructor {anchorName OptionTStructuredefs}`OptionT.mk` and the field {anchorName OptionTStructuredefs}`OptionT.run`, but that work with the direct definition:
+وكان هذا سيحلّ المشكلة، لأن {term "constructor"}[المُنشئ] {anchorName OptionTStructuredefs}`OptionT.mk` و{term "accessor"}[دالة الوصول] إلى الحقل {anchorName OptionTStructuredefs}`OptionT.run` كانا سيرشدان استنتاج فئات الأنواع إلى المثيلات الصحيحة.
+وعيب ذلك أن الشفرة الناتجة أكثر تعقيدًا، وأن هذه البنى قد تجعل قراءة {term "proof"}[البراهين] أصعب.
+ويمكن الجمع بين المزيّتين بتعريف دوال تؤدّي دور المُنشئ {anchorName OptionTStructuredefs}`OptionT.mk` والحقل {anchorName OptionTStructuredefs}`OptionT.run` نفسه، لكنها تعمل مع التعريف المباشر:
 
 ```anchor FakeStructOptionT
 def OptionT.mk (x : m (Option α)) : OptionT m α := x
 
 def OptionT.run (x : OptionT m α) : m (Option α) := x
 ```
-Both functions return their inputs unchanged, but they indicate the boundary between code that is intended to present the interface of {anchorName FakeStructOptionT}`OptionT` and code that is intended to present the interface of the underlying monad {anchorName FakeStructOptionT}`m`.
-Using these helpers, the {anchorName MonadOptionTFakeStruct}`Monad` instance becomes more readable:
+تُرجع كلتا الدالتين مُدخَلها دون تغيير، لكنهما تدلّان على الحدّ الفاصل بين الشفرة التي يُقصد بها تقديم واجهة {anchorName FakeStructOptionT}`OptionT` والشفرة التي يُقصد بها تقديم واجهة الموناد الأساسي {anchorName FakeStructOptionT}`m`.
+وباستعمال هاتين {term "helper function"}[الدالتين المساعدتين]، يصبح مثيل {anchorName MonadOptionTFakeStruct}`Monad` أسهل قراءةً:
 
 ```anchor MonadOptionTFakeStruct
 instance [Monad m] : Monad (OptionT m) where
@@ -153,11 +158,11 @@ instance [Monad m] : Monad (OptionT m) where
     | none => pure none
     | some v => next v
 ```
-Here, the use of {anchorName FakeStructOptionT}`OptionT.mk` indicates that its arguments should be considered as code that uses the interface of {anchorName MonadOptionTFakeStruct}`m`, which allows Lean to select the correct {anchorName MonadOptionTFakeStruct}`Monad` instances.
+هنا، يدلّ استعمال {anchorName FakeStructOptionT}`OptionT.mk` على أن وسائطه ينبغي أن تُعدّ شفرة تستعمل واجهة {anchorName MonadOptionTFakeStruct}`m`، مما يسمح لـ Lean باختيار مثيلات {anchorName MonadOptionTFakeStruct}`Monad` الصحيحة.
 
-After defining the monad instance, it's a good idea to check that the monad contract is satisfied.
-The first step is to show that {anchorTerm OptionTFirstLaw}`bind (pure v) f` is the same as {anchorTerm OptionTFirstLaw}`f v`.
-Here's the steps:
+بعد تعريف مثيل الموناد، من الجيد التحقّق من أن عقد الموناد محقَّق.
+الخطوة الأولى هي إظهار أن {anchorTerm OptionTFirstLaw}`bind (pure v) f` مثل {anchorTerm OptionTFirstLaw}`f v`.
+وهذه هي الخطوات:
 
 ```anchorEqSteps OptionTFirstLaw
 bind (pure v) f
@@ -203,27 +208,28 @@ OptionT.mk (f v)
 f v
 ```
 
-The second rule states that {anchorTerm OptionTSecondLaw}`bind w pure` is the same as {anchorName OptionTSecondLaw}`w`.
-To demonstrate this, unfold the definitions of {anchorName OptionTSecondLaw}`bind` and {anchorName OptionTSecondLaw}`pure`, yielding:
+وتنصّ القاعدة الثانية على أن {anchorTerm OptionTSecondLaw}`bind w pure` مثل {anchorName OptionTSecondLaw}`w`.
+ولإثبات ذلك، {term "unfolding"}[ابسط] تعريفَي {anchorName OptionTSecondLaw}`bind` و{anchorName OptionTSecondLaw}`pure`، فينتج:
 ```anchorTerm OptionTSecondLaw
 OptionT.mk do
     match ← w with
     | none => pure none
     | some v => pure (some v)
 ```
-In this pattern match, the result of both cases is the same as the pattern being matched, just with {anchorName OptionTSecondLaw}`pure` around it.
-In other words, it is equivalent to {anchorTerm OptionTSecondLaw}`w >>= fun y => pure y`, which is an instance of {anchorName OptionTFirstLaw}`m`'s second monad rule.
+في {term "pattern matching"}[مطابقة الأنماط] هذه، نتيجة كلتا الحالتين هي نفسها النمط المطابَق، لكن محاطًا بـ {anchorName OptionTSecondLaw}`pure`.
+وبعبارة أخرى، هذا مكافئ لـ {anchorTerm OptionTSecondLaw}`w >>= fun y => pure y`، وهو حالة خاصة من قاعدة الموناد الثانية لـ {anchorName OptionTFirstLaw}`m`.
 
-The final rule states that {anchorTerm OptionTThirdLaw}`bind (bind v f) g`  is the same as {anchorTerm OptionTThirdLaw}`bind v (fun x => bind (f x) g)`.
-It can be checked in the same way, by expanding the definitions of {anchorName OptionTThirdLaw}`bind` and {anchorName OptionTSecondLaw}`pure` and then delegating to the underlying monad {anchorName OptionTFirstLaw}`m`.
+وتنصّ القاعدة الأخيرة على أن {anchorTerm OptionTThirdLaw}`bind (bind v f) g` مثل {anchorTerm OptionTThirdLaw}`bind v (fun x => bind (f x) g)`.
+ويمكن التحقّق منها بالطريقة نفسها، بتوسيع تعريفَي {anchorName OptionTThirdLaw}`bind` و{anchorName OptionTSecondLaw}`pure` ثم التفويض إلى الموناد الأساسي {anchorName OptionTFirstLaw}`m`.
 
-## An {lit}`Alternative` Instance
+## مثيل {lit}`Alternative`
 %%%
 tag := "OptionT-Alternative-instance"
+file := "OptionT-Alternative-instance"
 %%%
 
-One convenient way to use {anchorName OptionTdef}`OptionT` is through the {anchorName AlternativeOptionT}`Alternative` type class.
-Successful return is already indicated by {anchorName AlternativeOptionT}`pure`, and the {anchorName AlternativeOptionT}`failure` and {anchorName AlternativeOptionT}`orElse` methods of {anchorName AlternativeOptionT}`Alternative` provide a way to write a program that returns the first successful result from a number of subprograms:
+من الطرق المريحة لاستعمال {anchorName OptionTdef}`OptionT` استعماله عبر فئة الأنواع {anchorName AlternativeOptionT}`Alternative`.
+فالإرجاع الناجح تدلّ عليه {anchorName AlternativeOptionT}`pure` أصلًا، وتوفّر {term "method"}[الطريقتان] {anchorName AlternativeOptionT}`failure` و{anchorName AlternativeOptionT}`orElse` من {anchorName AlternativeOptionT}`Alternative` وسيلة لكتابة برنامج يُرجع أول نتيجة ناجحة من عدد من البرامج الفرعية:
 
 ```anchor AlternativeOptionT
 instance [Monad m] : Alternative (OptionT m) where
@@ -235,12 +241,13 @@ instance [Monad m] : Alternative (OptionT m) where
 ```
 
 
-## Lifting
+## {term "lifting"}[الرفع]
 %%%
 tag := "OptionT-lifting"
+file := "OptionT-lifting"
 %%%
 
-Lifting an action from {anchorName LiftOptionT}`m` to {anchorTerm LiftOptionT}`OptionT m` only requires wrapping {anchorName LiftOptionT}`some` around the result of the computation:
+لا يتطلّب رفع إجراء من {anchorName LiftOptionT}`m` إلى {anchorTerm LiftOptionT}`OptionT m` إلا وضع {anchorName LiftOptionT}`some` حول نتيجة {term "computation"}[الحساب]:
 
 ```anchor LiftOptionT
 instance [Monad m] : MonadLift m (OptionT m) where
@@ -249,28 +256,29 @@ instance [Monad m] : MonadLift m (OptionT m) where
 ```
 
 
-# Exceptions
+# {term "exception"}[الاستثناءات]
 %%%
 tag := "exceptions"
+file := "exceptions"
 %%%
 
-The monad transformer version of {anchorName ExceptT}`Except` is very similar to the monad transformer version of {anchorName m}`Option`.
-Adding exceptions of type {anchorName ExceptT}`ε` to some monadic action of type {anchorTerm ExceptT}`m`{lit}` `{anchorTerm ExceptT}`α` can be accomplished by adding exceptions to {anchorName MonadExcept}`α`, yielding type {anchorTerm ExceptT}`m (Except ε α)`:
+نسخة محوِّل المونادات من {anchorName ExceptT}`Except` تشبه كثيرًا نسخة محوِّل المونادات من {anchorName m}`Option`.
+ويمكن إضافة استثناءات من النوع {anchorName ExceptT}`ε` إلى إجراء مونادي من النوع {anchorTerm ExceptT}`m`{lit}` `{anchorTerm ExceptT}`α` بإضافة استثناءات إلى {anchorName MonadExcept}`α`، فينتج النوع {anchorTerm ExceptT}`m (Except ε α)`:
 
 ```anchor ExceptT
 def ExceptT (ε : Type u) (m : Type u → Type v) (α : Type u) : Type v :=
   m (Except ε α)
 ```
-{anchorName OptionTdef}`OptionT` provides {anchorName FakeStructOptionT}`OptionT.mk` and {anchorName FakeStructOptionT}`OptionT.run` functions to guide the type checker towards the correct {anchorName MonadOptionTFakeStruct}`Monad` instances.
-This trick is also useful for {anchorName ExceptTFakeStruct}`ExceptT`:
+يوفّر {anchorName OptionTdef}`OptionT` الدالتين {anchorName FakeStructOptionT}`OptionT.mk` و{anchorName FakeStructOptionT}`OptionT.run` لإرشاد {term "type checker"}[فاحص الأنواع] نحو مثيلات {anchorName MonadOptionTFakeStruct}`Monad` الصحيحة.
+وهذه الحيلة مفيدة أيضًا لـ {anchorName ExceptTFakeStruct}`ExceptT`:
 
 ```anchor ExceptTFakeStruct
   def ExceptT.mk {ε α : Type u} (x : m (Except ε α)) : ExceptT ε m α := x
 
   def ExceptT.run {ε α : Type u} (x : ExceptT ε m α) : m (Except ε α) := x
 ```
-The {anchorName MonadExceptT}`Monad` instance for {anchorName MonadExceptT}`ExceptT` is also very similar to the instance for {anchorName MonadOptionTFakeStruct}`OptionT`.
-The only difference is that it propagates a specific error value, rather than {anchorName MonadOptionTFakeStruct}`none`:
+مثيل {anchorName MonadExceptT}`Monad` من أجل {anchorName MonadExceptT}`ExceptT` يشبه كثيرًا أيضًا المثيل من أجل {anchorName MonadOptionTFakeStruct}`OptionT`.
+والفرق الوحيد أنه ينشر قيمة خطأ معيّنة بدلًا من {anchorName MonadOptionTFakeStruct}`none`:
 
 ```anchor MonadExceptT
 instance {ε : Type u} {m : Type u → Type v} [Monad m] :
@@ -282,10 +290,10 @@ instance {ε : Type u} {m : Type u → Type v} [Monad m] :
     | .ok x => next x
 ```
 
-The type signatures of {anchorName ExceptTFakeStruct}`ExceptT.mk` and {anchorName ExceptTFakeStruct}`ExceptT.run` contain a subtle detail: they annotate the universe levels of {anchorName ExceptTFakeStruct}`α` and {anchorName ExceptTFakeStruct}`ε` explicitly.
-If they are not explicitly annotated, then Lean generates a more general type signature in which they have distinct polymorphic universe variables.
-However, the definition of {anchorName ExceptTFakeStruct}`ExceptT` expects them to be in the same universe, because they can both be provided as arguments to {anchorName ExceptTFakeStruct}`m`.
-This can lead to a problem in the {anchorName MonadStateT}`Monad` instance where the universe level solver fails to find a working solution:
+تحتوي بصمتا نوعَي {anchorName ExceptTFakeStruct}`ExceptT.mk` و{anchorName ExceptTFakeStruct}`ExceptT.run` على تفصيل دقيق: فهما تصرّحان بمستويَي كونَي {anchorName ExceptTFakeStruct}`α` و{anchorName ExceptTFakeStruct}`ε` صراحةً.
+فإذا لم يُصرَّح بهما، يولّد Lean بصمة نوع أعمّ يكون لهما فيها متغيّرا كون متمايزان.
+لكن تعريف {anchorName ExceptTFakeStruct}`ExceptT` يتوقّع أن يكونا في {term "universe"}[الكون] نفسه، لأن كليهما يمكن أن يُعطى وسيطًا لـ {anchorName ExceptTFakeStruct}`m`.
+وقد يؤدّي هذا إلى مشكلة في مثيل {anchorName MonadStateT}`Monad` حيث يفشل حالّ {term "universe level"}[مستويات الكون] في العثور على حلّ صالح:
 
 ```anchor ExceptTNoUnis
 def ExceptT.mk (x : m (Except ε α)) : ExceptT ε m α := x
@@ -307,39 +315,40 @@ while trying to unify
 with
   ExceptT.{max ?u.10440 ?u.10439, v} ε m β✝ : Type v
 ```
-This kind of error message is typically caused by underconstrained universe variables.
-Diagnosing it can be tricky, but a good first step is to look for reused universe variables in some definitions that are not reused in others.
+ينشأ هذا النوع من رسائل الخطأ عادةً عن متغيّرات كون ليست عليها قيود كافية.
+وقد يكون تشخيصه صعبًا، لكن من الخطوات الأولى الجيدة البحث عن متغيّرات كون أُعيد استعمالها في بعض التعريفات ولم يُعَد استعمالها في غيرها.
 
-Unlike {anchorName m}`Option`, the {anchorName m}`Except` datatype is typically not used as a data structure.
-It is always used as a control structure with its {anchorName MonadExceptT}`Monad` instance.
-This means that it is reasonable to lift {anchorTerm ExceptTLiftExcept}`Except ε` actions into {anchorTerm ExceptTLiftExcept}`ExceptT ε m`, as well as actions from the underlying monad {anchorName ExceptTLiftExcept}`m`.
-Lifting {anchorName ExceptTLiftExcept}`Except` actions into {anchorName ExceptTLiftExcept}`ExceptT` actions is done by wrapping them in {anchorName ExceptTLiftExcept}`m`'s {anchorName ExceptTLiftExcept}`pure`, because an action that only has exception effects cannot have any effects from the monad {anchorName ExceptTLiftExcept}`m`:
+خلافًا لـ {anchorName m}`Option`، لا يُستعمل نوع البيانات {anchorName m}`Except` عادةً {term "data structure"}[بنيةَ بيانات].
+بل يُستعمل دائمًا {term "control structure"}[بنيةَ تحكّم] مع مثيل {anchorName MonadExceptT}`Monad` الخاص به.
+وهذا يعني أن من المعقول رفع إجراءات {anchorTerm ExceptTLiftExcept}`Except ε` إلى {anchorTerm ExceptTLiftExcept}`ExceptT ε m`، وكذلك رفع الإجراءات من الموناد الأساسي {anchorName ExceptTLiftExcept}`m`.
+يُرفع إجراء {anchorName ExceptTLiftExcept}`Except` إلى إجراء {anchorName ExceptTLiftExcept}`ExceptT` بتغليفه في {anchorName ExceptTLiftExcept}`pure` الخاصة بـ {anchorName ExceptTLiftExcept}`m`، لأن الإجراء الذي ليس له إلا آثار الاستثناءات لا يمكن أن تكون له أي آثار من الموناد {anchorName ExceptTLiftExcept}`m`:
 
 ```anchor ExceptTLiftExcept
 instance [Monad m] : MonadLift (Except ε) (ExceptT ε m) where
   monadLift action := ExceptT.mk (pure action)
 ```
-Because actions from {anchorName ExceptTLiftExcept}`m` do not have any exceptions in them, their value should be wrapped in {anchorName MonadExceptT}`Except.ok`.
-This can be accomplished using the fact that {anchorName various}`Functor` is a superclass of {anchorName various}`Monad`, so applying a function to the result of any monadic computation can be accomplished using {anchorName various}`Functor.map`:
+ولأن إجراءات {anchorName ExceptTLiftExcept}`m` ليست فيها أي استثناءات، ينبغي تغليف قيمتها في {anchorName MonadExceptT}`Except.ok`.
+ويمكن إنجاز ذلك بالاستفادة من كون {anchorName various}`Functor` فئة أبًا لـ {anchorName various}`Monad`، فيمكن تطبيق دالة على نتيجة أي حساب مونادي باستعمال {anchorName various}`Functor.map`:
 
 ```anchor ExceptTLiftM
 instance [Monad m] : MonadLift m (ExceptT ε m) where
   monadLift action := ExceptT.mk (.ok <$> action)
 ```
 
-## Type Classes for Exceptions
+## {term "type class"}[فئات أنواع] للاستثناءات
 %%%
 tag := "exceptions-type-classes"
+file := "exceptions-type-classes"
 %%%
 
-Exception handling fundamentally consists of two operations: the ability to throw exceptions, and the ability to recover from them.
-Thus far, this has been accomplished using the constructors of {anchorName m}`Except` and pattern matching, respectively.
-However, this ties a program that uses exceptions to one specific encoding of the exception handling effect.
-Using a type class to capture these operations allows a program that uses exceptions to be used in _any_ monad that supports throwing and catching.
+تتكوّن {term "exception handling"}[معالجة الاستثناءات] في أساسها من عمليتين: القدرة على {term "throw"}[رمي] الاستثناءات، والقدرة على التعافي منها.
+وحتى الآن، أُنجز ذلك باستعمال مُنشئات {anchorName m}`Except` و{term "pattern matching"}[مطابقة الأنماط] على الترتيب.
+لكن هذا يربط البرنامج الذي يستعمل الاستثناءات بترميز معيّن واحد لأثر معالجة الاستثناءات.
+واستعمال فئة أنواع للتعبير عن هاتين العمليتين يسمح باستعمال البرنامج الذي يستعمل الاستثناءات في _أي_ موناد يدعم الرمي والالتقاط.
 
-Throwing an exception should take an exception as an argument, and it should be allowed in any context where a monadic action is requested.
-The “any context” part of the specification can be written as a type by writing {anchorTerm MonadExcept}`m α`—because there's no way to produce a value of any arbitrary type, the {anchorName MonadExcept}`throw` operation must be doing something that causes control to leave that part of the program.
-Catching an exception should accept any monadic action together with a handler, and the handler should explain how to get back to the action's type from an exception:
+ينبغي أن يأخذ رمي استثناء استثناءً وسيطًا، وأن يُسمح به في أي سياق يُطلب فيه إجراء مونادي.
+ويمكن كتابة جزء «أي سياق» من {term "specification"}[التوصيف] نوعًا هو {anchorTerm MonadExcept}`m α`؛ فلأنه لا توجد طريقة لإنتاج قيمة من أي نوع اعتباطي، لا بدّ أن العملية {anchorName MonadExcept}`throw` تفعل شيئًا يجعل التحكّم يغادر ذلك الجزء من البرنامج.
+وينبغي أن يقبل التقاط استثناء أي إجراء مونادي مع {term "handler"}[معالِج]، وأن يوضّح المعالِج كيفية العودة من استثناء إلى نوع الإجراء:
 
 ```anchor MonadExcept
 class MonadExcept (ε : outParam (Type u)) (m : Type v → Type w) where
@@ -347,23 +356,23 @@ class MonadExcept (ε : outParam (Type u)) (m : Type v → Type w) where
   tryCatch : m α → (ε → m α) → m α
 ```
 
-The universe levels on {anchorName MonadExcept}`MonadExcept` differ from those of {anchorName ExceptT}`ExceptT`.
-In {anchorName ExceptT}`ExceptT`, both {anchorName ExceptT}`ε` and {anchorName ExceptT}`α` have the same level, while {anchorName MonadExcept}`MonadExcept` imposes no such limitation.
-This is because {anchorName MonadExcept}`MonadExcept` never places an exception value inside of {anchorName MonadExcept}`m`.
-The most general universe signature recognizes the fact that {anchorName MonadExcept}`ε` and {anchorName MonadExcept}`α` are completely independent in this definition.
-Being more general means that the type class can be instantiated for a wider variety of types.
+تختلف مستويات الكون في {anchorName MonadExcept}`MonadExcept` عنها في {anchorName ExceptT}`ExceptT`.
+ففي {anchorName ExceptT}`ExceptT`، لـ {anchorName ExceptT}`ε` و{anchorName ExceptT}`α` المستوى نفسه، بينما لا تفرض {anchorName MonadExcept}`MonadExcept` قيدًا كهذا.
+وسبب ذلك أن {anchorName MonadExcept}`MonadExcept` لا تضع أبدًا قيمة استثناء داخل {anchorName MonadExcept}`m`.
+وتراعي أعمّ بصمة للأكوان كون {anchorName MonadExcept}`ε` و{anchorName MonadExcept}`α` مستقلين تمامًا في هذا التعريف.
+وكونها أعمّ يعني أنه يمكن إنشاء مثيلات لفئة الأنواع من أجل أنواع أكثر تنوّعًا.
 
-An example program that uses {anchorName MonadExcept}`MonadExcept` is a simple division service.
-The program is divided into two parts: a frontend that supplies a user interface based on strings that handles errors, and a backend that actually does the division.
-Both the frontend and the backend can throw exceptions, the former for ill-formed input and the latter for division by zero errors.
-The exceptions are an inductive type:
+من أمثلة البرامج التي تستعمل {anchorName MonadExcept}`MonadExcept` خدمة {term "division"}[قسمة] بسيطة.
+ينقسم البرنامج إلى جزأين: واجهة أمامية (frontend) توفّر واجهة مستعمل مبنية على {term "string"}[السلاسل النصية] وتعالج الأخطاء، وواجهة خلفية (backend) تُجري القسمة فعليًا.
+وتستطيع كلتا الواجهتين الأمامية والخلفية رمي استثناءات، الأولى بسبب مُدخَل غير سليم الصياغة، والثانية بسبب أخطاء القسمة على الصفر.
+والاستثناءات {term "inductive type"}[نوع استقرائي]:
 
 ```anchor ErrEx
 inductive Err where
   | divByZero
   | notANumber : String → Err
 ```
-The backend checks for zero, and divides if it can:
+تفحص الواجهة الخلفية وجود الصفر، وتقسم إن أمكنها ذلك:
 
 ```anchor divBackend
 def divBackend [Monad m] [MonadExcept Err m] (n k : Int) : m Int :=
@@ -371,8 +380,8 @@ def divBackend [Monad m] [MonadExcept Err m] (n k : Int) : m Int :=
     throw .divByZero
   else pure (n / k)
 ```
-The frontend's helper {anchorName asNumber}`asNumber` throws an exception if the string it is passed is not a number.
-The overall frontend converts its inputs to {anchorName asNumber}`Int`s and calls the backend, handling exceptions by returning a friendly string error:
+ترمي الدالة المساعدة {anchorName asNumber}`asNumber` الخاصة بالواجهة الأمامية استثناءً إذا لم تكن السلسلة النصية الممرَّرة إليها عددًا.
+وتحوّل الواجهة الأمامية في مجملها مُدخَلاتها إلى قيم {anchorName asNumber}`Int` وتستدعي الواجهة الخلفية، وتعالج الاستثناءات بإرجاع رسالة خطأ نصية ودّية:
 
 ```anchor asNumber
 def asNumber [Monad m] [MonadExcept Err m] (s : String) : m Int :=
@@ -388,8 +397,8 @@ def divFrontend [Monad m] [MonadExcept Err m] (n k : String) : m String :=
       | .divByZero => pure "Division by zero!"
       | .notANumber s => pure s!"Not a number: \"{s}\""
 ```
-Throwing and catching exceptions is common enough that Lean provides a special syntax for using {anchorName divFrontendSugary}`MonadExcept`.
-Just as {lit}`+` is short for {anchorName various}`HAdd.hAdd`, {kw}`try` and {kw}`catch` can be used as shorthand for the {anchorName MonadExcept}`tryCatch` method:
+رمي الاستثناءات والتقاطها شائعان بما يكفي ليوفّر Lean {term "syntax"}[صياغة] خاصة لاستعمال {anchorName divFrontendSugary}`MonadExcept`.
+وكما أن {lit}`+` اختصار لـ {anchorName various}`HAdd.hAdd`، يمكن استعمال {kw}`try` و{kw}`catch` اختصارًا للطريقة {anchorName MonadExcept}`tryCatch`:
 
 ```anchor divFrontendSugary
 def divFrontend [Monad m] [MonadExcept Err m] (n k : String) : m String :=
@@ -400,17 +409,18 @@ def divFrontend [Monad m] [MonadExcept Err m] (n k : String) : m String :=
     | .notANumber s => pure s!"Not a number: \"{s}\""
 ```
 
-In addition to {anchorName m}`Except` and {anchorName ExceptT}`ExceptT`, there are useful {anchorName MonadExcept}`MonadExcept` instances for other types that may not seem like exceptions at first glance.
-For example, failure due to {anchorName m}`Option` can be seen as throwing an exception that contains no data whatsoever, so there is an instance of {anchorTerm OptionExcept}`MonadExcept Unit Option` that allows {kw}`try`{lit}` ...`{kw}`catch`{lit}` ...` syntax to be used with {anchorName m}`Option`.
+إضافة إلى {anchorName m}`Except` و{anchorName ExceptT}`ExceptT`، هناك مثيلات {anchorName MonadExcept}`MonadExcept` مفيدة لأنواع أخرى قد لا تبدو استثناءات للوهلة الأولى.
+فمثلًا، يمكن النظر إلى الفشل الناتج عن {anchorName m}`Option` على أنه رمي لاستثناء لا يحتوي على أي بيانات، لذا هناك مثيل {anchorTerm OptionExcept}`MonadExcept Unit Option` يسمح باستعمال صياغة {kw}`try`{lit}` ...`{kw}`catch`{lit}` ...` مع {anchorName m}`Option`.
 
-# State
+# {term "state"}[الحالة]
 %%%
 tag := "state-monad"
+file := "state-monad"
 %%%
 
-A simulation of mutable state is added to a monad by having monadic actions accept a starting state as an argument and return a final state together with their result.
-The bind operator for a state monad provides the final state of one action as an argument to the next action, threading the state through the program.
-This pattern can also be expressed as a monad transformer:
+تُضاف محاكاة {term "mutable state"}[للحالة القابلة للتغيير] إلى موناد بجعل الإجراءات المونادية تقبل حالة بداية وسيطًا وتُرجع حالة نهائية مع نتيجتها.
+ويوفّر مؤثِّر الربط في موناد الحالة الحالة النهائية لإجراء ما وسيطًا للإجراء التالي، فتنتقل الحالة عبر البرنامج كالخيط.
+ويمكن أيضًا التعبير عن هذا النمط بمحوِّل مونادات:
 
 ```anchor DefStateT
 def StateT (σ : Type u)
@@ -419,8 +429,8 @@ def StateT (σ : Type u)
 ```
 
 
-Once again, the monad instance is very similar to that for {anchorName State (module := Examples.Monads)}`State`.
-The only difference is that the input and output states are passed around and returned in the underlying monad, rather than with pure code:
+مرة أخرى، مثيل الموناد يشبه كثيرًا مثيل {anchorName State (module := Examples.Monads)}`State`.
+والفرق الوحيد أن حالتَي الدخول والخروج تُمرَّران وتُرجَعان في الموناد الأساسي، لا بشفرة نقية:
 
 ```anchor MonadStateT
 instance [Monad m] : Monad (StateT σ m) where
@@ -430,10 +440,10 @@ instance [Monad m] : Monad (StateT σ m) where
     next v s'
 ```
 
-The corresponding type class has {anchorName MonadState}`get` and {anchorName MonadState}`set` methods.
-One downside of {anchorName MonadState}`get` and {anchorName MonadState}`set` is that it becomes too easy to {anchorName MonadState}`set` the wrong state when updating it.
-This is because retrieving the state, updating it, and saving the updated state is a natural way to write some programs.
-For example, the following program counts the number of diacritic-free English vowels and consonants in a string of letters:
+لفئة الأنواع المقابلة الطريقتان {anchorName MonadState}`get` و{anchorName MonadState}`set`.
+ومن عيوب {anchorName MonadState}`get` و{anchorName MonadState}`set` أنه يصبح من السهل جدًا استعمال {anchorName MonadState}`set` للحالة الخطأ عند تحديثها.
+وسبب ذلك أن استخراج الحالة وتحديثها ثم حفظ الحالة المحدَّثة طريقة طبيعية لكتابة بعض البرامج.
+فمثلًا، يعدّ البرنامج الآتي عدد الحروف الصائتة والصامتة الإنجليزية الخالية من علامات التشكيل في سلسلة نصية من الحروف:
 
 ```anchor countLetters
 structure LetterCounts where
@@ -472,14 +482,14 @@ def countLetters (str : String) : StateT LetterCounts (Except Err) Unit :=
       loop cs
   loop str.toList
 ```
-It would be very easy to write {lit}`set st` instead of {anchorTerm countLetters}`set st'`.
-In a large program, this kind of mistake can lead to difficult-to-diagnose bugs.
+من السهل جدًا كتابة {lit}`set st` بدلًا من {anchorTerm countLetters}`set st'`.
+وفي برنامج كبير، قد يؤدّي هذا النوع من الأخطاء إلى {term "bug"}[أخطاء برمجية] يصعب تشخيصها.
 
-While using a nested action for the call to {anchorName countLetters}`get` would solve this problem, it can't solve all such problems.
-For example, a function might update a field on a structure based on the values of two other fields.
-This would require two separate nested-action calls to {anchorName countLetters}`get`.
-Because the Lean compiler contains optimizations that are only effective when there is a single reference to a value, duplicating the references to the state might lead to code that is significantly slower.
-Both the potential performance problem and the potential bug can be worked around by using {anchorName countLettersModify}`modify`, which transforms the state using a function:
+ومع أن استعمال {term "nested action"}[إجراء متداخل] لاستدعاء {anchorName countLetters}`get` سيحلّ هذه المشكلة، فإنه لا يستطيع حلّ كل المشكلات المشابهة.
+فمثلًا، قد تحدّث دالة حقلًا في بنية بناءً على قيمتَي حقلين آخرين.
+وسيتطلّب هذا استدعاءين منفصلين لـ {anchorName countLetters}`get` بإجراءين متداخلين.
+ولأن {term "compiler"}[مترجِم] Lean يحتوي على {term "optimization"}[تحسينات] لا تكون فعّالة إلا حين يكون هناك {term "reference"}[مرجع] واحد إلى القيمة، فقد يؤدّي تكرار المراجع إلى الحالة إلى شفرة أبطأ بكثير.
+ويمكن تجنّب مشكلة الأداء المحتملة والخطأ البرمجي المحتمل كليهما باستعمال {anchorName countLettersModify}`modify`، التي تحوّل الحالة باستعمال دالة:
 
 ```anchor countLettersModify
 def countLetters (str : String) : StateT LetterCounts (Except Err) Unit :=
@@ -498,15 +508,15 @@ def countLetters (str : String) : StateT LetterCounts (Except Err) Unit :=
       loop cs
   loop str.toList
 ```
-The type class contains a function akin to {anchorName modify}`modify` called {anchorName modify}`modifyGet`, which allows the function to both compute a return value and transform an old state in a single step.
-The function returns a pair in which the first element is the return value, and the second element is the new state; {anchorName modify}`modify` just adds the constructor of {anchorName modify}`Unit` to the pair used in {anchorName modify}`modifyGet`:
+تحتوي فئة الأنواع على دالة شبيهة بـ {anchorName modify}`modify` تُسمّى {anchorName modify}`modifyGet`، تسمح للدالة المعطاة بأن تحسب {term "return value"}[قيمة إرجاع] وتحوّل الحالة القديمة معًا في خطوة واحدة.
+وتُرجع الدالة {term "pair"}[زوجًا] عنصره الأول قيمة الإرجاع، وعنصره الثاني الحالة الجديدة؛ ولا تفعل {anchorName modify}`modify` سوى إضافة مُنشئ {anchorName modify}`Unit` إلى الزوج المستعمل في {anchorName modify}`modifyGet`:
 
 ```anchor modify
 def modify [MonadState σ m] (f : σ → σ) : m Unit :=
   modifyGet fun s => ((), f s)
 ```
 
-The definition of {anchorName MonadState}`MonadState` is as follows:
+وتعريف {anchorName MonadState}`MonadState` كما يأتي:
 
 ```anchor MonadState
 class MonadState (σ : outParam (Type u)) (m : Type u → Type v) :
@@ -515,87 +525,90 @@ class MonadState (σ : outParam (Type u)) (m : Type u → Type v) :
   set : σ → m PUnit
   modifyGet : (σ → α × σ) → m α
 ```
-{anchorName MonadState}`PUnit` is a version of the {anchorName modify}`Unit` type that is universe-polymorphic to allow it to be in {anchorTerm MonadState}`Type u` instead of {anchorTerm MonadState}`Type`.
-While it would be possible to provide a default implementation of {anchorName MonadState}`modifyGet` in terms of {anchorName MonadState}`get` and {anchorName MonadState}`set`, it would not admit the optimizations that make {anchorName MonadState}`modifyGet` useful in the first place, rendering the method useless.
+{anchorName MonadState}`PUnit` نسخة من النوع {anchorName modify}`Unit` متعددة الأكوان كي يمكن أن تقع في {anchorTerm MonadState}`Type u` بدلًا من {anchorTerm MonadState}`Type`.
+ومع أنه كان يمكن توفير تنفيذ افتراضي لـ {anchorName MonadState}`modifyGet` بدلالة {anchorName MonadState}`get` و{anchorName MonadState}`set`، فإنه لن يسمح بالتحسينات التي تجعل {anchorName MonadState}`modifyGet` مفيدة أصلًا، مما يجعل الطريقة عديمة الفائدة.
 
-# {lit}`Of` Classes and {lit}`The` Functions
+# فئات {lit}`Of` ودوال {lit}`The`
 %%%
 tag := "of-and-the"
+file := "of-and-the"
 %%%
 
-Thus far, each monad type class that takes extra information, like the type of exceptions for {anchorName MonadExcept}`MonadExcept` or the type of the state for {anchorName MonadState}`MonadState`, has this type of extra information as an output parameter.
-For simple programs, this is generally convenient, because a monad that combines one use each of {anchorName MonadStateT}`StateT`, {anchorName m}`ReaderT`, and {anchorName ExceptT}`ExceptT` has only a single state type, environment type, and exception type.
-As monads grow in complexity, however, they may involve multiple states or errors types.
-In this case, the use of an output parameter makes it impossible to target both states in the same {kw}`do`-block.
+حتى الآن، كل فئة أنواع مونادية تأخذ معلومات إضافية، مثل نوع الاستثناءات في {anchorName MonadExcept}`MonadExcept` أو نوع الحالة في {anchorName MonadState}`MonadState`، يكون فيها نوع المعلومات الإضافية هذا {term "output parameter"}[معامل خرج].
+وهذا مريح عمومًا في البرامج البسيطة، لأن الموناد الذي يجمع استعمالًا واحدًا لكلٍّ من {anchorName MonadStateT}`StateT` و{anchorName m}`ReaderT` و{anchorName ExceptT}`ExceptT` ليس له إلا نوع حالة واحد ونوع {term "environment"}[بيئة] واحد ونوع استثناء واحد.
+لكن مع تزايد تعقيد المونادات، قد تتضمّن أنواعًا متعددة من الحالات أو الأخطاء.
+وفي هذه الحالة، يجعل استعمال معامل الخرج من المستحيل استهداف كلتا الحالتين في {term "do block"}[كتلة] {kw}`do` نفسها.
 
-For these cases, there are additional type classes in which the extra information is not an output parameter.
-These versions of the type classes use the word {lit}`Of` in the name.
-For example, {anchorName getTheType}`MonadStateOf` is like {anchorName MonadState}`MonadState`, but without an {anchorName MonadState}`outParam` modifier.
+ومن أجل هذه الحالات، هناك فئات أنواع إضافية لا تكون فيها المعلومات الإضافية معامل خرج.
+وتستعمل هذه النسخ من فئات الأنواع الكلمة {lit}`Of` في أسمائها.
+فمثلًا، {anchorName getTheType}`MonadStateOf` مثل {anchorName MonadState}`MonadState`، لكن دون المعدِّل {anchorName MonadState}`outParam`.
 
-Instead of an {anchorName MonadState}`outParam`, these classes use a {anchorName various}`semiOutParam` for their respective state, environment, or exception types.
-Like an {anchorName MonadState}`outParam`, a {anchorName various}`semiOutParam` is not required be known before Lean begins the process of searching for an instance.
-However, there is an important difference: {anchorName MonadState}`outParam`s are ignored during the search for an instance, and as a result they are truly outputs.
-If an {anchorName MonadState}`outParam` is known prior to the search, then Lean merely checks that the result of the search is the same as what was known.
-On the other hand, a {anchorName various}`semiOutParam` that is known prior to the start of the search can be used to narrow down candidates, just like an input parameter.
+وبدلًا من {anchorName MonadState}`outParam`، تستعمل هذه الفئات {anchorName various}`semiOutParam` لأنواع الحالة أو البيئة أو الاستثناءات الخاصة بكلٍّ منها.
+ومثل {anchorName MonadState}`outParam`، لا يُشترط أن يكون {anchorName various}`semiOutParam` معروفًا قبل أن يبدأ Lean عملية {term "instance search"}[البحث عن مثيل].
+لكن هناك فرقًا مهمًّا: معاملات {anchorName MonadState}`outParam` تُتجاهَل في أثناء البحث عن مثيل، ومن ثَمّ فهي مُخرَجات حقًا.
+فإذا كان {anchorName MonadState}`outParam` معروفًا قبل البحث، لا يفعل Lean سوى التحقّق من أن نتيجة البحث هي نفسها ما كان معروفًا.
+ومن جهة أخرى، يمكن استعمال {anchorName various}`semiOutParam` المعروف قبل بدء البحث لتضييق نطاق المرشّحين، تمامًا مثل معامل دخل.
 
-When a state monad's state type is an {anchorName MonadState}`outParam`, then each monad can have at most one type of state.
-This is convenient, because it improves type inference: the state type can be inferred in more circumstances.
-This is also inconvenient, because a monad built from multiple uses of {anchorName countLetters}`StateT` cannot provide a useful {anchorName modify}`MonadState` instance.
-Using {anchorName modifyTheType}`MonadStateOf`, however, causes Lean to take the state type into account when it is available to select which instance to use, so one monad may provide multiple types of state.
-The downside of this is that the resulting instance may not be the one that was intended when the state type has not been specified explicitly enough, which can lead to confusing error messages.
+حين يكون نوع الحالة في موناد حالة ما {anchorName MonadState}`outParam`، لا يمكن أن يكون لكل موناد إلا نوع حالة واحد على الأكثر.
+وهذا مريح، لأنه يحسّن {term "type inference"}[استنتاج الأنواع]: إذ يمكن استنتاج نوع الحالة في ظروف أكثر.
+وهو غير مريح أيضًا، لأن الموناد المبني من استعمالات متعددة لـ {anchorName countLetters}`StateT` لا يستطيع توفير مثيل {anchorName modify}`MonadState` مفيد.
+أما استعمال {anchorName modifyTheType}`MonadStateOf` فيجعل Lean يأخذ نوع الحالة في الحسبان حين يكون متاحًا لاختيار المثيل المطلوب استعماله، فيستطيع موناد واحد توفير أنواع متعددة من الحالة.
+وعيب ذلك أن المثيل الناتج قد لا يكون المقصود حين لا يكون نوع الحالة محدَّدًا بوضوح كافٍ، مما قد يؤدّي إلى رسائل خطأ مُربكة.
 
-Similarly, there are versions of the type class methods that accept the type of the extra information as an _explicit_, rather than implicit, argument.
-For {anchorName modifyTheType}`MonadStateOf`, there are {anchorTerm getTheType}`getThe` with type
+وبالمثل، هناك نسخ من طرائق فئات الأنواع تقبل نوع المعلومات الإضافية وسيطًا _صريحًا_ بدلًا من ضمني.
+فمن أجل {anchorName modifyTheType}`MonadStateOf`، هناك {anchorTerm getTheType}`getThe` التي نوعها
 ```anchorTerm getTheType
 (σ : Type u) → {m : Type u → Type v} → [MonadStateOf σ m] → m σ
 ```
-and {anchorTerm modifyTheType}`modifyThe` with type
+و{anchorTerm modifyTheType}`modifyThe` التي نوعها
 ```anchorTerm modifyTheType
 (σ : Type u) → {m : Type u → Type v} → [MonadStateOf σ m] → (σ → σ) → m PUnit
 ```
-There is no {lit}`setThe` because the type of the new state is enough to decide which surrounding state monad transformer to use.
+ولا توجد {lit}`setThe` لأن نوع الحالة الجديدة يكفي لتحديد أي محوِّل موناد حالة محيط ينبغي استعماله.
 
-In the Lean standard library, there are instances of the non-{lit}`Of` versions of the classes defined in terms of the instances of the versions with {lit}`Of`.
-In other words, implementing the {lit}`Of` version yields implementations of both.
-It's generally a good idea to implement the {lit}`Of` version, and then start writing programs using the non-{lit}`Of` versions of the class, transitioning to the {lit}`Of` version if the output parameter becomes inconvenient.
+في مكتبة Lean المعيارية، هناك مثيلات للنسخ التي ليست {lit}`Of` من الفئات معرَّفة بدلالة مثيلات النسخ التي فيها {lit}`Of`.
+وبعبارة أخرى، ينتج عن تنفيذ نسخة {lit}`Of` تنفيذ للنسختين كلتيهما.
+ومن الجيد عمومًا تنفيذ نسخة {lit}`Of`، ثم البدء بكتابة البرامج باستعمال نسخ الفئة التي ليست {lit}`Of`، والانتقال إلى نسخة {lit}`Of` إذا أصبح معامل الخرج غير مريح.
 
-# Transformers and {lit}`Id`
+# المحوِّلات و{lit}`Id`
 %%%
 tag := "transformers-and-Id"
+file := "transformers-and-Id"
 %%%
 
-The identity monad {anchorName various}`Id` is the monad that has no effects whatsoever, to be used in contexts that expect a monad for some reason but where none is actually necessary.
-Another use of {anchorName various}`Id` is to serve as the bottom of a stack of monad transformers.
-For instance, {anchorTerm StateTDoubleB}`StateT σ Id` works just like {anchorTerm set (module:=Examples.Monads)}`State σ`.
+{term "identity monad"}[موناد الهوية] {anchorName various}`Id` هو الموناد الذي ليس له أي آثار على الإطلاق، ويُستعمل في السياقات التي تتوقّع مونادًا لسبب ما دون أن يكون أي موناد ضروريًا فعلًا.
+ومن الاستعمالات الأخرى لـ {anchorName various}`Id` أن يكون في أسفل {term "stack"}[مكدّس] من محوِّلات المونادات.
+فمثلًا، يعمل {anchorTerm StateTDoubleB}`StateT σ Id` تمامًا مثل {anchorTerm set (module:=Examples.Monads)}`State σ`.
 
 
-# Exercises
+# تمارين
 %%%
 tag := "monad-transformer-exercises"
+file := "monad-transformer-exercises"
 %%%
 
-## Monad Contract
+## عقد الموناد
 %%%
 tag := none
 %%%
 
-Using pencil and paper, check that the rules of the monad transformer contract are satisfied for each monad transformer in this section.
+باستعمال قلم رصاص وورقة، تحقّق من أن قواعد عقد محوِّل المونادات محقَّقة لكل محوِّل مونادات في هذا القسم.
 
-## Logging Transformer
+## محوِّل {term "logging"}[التسجيل]
 %%%
 tag := none
 %%%
 
-Define a monad transformer version of {anchorName WithLog (module:=Examples.Monads)}`WithLog`.
-Also define the corresponding type class {lit}`MonadWithLog`, and write a program that combines logging and exceptions.
+عرّف نسخة محوِّل مونادات من {anchorName WithLog (module:=Examples.Monads)}`WithLog`.
+وعرّف أيضًا فئة الأنواع المقابلة {lit}`MonadWithLog`، واكتب برنامجًا يجمع بين التسجيل والاستثناءات.
 
-## Counting Files
+## عدّ الملفات
 %%%
 tag := none
 %%%
 
-Modify {lit}`doug`'s monad with {anchorName MonadStateT}`StateT` such that it counts the number of directories and files seen.
-At the end of execution, it should display a report like:
+عدّل موناد {lit}`doug` بـ {anchorName MonadStateT}`StateT` بحيث يعدّ الأدلّة والملفات التي مرّ بها.
+وفي نهاية التنفيذ، ينبغي أن يعرض تقريرًا مثل:
 ```
   Viewed 38 files in 5 directories.
 ```

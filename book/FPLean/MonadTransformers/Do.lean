@@ -11,22 +11,24 @@ set_option verso.exampleProject "../examples"
 set_option verso.exampleModule "Examples.MonadTransformers.Do"
 
 
-#doc (Manual) "More do Features" =>
+#doc (Manual) "مزيد من ميزات do" =>
 %%%
 tag := "more-do-features"
+file := "more-do-features"
 %%%
 
-Lean's {kw}`do`-notation provides a syntax for writing programs with monads that resembles imperative programming languages.
-In addition to providing a convenient syntax for programs with monads, {kw}`do`-notation provides syntax for using certain monad transformers.
+يوفّر {term "do notation"}[ترميز] {kw}`do` في Lean {term "syntax"}[صياغة] لكتابة البرامج بالمونادات تشبه لغات البرمجة {term "imperative"}[الأمرية].
+وإلى جانب توفير صياغة مريحة للبرامج ذات {term "monad"}[المونادات]، يوفّر ترميز {kw}`do` صياغة لاستعمال {term "monad transformer"}[محوِّلات مونادات] معيّنة.
 
-# Single-Branched {kw}`if`
+# {kw}`if` ذات الفرع الواحد
 %%%
 tag := "single-branched-if"
+file := "single-branched-if"
 %%%
 
-When working in a monad, a common pattern is to carry out a side effect only if some condition is true.
-For instance, {anchorName countLettersModify (module := Examples.MonadTransformers.Defs)}`countLetters` contains a check for vowels or consonants, and letters that are neither have no effect on the state.
-This is captured by having the {kw}`else` branch evaluate to {anchorTerm countLettersModify (module := Examples.MonadTransformers.Defs)}`pure ()`, which has no effects:
+عند العمل في موناد، من الأنماط الشائعة تنفيذ {term "side effect"}[أثر جانبي] فقط إذا كان شرط ما صحيحًا.
+فمثلًا، تحتوي {anchorName countLettersModify (module := Examples.MonadTransformers.Defs)}`countLetters` على فحص للحروف الصائتة أو الصامتة، والحروف التي ليست من هذه ولا تلك لا أثر لها في {term "state"}[الحالة].
+ويُعبَّر عن ذلك بجعل {term "branch"}[فرع] {kw}`else` يُقيَّم إلى {anchorTerm countLettersModify (module := Examples.MonadTransformers.Defs)}`pure ()`، التي ليس لها آثار:
 
 ```anchor countLettersModify (module := Examples.MonadTransformers.Defs)
 def countLetters (str : String) : StateT LetterCounts (Except Err) Unit :=
@@ -46,8 +48,8 @@ def countLetters (str : String) : StateT LetterCounts (Except Err) Unit :=
   loop str.toList
 ```
 
-When an {kw}`if` is a statement in a {kw}`do`-block, rather than being an expression, then {anchorTerm countLettersModify (module:=Examples.MonadTransformers.Defs)}`else pure ()` can simply be omitted, and Lean inserts it automatically.
-The following definition of {anchorName countLettersNoElse}`countLetters` is completely equivalent:
+حين تكون {kw}`if` {term "statement (programming)"}[تعليمة] في {term "do block"}[كتلة] {kw}`do`، لا {term "expression"}[تعبيرًا]، يمكن ببساطة حذف {anchorTerm countLettersModify (module:=Examples.MonadTransformers.Defs)}`else pure ()`، ويُدرجها Lean تلقائيًا.
+والتعريف الآتي لـ {anchorName countLettersNoElse}`countLetters` مكافئ تمامًا:
 
 ```anchor countLettersNoElse
 def countLetters (str : String) : StateT LetterCounts (Except Err) Unit :=
@@ -64,7 +66,7 @@ def countLetters (str : String) : StateT LetterCounts (Except Err) Unit :=
       loop cs
   loop str.toList
 ```
-A program that uses a state monad to count the entries in a list that satisfy some monadic check can be written as follows:
+يمكن كتابة برنامج يستعمل {term "state monad"}[موناد الحالة] لعدّ العناصر في {term "list"}[قائمة] التي تحقّق فحصًا مونادياً ما كما يأتي:
 
 ```anchor count
 def count [Monad m] [MonadState Nat m] (p : α → m Bool) : List α → m Unit
@@ -75,8 +77,8 @@ def count [Monad m] [MonadState Nat m] (p : α → m Bool) : List α → m Unit
     count p xs
 ```
 
-Similarly, {lit}`if not E1 then STMT...` can instead be written {lit}`unless E1 do STMT...`.
-The converse of {anchorName count}`count` that counts entries that don't satisfy the monadic check can be written by replacing {kw}`if` with {kw}`unless`:
+وبالمثل، يمكن كتابة {lit}`if not E1 then STMT...` بدلًا من ذلك على الصورة {lit}`unless E1 do STMT...`.
+وعكس {anchorName count}`count`، الذي يعدّ العناصر التي لا تحقّق الفحص المونادي، يمكن كتابته بوضع {kw}`unless` مكان {kw}`if`:
 
 ```anchor countNot
 def countNot [Monad m] [MonadState Nat m] (p : α → m Bool) : List α → m Unit
@@ -87,17 +89,18 @@ def countNot [Monad m] [MonadState Nat m] (p : α → m Bool) : List α → m Un
     countNot p xs
 ```
 
-Understanding single-branched {kw}`if` and {kw}`unless` does not require thinking about monad transformers.
-They simply replace the missing branch with {anchorTerm count}`pure ()`.
-The remaining extensions in this section, however, require Lean to automatically rewrite the {kw}`do`-block to add a local transformer on top of the monad that the {kw}`do`-block is written in.
+لا يتطلّب فهم {kw}`if` ذات الفرع الواحد و{kw}`unless` التفكير في محوِّلات المونادات.
+فهما ببساطة تضعان {anchorTerm count}`pure ()` مكان الفرع الناقص.
+أما بقية الإضافات في هذا القسم فتتطلّب أن {term "rewriting"}[يعيد] Lean تلقائيًا كتابة كتلة {kw}`do` لإضافة محوِّل محلي فوق الموناد الذي كُتبت فيه كتلة {kw}`do`.
 
-# Early Return
+# {term "early return"}[الإرجاع المبكر]
 %%%
 tag := "early-return"
+file := "early-return"
 %%%
 
-The standard library contains a function {anchorName findHuh}`List.find?` that returns the first entry in a list that satisfies some check.
-A simple implementation that doesn't make use of the fact that {anchorName findHuh}`Option` is a monad loops over the list using a recursive function, with an {kw}`if` to stop the loop when the desired entry is found:
+تحتوي {term "standard library"}[المكتبة المعيارية] على دالة {anchorName findHuh}`List.find?` تُرجع أول عنصر في قائمة يحقّق فحصًا ما.
+وثمة تنفيذ بسيط لا يستفيد من كون {anchorName findHuh}`Option` مونادًا، يمرّ على القائمة باستعمال {term "recursive function"}[دالة عودية]، مع {kw}`if` لإيقاف {term "loop"}[الحلقة] حين يُعثر على العنصر المطلوب:
 
 ```anchor findHuhSimple
 def List.find? (p : α → Bool) : List α → Option α
@@ -109,9 +112,9 @@ def List.find? (p : α → Bool) : List α → Option α
       find? p xs
 ```
 
-Imperative languages typically sport the {kw}`return` keyword that aborts the execution of a function, immediately returning some value to the caller.
-In Lean, this is available in {kw}`do`-notation, and {kw}`return` halts the execution of a {kw}`do`-block, with {kw}`return`'s argument being the value returned from the monad.
-In other words, {anchorName findHuhFancy}`List.find?` could have been written like this:
+تحتوي {term "imperative language"}[اللغات الأمرية] عادةً على {term "keyword"}[الكلمة المفتاحية] {kw}`return` التي توقف تنفيذ الدالة وتُرجع فورًا قيمة ما إلى {term "caller"}[المستدعي].
+وفي Lean، هذا متاح في ترميز {kw}`do`، إذ توقف {kw}`return` تنفيذ كتلة {kw}`do`، ويكون وسيط {kw}`return` هو القيمة التي يُرجعها الموناد.
+وبعبارة أخرى، كان يمكن كتابة {anchorName findHuhFancy}`List.find?` هكذا:
 
 ```anchor findHuhFancy
 def List.find? (p : α → Bool) : List α → Option α
@@ -121,14 +124,14 @@ def List.find? (p : α → Bool) : List α → Option α
     find? p xs
 ```
 
-Early return in imperative languages is a bit like an exception that can only cause the current stack frame to be unwound.
-Both early return and exceptions terminate execution of a block of code, effectively replacing the surrounding code with the thrown value.
-Behind the scenes, early return in Lean is implemented using a version of {anchorName runCatch}`ExceptT`.
-Each {kw}`do`-block that uses early return is wrapped in an exception handler (in the sense of the function {anchorName MonadExcept (module:=Examples.MonadTransformers.Defs)}`tryCatch`).
-Early returns are translated to throwing the value as an exception, and the handlers catch the thrown value and return it immediately.
-In other words, the {kw}`do`-block's original return value type is also used as the exception type.
+الإرجاع المبكر في اللغات الأمرية يشبه قليلًا {term "exception"}[استثناءً] لا يستطيع إلا أن يتسبّب في التراجع عن {term "stack frame"}[إطار المكدس] الحالي.
+فالإرجاع المبكر والاستثناءات كلاهما يُنهي تنفيذ كتلة من الشفرة، وتحلّ القيمة المرمية فعليًا محلّ الشفرة المحيطة.
+وخلف الكواليس، يُنفَّذ الإرجاع المبكر في Lean باستعمال نسخة من {anchorName runCatch}`ExceptT`.
+تُغلَّف كل كتلة {kw}`do` تستعمل الإرجاع المبكر في {term "handler"}[معالِج] استثناءات (بمعنى الدالة {anchorName MonadExcept (module:=Examples.MonadTransformers.Defs)}`tryCatch`).
+وتُترجم حالات الإرجاع المبكر إلى رمي القيمة بوصفها استثناءً، وتلتقط المعالِجات القيمة المرمية وتُرجعها فورًا.
+وبعبارة أخرى، يُستعمل أيضًا نوع {term "return value"}[قيمة الإرجاع] الأصلي لكتلة {kw}`do` نوعًا للاستثناء.
 
-Making this more concrete, the helper function {anchorName runCatch}`runCatch` strips a layer of {anchorName runCatch}`ExceptT` from the top of a monad transformer stack when the exception type and return type are the same:
+ولجعل هذا أكثر تحديدًا، تنزع {term "helper function"}[الدالة المساعدة] {anchorName runCatch}`runCatch` طبقة من {anchorName runCatch}`ExceptT` من أعلى {term "stack"}[مكدّس] محوِّلات المونادات حين يكون نوع الاستثناء ونوع الإرجاع متطابقين:
 
 ```anchor runCatch
 def runCatch [Monad m] (action : ExceptT α m α) : m α := do
@@ -136,7 +139,7 @@ def runCatch [Monad m] (action : ExceptT α m α) : m α := do
   | Except.ok x => pure x
   | Except.error x => pure x
 ```
-The {kw}`do`-block in {anchorName findHuh}`List.find?` that uses early return is translated to a {kw}`do`-block that does not use early return by wrapping it in a use of {anchorName desugaredFindHuh}`runCatch`, and replacing early returns with {anchorName desugaredFindHuh}`throw`:
+تُترجم كتلة {kw}`do` في {anchorName findHuh}`List.find?` التي تستعمل الإرجاع المبكر إلى كتلة {kw}`do` لا تستعمله، وذلك بتغليفها في استعمال لـ {anchorName desugaredFindHuh}`runCatch`، ووضع {anchorName desugaredFindHuh}`throw` مكان حالات الإرجاع المبكر:
 
 ```anchor desugaredFindHuh
 def List.find? (p : α → Bool) : List α → Option α
@@ -147,9 +150,9 @@ def List.find? (p : α → Bool) : List α → Option α
       monadLift (find? p xs)
 ```
 
-Another situation in which early return is useful is command-line applications that terminate early if the arguments or input are incorrect.
-Many programs begin with a section that validates arguments and inputs before proceeding to the main body of the program.
-The following version of {ref "running-a-program"}[the greeting program {lit}`hello-name`] checks that no command-line arguments were provided:
+ومن الحالات الأخرى التي يفيد فيها الإرجاع المبكر تطبيقات {term "command line"}[سطر الأوامر] التي تنتهي مبكرًا إذا كانت الوسائط أو المُدخَل غير صحيحة.
+فبرامج كثيرة تبدأ بقسم {term "validation"}[يتحقّق] من الوسائط والمُدخَلات قبل الانتقال إلى المتن الرئيسي للبرنامج.
+تتحقّق النسخة الآتية من {ref "running-a-program"}[برنامج التحية {lit}`hello-name`] من أنه لم تُقدَّم أي {term "command-line argument"}[وسائط سطر الأوامر]:
 ```anchor main (module := EarlyReturn)
 def main (argv : List String) : IO UInt32 := do
   let stdin ← IO.getStdin
@@ -172,7 +175,7 @@ def main (argv : List String) : IO UInt32 := do
 
   return 0
 ```
-Running it with no arguments and typing the name {lit}`David` yields the same result as the previous version:
+وتشغيله دون وسائط وكتابة الاسم {lit}`David` ينتج النتيجة نفسها التي تنتجها النسخة السابقة:
 ```interaction «early-return» "early-return"
 { command := "lean", args := #["--run", "EarlyReturn.lean"],
   script := #[
@@ -187,7 +190,7 @@ $ lean --run EarlyReturn.lean
 < Hello, David!
 ```
 
-Providing the name as a command-line argument instead of an answer causes an error:
+وتقديم الاسم وسيطًا من وسائط سطر الأوامر بدلًا من كتابته إجابةً يسبّب خطأ:
 ```interaction «early-return» "early-return"
 { command := "lean", args := #["--run", "EarlyReturn.lean", "David"],
   script := #[
@@ -198,7 +201,7 @@ $ lean --run EarlyReturn.lean David
 < Expected no arguments, but got 1
 ```
 
-And providing no name causes the other error:
+وعدم تقديم أي اسم يسبّب الخطأ الآخر:
 ```interaction «early-return» "early-return"
 { command := "lean", args := #["--run", "EarlyReturn.lean"],
   script := #[
@@ -213,7 +216,7 @@ $ lean --run EarlyReturn.lean
 < No name provided
 ```
 
-The program that uses early return avoids needing to nest the control flow, as is done in this version that does not use early return:
+يتجنّب البرنامج الذي يستعمل الإرجاع المبكر الحاجة إلى تداخل {term "control flow"}[مجرى التحكّم]، كما يحدث في هذه النسخة التي لا تستعمل الإرجاع المبكر:
 ```anchor nestedmain (module := EarlyReturn)
 def main (argv : List String) : IO UInt32 := do
   let stdin ← IO.getStdin
@@ -236,49 +239,51 @@ def main (argv : List String) : IO UInt32 := do
       pure 0
 ```
 
-One important difference between early return in Lean and early return in imperative languages is that Lean's early return applies only to the current {kw}`do`-block.
-When the entire definition of a function is in the same {kw}`do` block, this difference doesn't matter.
-But if {kw}`do` occurs underneath some other structures, then the difference becomes apparent.
-For example, given the following definition of {anchorName greet}`greet`:
+من الفروق المهمّة بين الإرجاع المبكر في Lean والإرجاع المبكر في اللغات الأمرية أن الإرجاع المبكر في Lean لا ينطبق إلا على كتلة {kw}`do` الحالية.
+وحين يكون تعريف الدالة كله في كتلة {kw}`do` نفسها، لا يهمّ هذا الفرق.
+لكن إذا وردت {kw}`do` تحت بنى أخرى، يصبح الفرق ظاهرًا.
+فمثلًا، بمعلومية التعريف الآتي لـ {anchorName greet}`greet`:
 
 ```anchor greet
 def greet (name : String) : String :=
   "Hello, " ++ Id.run do return name
 ```
-the expression {anchorTerm greetDavid}`greet "David"` evaluates to {anchorTerm greetDavid}`"Hello, David"`, not just {anchorTerm greetDavid}`"David"`.
+يُقيَّم التعبير {anchorTerm greetDavid}`greet "David"` إلى {anchorTerm greetDavid}`"Hello, David"`، لا إلى {anchorTerm greetDavid}`"David"` فحسب.
 
-# Loops
+# {term "loop"}[الحلقات]
 %%%
 tag := "loops"
+file := "loops"
 %%%
 
-Just as every program with mutable state can be rewritten to a program that passes the state as arguments, every loop can be rewritten as a recursive function.
-From one perspective, {anchorName findHuh}`List.find?` is most clear as a recursive function.
-After all, its definition mirrors the structure of the list: if the head passes the check, then it should be returned; otherwise look in the tail.
-When no more entries remain, the answer is {anchorName findHuhSimple}`none`.
-From another perspective, {anchorName findHuh}`List.find?` is most clear as a loop.
-After all, the program consults the entries in order until a satisfactory one is found, at which point it terminates.
-If the loop terminates without having returned, the answer is {anchorName findHuhSimple}`none`.
+كما يمكن إعادة كتابة كل برنامج له {term "mutable state"}[حالة قابلة للتغيير] برنامجًا يمرّر الحالة وسائطَ، يمكن إعادة كتابة كل حلقة دالةً عودية.
+ومن منظور ما، تكون {anchorName findHuh}`List.find?` أوضح ما تكون بوصفها دالة عودية.
+فتعريفها في النهاية يعكس بنية القائمة: إذا اجتاز {term "head (of list)"}[الرأس] الفحص، فينبغي إرجاعه؛ وإلا فابحث في {term "tail (of list)"}[الذيل].
+وحين لا تبقى عناصر أخرى، تكون الإجابة {anchorName findHuhSimple}`none`.
+ومن منظور آخر، تكون {anchorName findHuh}`List.find?` أوضح ما تكون بوصفها حلقة.
+فالبرنامج في النهاية يفحص العناصر بالترتيب حتى يعثر على عنصر مناسب، وعندئذ ينتهي.
+وإذا انتهت الحلقة دون أن تُرجع شيئًا، تكون الإجابة {anchorName findHuhSimple}`none`.
 
-## Looping with ForM
+## الحلقات باستعمال ForM
 %%%
 tag := "looping-with-forM"
+file := "looping-with-forM"
 %%%
 
-Lean includes a type class that describes looping over a container type.
-This class is called {anchorName ForM}`ForM`:
+تتضمّن Lean {term "type class"}[فئة أنواع] تصف المرور على نوع {term "container"}[حاوية].
+وتُسمّى هذه الفئة {anchorName ForM}`ForM`:
 
 ```anchor ForM
 class ForM (m : Type u → Type v) (γ : Type w₁)
     (α : outParam (Type w₂)) where
   forM (coll : γ) (f : α → m PUnit) : m PUnit
 ```
-This class is quite general.
-The parameter {anchorName ForM}`m` allows some desired effects and is typically a monad, {anchorName ForM}`γ` is the collection to be looped over, and {anchorName ForM}`α` is the type of elements from the collection.
-Usually, {anchorName ForM}`m` is allowed to be any monad, but it is possible to have a data structure that e.g. only supports looping in {anchorName printArray}`IO`.
-The method {anchorName ForM}`forM` takes a collection and an action to be run for its effects on each element from the collection, and is then responsible for running the actions.
+هذه الفئة عامة جدًا.
+يسمح {term "parameter"}[المعامل] {anchorName ForM}`m` ببعض الآثار المطلوبة وهو موناد في العادة، و{anchorName ForM}`γ` هو {term "collection"}[المجموعة] المراد المرور عليها، و{anchorName ForM}`α` هو نوع العناصر في المجموعة.
+وعادةً، يُسمح لـ {anchorName ForM}`m` أن يكون أي موناد، لكن من الممكن أن توجد {term "data structure"}[بنية بيانات] لا تدعم، مثلًا، المرور عليها إلا في {anchorName printArray}`IO`.
+تأخذ {term "method"}[الطريقة] {anchorName ForM}`forM` مجموعة وإجراءً يُشغَّل من أجل آثاره على كل عنصر من المجموعة، ثم تتولّى تشغيل الإجراءات.
 
-The instance for {anchorName ListForM}`List` allows {anchorName ListForM}`m` to be any monad, it sets {anchorName ForM}`γ` to be {anchorTerm ListForM}`List α`, and sets the class's {anchorName ForM}`α` to be the same {anchorName ListForM}`α` found in the list:
+يسمح المثيل من أجل {anchorName ListForM}`List` لـ {anchorName ListForM}`m` أن يكون أي موناد، ويجعل {anchorName ForM}`γ` هو {anchorTerm ListForM}`List α`، ويجعل {anchorName ForM}`α` الخاص بالفئة هو {anchorName ListForM}`α` نفسه الموجود في القائمة:
 
 ```anchor ListForM
 def List.forM [Monad m] : List α → (α → m PUnit) → m PUnit
@@ -290,8 +295,8 @@ def List.forM [Monad m] : List α → (α → m PUnit) → m PUnit
 instance [Monad m] : ForM m (List α) α where
   forM := List.forM
 ```
-The {ref "reader-io-implementation"}[function {anchorName doList (module := DirTree)}`doList` from {lit}`doug`] is {anchorName ForM}`forM` for lists.
-{anchorName ForM}`forM` can be used to make {anchorName countLettersForM}`countLetters` much shorter:
+{ref "reader-io-implementation"}[الدالة {anchorName doList (module := DirTree)}`doList` من {lit}`doug`] هي {anchorName ForM}`forM` للقوائم.
+ويمكن استعمال {anchorName ForM}`forM` لجعل {anchorName countLettersForM}`countLetters` أقصر بكثير:
 
 ```anchor countLettersForM
 def countLetters (str : String) : StateT LetterCounts (Except Err) Unit :=
@@ -305,7 +310,7 @@ def countLetters (str : String) : StateT LetterCounts (Except Err) Unit :=
 ```
 
 
-The instance for {anchorName ManyForM}`Many` is very similar:
+والمثيل من أجل {anchorName ManyForM}`Many` مشابه جدًا:
 
 ```anchor ManyForM
 def Many.forM [Monad m] : Many α → (α → m PUnit) → m PUnit
@@ -318,14 +323,14 @@ instance [Monad m] : ForM m (Many α) α where
   forM := Many.forM
 ```
 
-Because {anchorName ForM}`γ` can be any type at all, {anchorName ForM}`ForM` can support non-polymorphic collections.
-A very simple collection is one of the natural numbers less than some given number, in reverse order:
+ولأن {anchorName ForM}`γ` يمكن أن يكون أي نوع على الإطلاق، تستطيع {anchorName ForM}`ForM` دعم مجموعات ليست متعددة الأشكال.
+ومن المجموعات البسيطة جدًا مجموعة {term "natural numbers"}[الأعداد الطبيعية] الأصغر من عدد معطى، بترتيب معكوس:
 
 ```anchor AllLessThan
 structure AllLessThan where
   num : Nat
 ```
-Its {anchorName ForM}`ForM` operator applies the provided action to each smaller {anchorName ListCount}`Nat`:
+ويطبّق مؤثِّر {anchorName ForM}`ForM` الخاص بها الإجراء المعطى على كل {anchorName ListCount}`Nat` أصغر:
 
 ```anchor AllLessThanForM
 def AllLessThan.forM [Monad m]
@@ -341,7 +346,7 @@ def AllLessThan.forM [Monad m]
 instance [Monad m] : ForM m AllLessThan Nat where
   forM := AllLessThan.forM
 ```
-Running {anchorName AllLessThanForMRun}`IO.println` on each number less than five can be accomplished with {anchorName ForM}`ForM`:
+ويمكن إنجاز تشغيل {anchorName AllLessThanForMRun}`IO.println` على كل عدد أصغر من خمسة باستعمال {anchorName ForM}`ForM`:
 ```anchor AllLessThanForMRun
 #eval forM { num := 5 : AllLessThan } IO.println
 ```
@@ -353,7 +358,7 @@ Running {anchorName AllLessThanForMRun}`IO.println` on each number less than fiv
 0
 ```
 
-An example {anchorName ForM}`ForM` instance that works only in a particular monad is one that loops over the lines read from an IO stream, such as standard input:
+من أمثلة مثيلات {anchorName ForM}`ForM` التي لا تعمل إلا في موناد معيّن مثيل يمرّ على الأسطر المقروءة من {term "stream"}[دفق] IO، مثل {term "standard input"}[الدخل القياسي]:
 ```anchor LinesOf (module := ForMIO)
 structure LinesOf where
   stream : IO.FS.Stream
@@ -369,10 +374,10 @@ partial def LinesOf.forM
 instance : ForM IO LinesOf String where
   forM := LinesOf.forM
 ```
-The definition of {anchorName LinesOf (module := ForMIO)}`LinesOf.forM` is marked {kw}`partial` because there is no guarantee that the stream is finite.
-In this case, {anchorName names}`IO.FS.Stream.getLine` works only in the {anchorName countToThree}`IO` monad, so no other monad can be used for looping.
+تعريف {anchorName LinesOf (module := ForMIO)}`LinesOf.forM` موسوم بـ {kw}`partial` لأنه لا يوجد ضمان بأن الدفق منتهٍ.
+وفي هذه الحالة، لا تعمل {anchorName names}`IO.FS.Stream.getLine` إلا في الموناد {anchorName countToThree}`IO`، لذا لا يمكن استعمال أي موناد آخر للمرور.
 
-This example program uses this looping construct to filter out lines that don't contain letters:
+يستعمل هذا البرنامج المثال بنية المرور هذه لاستبعاد الأسطر التي لا تحتوي على حروف:
 ```anchor main (module := ForMIO)
 def main (argv : List String) : IO UInt32 := do
   if argv != [] then
@@ -395,7 +400,7 @@ ForMIO.lean
 expected
 test-data
 ```
-The file {lit}`test-data` contains:
+يحتوي الملف {lit}`test-data` على:
 ```file formio "formio/test-data"
 Hello!
 !!!!!
@@ -404,7 +409,7 @@ abc123
 
 Ok
 ```
-Invoking this program, which is stored in {lit}`ForMIO.lean`, yields the following output:
+واستدعاء هذا البرنامج، المخزَّن في {lit}`ForMIO.lean`، ينتج المُخرَج الآتي:
 ```commands formio "formio"
 $ lean --run ForMIO.lean < test-data
 Hello!
@@ -412,21 +417,22 @@ abc123
 Ok
 ```
 
-## Stopping Iteration
+## إيقاف التكرار
 %%%
 tag := "break"
+file := "break"
 %%%
 
-Terminating a loop early is difficult to do with {anchorName ForM}`ForM`.
-Writing a function that iterates over the {anchorName AllLessThan}`Nat`s in an {anchorName AllLessThan}`AllLessThan` only until {anchorTerm OptionTcountToThree}`3` is reached requires a means of stopping the loop partway through.
-One way to achieve this is to use {anchorName ForM}`ForM` with the {anchorName OptionTExec}`OptionT` monad transformer.
-The first step is to define {anchorName OptionTExec}`OptionT.exec`, which discards information about both the return value and whether or not the transformed computation succeeded:
+إنهاء الحلقة مبكرًا صعب باستعمال {anchorName ForM}`ForM`.
+فكتابة دالة تمرّ على قيم {anchorName AllLessThan}`Nat` في {anchorName AllLessThan}`AllLessThan` فقط حتى يُبلغ {anchorTerm OptionTcountToThree}`3` تتطلّب وسيلة لإيقاف الحلقة في منتصف الطريق.
+ومن طرق تحقيق ذلك استعمال {anchorName ForM}`ForM` مع محوِّل المونادات {anchorName OptionTExec}`OptionT`.
+الخطوة الأولى هي تعريف {anchorName OptionTExec}`OptionT.exec`، التي تُهمل المعلومات المتعلّقة بقيمة الإرجاع وبنجاح {term "computation"}[الحساب] المحوَّل أو فشله على السواء:
 
 ```anchor OptionTExec
 def OptionT.exec [Applicative m] (action : OptionT m α) : m Unit :=
   action *> pure ()
 ```
-Then, failure in the {anchorName OptionTExec}`OptionT` instance of {anchorName AlternativeOptionT (module:=Examples.MonadTransformers.Defs)}`Alternative` can be used to terminate looping early:
+ثم يمكن استعمال الفشل في مثيل {anchorName AlternativeOptionT (module:=Examples.MonadTransformers.Defs)}`Alternative` الخاص بـ {anchorName OptionTExec}`OptionT` لإنهاء المرور مبكرًا:
 
 ```anchor OptionTcountToThree
 def countToThree (n : Nat) : IO Unit :=
@@ -434,7 +440,7 @@ def countToThree (n : Nat) : IO Unit :=
   OptionT.exec (forM nums fun i => do
     if i < 3 then failure else IO.println i)
 ```
-A quick test demonstrates that this solution works:
+ويبيّن اختبار سريع أن هذا الحل يعمل:
 ```anchor optionTCountSeven
 #eval countToThree 7
 ```
@@ -445,9 +451,9 @@ A quick test demonstrates that this solution works:
 3
 ```
 
-However, this code is not so easy to read.
-Terminating a loop early is a common task, and Lean provides more syntactic sugar to make this easier.
-This same function can also be written as follows:
+لكن هذه الشفرة ليست سهلة القراءة.
+وإنهاء الحلقة مبكرًا مهمّة شائعة، ويوفّر Lean مزيدًا من {term "syntactic sugar"}[السكر النحوي] لتسهيلها.
+ويمكن أيضًا كتابة هذه الدالة نفسها كما يأتي:
 
 ```anchor countToThree
 def countToThree (n : Nat) : IO Unit := do
@@ -456,7 +462,7 @@ def countToThree (n : Nat) : IO Unit := do
     if i < 3 then break
     IO.println i
 ```
-Testing it reveals that it works just like the prior version:
+ويُظهر اختبارها أنها تعمل تمامًا مثل النسخة السابقة:
 ```anchor countSevenFor
 #eval countToThree 7
 ```
@@ -468,19 +474,19 @@ Testing it reveals that it works just like the prior version:
 ```
 
 :::paragraph
-The {kw}`for`{lit}` ...`{kw}`in`{lit}` ...`{kw}`do`{lit}` ...` syntax desugars to the use of a type class called {anchorName ForInIOAllLessThan}`ForIn`, which is a somewhat more complicated version of {anchorName ForM}`ForM` that keeps track of state and early termination.
-The standard library provides an adapter that converts a {anchorName ForM}`ForM` instance into a {anchorName ForInIOAllLessThan}`ForIn` instance, called {anchorName ForInIOAllLessThan}`ForM.forIn`.
-This adapter uses {anchorName countLettersForM}`StateT` and {anchorName runCatch}`ExceptT` internally, so it requires that the {anchorName ForM}`ForM` instance can be used with monads built from monad transformers, rather than just one specific monad.
-To enable {kw}`for` loops based on a {anchorName ForM}`ForM` instance, add something like the following, with appropriate replacements for {anchorName AllLessThan}`AllLessThan` and {anchorName AllLessThan}`Nat`:
+تصير الصياغة {kw}`for`{lit}` ...`{kw}`in`{lit}` ...`{kw}`do`{lit}` ...` بعد إزالة السكر النحوي استعمالًا لفئة أنواع تُسمّى {anchorName ForInIOAllLessThan}`ForIn`، وهي نسخة أعقد قليلًا من {anchorName ForM}`ForM` تتتبّع الحالة والإنهاء المبكر.
+وتوفّر المكتبة المعيارية مهايِئًا يحوّل مثيل {anchorName ForM}`ForM` إلى مثيل {anchorName ForInIOAllLessThan}`ForIn`، يُسمّى {anchorName ForInIOAllLessThan}`ForM.forIn`.
+ويستعمل هذا المهايِئ {anchorName countLettersForM}`StateT` و{anchorName runCatch}`ExceptT` داخليًا، لذا يتطلّب أن يكون مثيل {anchorName ForM}`ForM` قابلًا للاستعمال مع مونادات مبنية من محوِّلات المونادات، لا مع موناد معيّن واحد فحسب.
+ولإتاحة حلقات {kw}`for` المبنية على مثيل {anchorName ForM}`ForM`، أضف شيئًا كالآتي، مع البدائل المناسبة لـ {anchorName AllLessThan}`AllLessThan` و{anchorName AllLessThan}`Nat`:
 ```anchor ForInIOAllLessThan
 instance [Monad m] : ForIn m AllLessThan Nat where
   forIn := ForM.forIn
 ```
 :::
 
-Early return is supported in {kw}`for` loops.
-The translation of {kw}`do` blocks with early return into a use of an exception monad transformer applies equally well underneath {anchorName ForM}`ForM` as the earlier use of {anchorName OptionTExec}`OptionT` to halt iteration does.
-This version of {anchorName findHuh}`List.find?` makes use of both:
+الإرجاع المبكر مدعوم في حلقات {kw}`for`.
+فترجمة كتل {kw}`do` ذات الإرجاع المبكر إلى استعمال لمحوِّل موناد استثناءات تنطبق تحت {anchorName ForM}`ForM` بالقدر نفسه الذي ينطبق به الاستعمال السابق لـ {anchorName OptionTExec}`OptionT` لإيقاف {term "iteration"}[التكرار].
+وتستفيد هذه النسخة من {anchorName findHuh}`List.find?` من كليهما:
 
 ```anchor findHuh
 def List.find? (p : α → Bool) (xs : List α) : Option α := do
@@ -489,8 +495,8 @@ def List.find? (p : α → Bool) (xs : List α) : Option α := do
   failure
 ```
 
-In addition to {kw}`break`, {kw}`for` loops support {kw}`continue` to skip the rest of the loop body in an iteration.
-An alternative (but confusing) formulation of {anchorName findHuhCont}`List.find?` skips elements that don't satisfy the check:
+إضافة إلى {kw}`break`، تدعم حلقات {kw}`for` التعليمة {kw}`continue` لتخطّي بقية متن الحلقة في تكرار ما.
+وثمة صياغة بديلة (لكنها مُربكة) لـ {anchorName findHuhCont}`List.find?` تتخطّى العناصر التي لا تحقّق الفحص:
 
 ```anchor findHuhCont
 def List.find? (p : α → Bool) (xs : List α) : Option α := do
@@ -500,51 +506,51 @@ def List.find? (p : α → Bool) (xs : List α) : Option α := do
   failure
 ```
 
-A {deftech}_range_ represents a series of consecutive elements of some type, from a lower bound to an upper bound.
-The bounds may be _open_, in which case the bound is not included in the range, or _closed_, in which case the bound is included in the range.
-Ranges may also be unbounded, continuing either infinitely or until they reach the least or greatest value in the type.
+يمثّل {deftech (key := "range")}_المدى_ (range) سلسلة من العناصر المتتالية من نوع ما، من {term "lower bound"}[حد سفلي] إلى {term "upper bound"}[حد علوي].
+وقد تكون الحدود _مفتوحة_، وفي هذه الحالة لا يدخل الحدّ في المدى، أو _مغلقة_، وفي هذه الحالة يدخل الحدّ في المدى.
+وقد تكون المديات أيضًا غير محدودة، فتستمرّ إما إلى ما لا نهاية وإما إلى أن تبلغ أصغر قيمة في النوع أو أكبرها.
 
 :::paragraph
-Ranges are represented by a collection of types with a naming convention that describes their bounds.
-Each type's name begins with {lit}`R`, and the next two letters determine the lower and upper bounds, respectively:
+تُمثَّل المديات بمجموعة من الأنواع لها {term "naming convention"}[اصطلاح تسمية] يصف حدودها.
+يبدأ اسم كل نوع بـ {lit}`R`، ويحدّد الحرفان التاليان الحدّ السفلي والحدّ العلوي على الترتيب:
 
-* {lit}`o` represents an open bound, where the bound value is not included.
-* {lit}`c` represents a closed bound, where the bound value is included.
-* {lit}`i` represents an infinite bound that does not restrict its range.
+* يمثّل {lit}`o` حدًا مفتوحًا (open)، لا تدخل فيه قيمة الحدّ.
+* يمثّل {lit}`c` حدًا مغلقًا (closed)، تدخل فيه قيمة الحدّ.
+* يمثّل {lit}`i` حدًا لانهائيًا (infinite) لا يقيّد المدى.
 
-For example, the type {anchorTerm names}`Std.Rco Nat` represents left-closed right-open sequences of {anchorName names}`Nat`s that include their lower bound but omit their upper bound, and {anchorTerm names}`Std.Roi Nat` represents infinite sequences of {anchorName names}`Nat`s that begin just above their lower bound.
-Infinite bounds do not always result in infinite ranges; for example, even though a {anchorTerm names}`Std.Rio Nat` has no lower bound, the sequence is finite because {anchorName names}`Nat` itself has an inherent lower bound of {anchorTerm names}`0`.
+فمثلًا، يمثّل النوع {anchorTerm names}`Std.Rco Nat` متتاليات من قيم {anchorName names}`Nat` مغلقة من اليسار ومفتوحة من اليمين، تتضمّن حدّها السفلي ولا تتضمّن حدّها العلوي، ويمثّل {anchorTerm names}`Std.Roi Nat` متتاليات لانهائية من قيم {anchorName names}`Nat` تبدأ فوق حدّها السفلي مباشرةً.
+ولا تؤدّي الحدود اللانهائية دائمًا إلى مديات لانهائية؛ فمثلًا، مع أن {anchorTerm names}`Std.Rio Nat` ليس له حدّ سفلي، فالمتتالية منتهية لأن لـ {anchorName names}`Nat` نفسه حدًا سفليًا أصيلًا هو {anchorTerm names}`0`.
 :::
 
-Lean has special syntax to construct ranges, in which each bound can be specified.
-A range is specified by placing three dots between its bounds, which may themselves be specified as either specific values or asterisks for unbounded ranges.
-For example, the range from {anchorTerm ranges}`3` to {anchorTerm ranges}`10` is written {anchorTerm ranges}`3...10` and has type {anchorTerm ranges}`Std.Rco Nat`.
-By default, ranges are left-closed right-open.
-This means that {anchorTerm ranges}`3...10` includes {anchorTerm ranges}`3` but does not include {anchorTerm ranges}`10`.
-These defaults can be overridden: {lit}`<` can be used to specify an open upper or lower bound, and {lit}`=` can be used to specify a closed upper bound.
-{anchorTerm ranges}`3<...=10` does not include {anchorTerm ranges}`3`, but it does include {anchorTerm ranges}`10`, while {anchorTerm ranges}`3...=10` includes both and {anchorTerm ranges}`3<...10` includes neither.
-{anchorTerm ranges}`3<...=10` has type {anchorTerm ranges}`Std.Roc Nat`, and {anchorTerm ranges}`3<...10` has type {anchorTerm ranges}`Std.Roo Nat`.
-The range {anchorTerm ranges}`*...5` contains the numbers {anchorTerm ranges}`0`, {anchorTerm ranges}`1`, {anchorTerm ranges}`2`, {anchorTerm ranges}`3`, and {anchorTerm ranges}`4`, while {anchorTerm ranges}`3...*` contains all natural numbers that are greater than or equal to {anchorTerm ranges}`3`.
+ولدى Lean صياغة خاصة لبناء المديات، يمكن فيها تحديد كل حدّ.
+يُحدَّد المدى بوضع ثلاث نقاط بين حدّيه، ويمكن تحديد الحدّين نفسيهما إما بقيم معيّنة وإما بنجمتين في المديات غير المحدودة.
+فمثلًا، يُكتب المدى من {anchorTerm ranges}`3` إلى {anchorTerm ranges}`10` هكذا: {anchorTerm ranges}`3...10`، ونوعه {anchorTerm ranges}`Std.Rco Nat`.
+والمديات في الأصل مغلقة من اليسار ومفتوحة من اليمين.
+وهذا يعني أن {anchorTerm ranges}`3...10` يتضمّن {anchorTerm ranges}`3` لكنه لا يتضمّن {anchorTerm ranges}`10`.
+ويمكن تجاوز هذه القيم الافتراضية: إذ يمكن استعمال {lit}`<` لتحديد حدّ علوي أو سفلي مفتوح، ويمكن استعمال {lit}`=` لتحديد حدّ علوي مغلق.
+فلا يتضمّن {anchorTerm ranges}`3<...=10` العدد {anchorTerm ranges}`3`، لكنه يتضمّن {anchorTerm ranges}`10`، بينما يتضمّن {anchorTerm ranges}`3...=10` كليهما، ولا يتضمّن {anchorTerm ranges}`3<...10` أيًا منهما.
+ونوع {anchorTerm ranges}`3<...=10` هو {anchorTerm ranges}`Std.Roc Nat`، ونوع {anchorTerm ranges}`3<...10` هو {anchorTerm ranges}`Std.Roo Nat`.
+ويحتوي المدى {anchorTerm ranges}`*...5` على الأعداد {anchorTerm ranges}`0` و{anchorTerm ranges}`1` و{anchorTerm ranges}`2` و{anchorTerm ranges}`3` و{anchorTerm ranges}`4`، بينما يحتوي {anchorTerm ranges}`3...*` على كل الأعداد الطبيعية الأكبر من {anchorTerm ranges}`3` أو المساوية له.
 
-Ranges are always in ascending order.
-If the lower bound of a range is greater than its upper bound, then it includes no values, rather than proceeding in reverse order.
-For example, {anchorTerm ranges}`10...3` is empty.
+والمديات دائمًا بترتيب تصاعدي.
+فإذا كان الحدّ السفلي لمدى أكبر من حدّه العلوي، فإنه لا يتضمّن أي قيم، بدلًا من أن يسير بترتيب معكوس.
+فمثلًا، {anchorTerm ranges}`10...3` فارغ.
 
 :::paragraph
-Ranges can be used with {kw}`for` loops to draw values from the range when instances for the appropriate type classes exist.
-This program prints the even numbers from four to eight:
+يمكن استعمال المديات مع حلقات {kw}`for` لأخذ القيم من المدى حين توجد مثيلات لفئات الأنواع المناسبة.
+يطبع هذا البرنامج الأعداد الزوجية من أربعة إلى ثمانية:
 ```anchor fourToEight
 def fourToEight : IO Unit := do
   for i in 2...5 do
     IO.println (i * 2)
 ```
-Running it yields:
+وتشغيله ينتج:
 ```anchorInfo fourToEightOut
 4
 6
 8
 ```
-This displays the letters from {anchorTerm showLetters}`'l'` to {anchorTerm showLetters}`'p'`:
+ويعرض هذا الحروف من {anchorTerm showLetters}`'l'` إلى {anchorTerm showLetters}`'p'`:
 ```anchor showLetters
 #eval do
   for letter in 'l'...='p' do
@@ -560,15 +566,15 @@ p
 :::
 
 
-Finally, {kw}`for` loops support iterating over multiple collections in parallel, by separating the {kw}`in` clauses with commas.
-Looping halts when the first collection runs out of elements, so the declaration:
+وأخيرًا، تدعم حلقات {kw}`for` المرور على مجموعات متعددة بالتوازي، بالفصل بين عبارات {kw}`in` بفواصل.
+ويتوقّف المرور حين تنفد عناصر المجموعة الأولى، فإن التصريح:
 
 ```anchor parallelLoop
 def parallelLoop := do
   for x in ["currant", "gooseberry", "rowan"], y in 'a'...'e' do
     IO.println (x, y)
 ```
-produces three lines of output:
+ينتج ثلاثة أسطر من المُخرَج:
 ```anchor parallelLoopOut
 #eval parallelLoop
 ```
@@ -578,28 +584,29 @@ produces three lines of output:
 (rowan, c)
 ```
 
-Many data structures implement an enhanced version of the {anchorName ForInIOAllLessThan}`ForIn` type class that adds evidence that the element was drawn from the collection to the loop body.
-These can be used by providing a name for the evidence prior to the name of the element.
-This function prints all the elements of an array together with their indices, and the compiler is able to determine that the array lookups are all safe due to the evidence {anchorName printArray}`h`:
+تنفّذ بنى بيانات كثيرة نسخة محسَّنة من فئة الأنواع {anchorName ForInIOAllLessThan}`ForIn` تضيف إلى متن الحلقة {term "evidence"}[دليلًا] على أن العنصر أُخذ من المجموعة.
+ويمكن استعمالها بإعطاء اسم للدليل قبل اسم العنصر.
+تطبع هذه الدالة كل عناصر {term "array"}[مصفوفة] مع {term "index"}[فهارسها]، ويستطيع {term "compiler"}[المترجِم] أن يحدّد أن كل عمليات البحث في المصفوفة آمنة بفضل الدليل {anchorName printArray}`h`:
 
 ```anchor printArray
 def printArray [ToString α] (xs : Array α) : IO Unit := do
   for h : i in 0...xs.size do
     IO.println s!"{i}:\t{xs[i]}"
 ```
-In this example, {anchorName printArray}`h` is evidence that {anchorTerm printArrayEv}`i ∈ 0...xs.size`, and the tactic that checks whether {anchorTerm printArrayEv}`xs[i]` is safe is able to transform this into evidence that {anchorTerm printArrayEv}`i < xs.size`.
+في هذا المثال، {anchorName printArray}`h` دليل على أن {anchorTerm printArrayEv}`i ∈ 0...xs.size`، ويستطيع {term "tactic"}[التكتيك] الذي يفحص ما إذا كان {anchorTerm printArrayEv}`xs[i]` آمنًا أن يحوّل هذا إلى دليل على أن {anchorTerm printArrayEv}`i < xs.size`.
 
-# Mutable Variables
+# {term "mutable variable"}[المتغيّرات القابلة للتغيير]
 %%%
 tag := "let-mut"
+file := "let-mut"
 %%%
 
-In addition to early {kw}`return`, {kw}`else`-less {kw}`if`, and {kw}`for` loops, Lean supports local mutable variables within a {kw}`do` block.
-Behind the scenes, these mutable variables desugar to code that's equivalent to {anchorName twoStateT}`StateT`, rather than being implemented by true mutable variables.
-Once again, functional programming is used to simulate imperative programming.
+إضافة إلى {kw}`return` المبكر، و{kw}`if` بلا {kw}`else`، وحلقات {kw}`for`، يدعم Lean متغيّرات محلية قابلة للتغيير داخل كتلة {kw}`do`.
+وخلف الكواليس، تصير هذه المتغيّرات القابلة للتغيير بعد إزالة السكر النحوي شفرة مكافئة لـ {anchorName twoStateT}`StateT`، بدلًا من أن تُنفَّذ بمتغيّرات قابلة للتغيير حقًا.
+ومرة أخرى، تُستعمل {term "functional programming"}[البرمجة الدالية] لمحاكاة البرمجة الأمرية.
 
-A local mutable variable is introduced with {kw}`let mut` instead of plain {kw}`let`.
-The definition {anchorName two}`two`, which uses the identity monad {anchorName sameBlock}`Id` to enable {kw}`do`-syntax without introducing any effects, counts to {anchorTerm two_spec}`2`:
+يُدخَل المتغيّر المحلي القابل للتغيير بـ {kw}`let mut` بدلًا من {kw}`let` وحدها.
+والتعريف {anchorName two}`two`، الذي يستعمل {term "identity monad"}[موناد الهوية] {anchorName sameBlock}`Id` لإتاحة صياغة {kw}`do` دون إدخال أي آثار، يعدّ إلى {anchorTerm two_spec}`2`:
 
 ```anchor two
 def two : Nat := Id.run do
@@ -608,7 +615,7 @@ def two : Nat := Id.run do
   x := x + 1
   return x
 ```
-This code is equivalent to a definition that uses {anchorName twoStateT}`StateT` to add {anchorTerm twoStateT}`1` twice:
+وهذه الشفرة مكافئة لتعريف يستعمل {anchorName twoStateT}`StateT` لإضافة {anchorTerm twoStateT}`1` مرتين:
 
 ```anchor twoStateT
 def two : Nat :=
@@ -620,8 +627,8 @@ def two : Nat :=
   result
 ```
 
-Local mutable variables work well with all the other features of {kw}`do`-notation that provide convenient syntax for monad transformers.
-The definition {anchorName three}`three` counts the number of entries in a three-entry list:
+تعمل المتغيّرات المحلية القابلة للتغيير جيدًا مع كل الميزات الأخرى لترميز {kw}`do` التي توفّر صياغة مريحة لمحوِّلات المونادات.
+يعدّ التعريف {anchorName three}`three` عدد العناصر في قائمة من ثلاثة عناصر:
 
 ```anchor three
 def three : Nat := Id.run do
@@ -630,7 +637,7 @@ def three : Nat := Id.run do
     x := x + 1
   return x
 ```
-Similarly, {anchorName six}`six` adds the entries in a list:
+وبالمثل، يجمع {anchorName six}`six` العناصر في قائمة:
 
 ```anchor six
 def six : Nat := Id.run do
@@ -640,7 +647,7 @@ def six : Nat := Id.run do
   return x
 ```
 
-{anchorName ListCount}`List.count` counts the number of entries in a list that satisfy some check:
+وتعدّ {anchorName ListCount}`List.count` عدد العناصر في قائمة التي تحقّق فحصًا ما:
 
 ```anchor ListCount
 def List.count (p : α → Bool) (xs : List α) : Nat := Id.run do
@@ -650,11 +657,11 @@ def List.count (p : α → Bool) (xs : List α) : Nat := Id.run do
   return found
 ```
 
-Local mutable variables can be more convenient to use and easier to read than an explicit local use of {anchorName twoStateT}`StateT`.
-However, they don't have the full power of unrestricted mutable variables from imperative languages.
-In particular, they can only be modified in the {kw}`do`-block in which they are introduced.
-This means, for instance, that {kw}`for`-loops can't be replaced by otherwise-equivalent recursive helper functions.
-This version of {anchorName nonLocalMut}`List.count`:
+قد تكون المتغيّرات المحلية القابلة للتغيير أيسر استعمالًا وأسهل قراءةً من استعمال محلي صريح لـ {anchorName twoStateT}`StateT`.
+لكن ليست لها القوة الكاملة للمتغيّرات القابلة للتغيير غير المقيَّدة في اللغات الأمرية.
+وعلى وجه الخصوص، لا يمكن تعديلها إلا في كتلة {kw}`do` التي أُدخلت فيها.
+وهذا يعني، مثلًا، أنه لا يمكن أن تحلّ محلّ حلقات {kw}`for` دوال مساعدة عودية مكافئة لها فيما عدا ذلك.
+هذه النسخة من {anchorName nonLocalMut}`List.count`:
 ```anchor nonLocalMut
 def List.count (p : α → Bool) (xs : List α) : Nat := Id.run do
   let mut found := 0
@@ -665,27 +672,28 @@ def List.count (p : α → Bool) (xs : List α) : Nat := Id.run do
       go ys
   return found
 ```
-yields the following error on the attempted mutation of {anchorName nonLocalMut}`found`:
+تنتج الخطأ الآتي عند محاولة تغيير {anchorName nonLocalMut}`found`:
 ```anchorError nonLocalMut
 Variable `found` cannot be mutated. Only variables declared using `let mut` can be mutated.
       If you did not intend to mutate but define `found`, consider using `let found` instead
 ```
-This is because the recursive function is written in the identity monad, and only the monad of the {kw}`do`-block in which the variable is introduced is transformed with {anchorName twoStateT}`StateT`.
+وسبب ذلك أن الدالة العودية مكتوبة في موناد الهوية، ولا يُحوَّل بـ {anchorName twoStateT}`StateT` إلا موناد كتلة {kw}`do` التي أُدخل فيها المتغيّر.
 
-# What counts as a {kw}`do` block?
+# ما الذي يُعدّ كتلة {kw}`do`؟
 %%%
 tag := "do-block-boundaries"
+file := "do-block-boundaries"
 %%%
 
-Many features of {kw}`do`-notation apply only to a single {kw}`do`-block.
-Early return terminates the current block, and mutable variables can only be mutated in the block that they are defined in.
-To use them effectively, it's important to know what counts as “the same block”.
+لا تنطبق كثير من ميزات ترميز {kw}`do` إلا على كتلة {kw}`do` واحدة.
+فالإرجاع المبكر يُنهي الكتلة الحالية، والمتغيّرات القابلة للتغيير لا يمكن تغييرها إلا في الكتلة التي عُرِّفت فيها.
+ولاستعمالها بفاعلية، من المهم معرفة ما يُعدّ «الكتلة نفسها».
 
-Generally speaking, the indented block following the {kw}`do` keyword counts as a block, and the immediate sequence of statements underneath it are part of that block.
-Statements in independent blocks that are nonetheless contained in a block are not considered part of the block.
-However, the rules that govern what exactly counts as the same block are slightly subtle, so some examples are in order.
-The precise nature of the rules can be tested by setting up a program with a mutable variable and seeing where the mutation is allowed.
-This program has a mutation that is clearly in the same block as the mutable variable:
+وعمومًا، تُعدّ كتلةً الكتلةُ {term "indentation"}[المُزاحة] التي تلي الكلمة المفتاحية {kw}`do`، والتعليمات المتتالية الواقعة تحتها مباشرةً جزء من تلك الكتلة.
+أما التعليمات الواقعة في كتل مستقلة محتواة مع ذلك في كتلة ما فلا تُعدّ جزءًا من هذه الكتلة.
+لكن القواعد التي تحكم ما يُعدّ بالضبط الكتلة نفسها دقيقة بعض الشيء، لذا تلزم بعض الأمثلة.
+ويمكن اختبار الطبيعة الدقيقة للقواعد بإعداد برنامج فيه متغيّر قابل للتغيير ورؤية المواضع التي يُسمح فيها بالتغيير.
+في هذا البرنامج تغيير يقع بوضوح في الكتلة نفسها التي فيها المتغيّر القابل للتغيير:
 
 ```anchor sameBlock
 example : Id Unit := do
@@ -693,7 +701,7 @@ example : Id Unit := do
   x := x + 1
 ```
 
-When a mutation occurs in a {kw}`do`-block that is part of a {kw}`let`-statement that defines a name using {lit}`:=`, then it is not considered to be part of the block:
+حين يقع تغيير في كتلة {kw}`do` هي جزء من تعليمة {kw}`let` تعرّف اسمًا باستعمال {lit}`:=`، فإنه لا يُعدّ جزءًا من الكتلة:
 ```anchor letBodyNotBlock
 example : Id Unit := do
   let mut x := 0
@@ -705,8 +713,8 @@ example : Id Unit := do
 Variable `x` cannot be mutated. Only variables declared using `let mut` can be mutated.
       If you did not intend to mutate but define `x`, consider using `let x` instead
 ```
-However, a {kw}`do`-block that occurs under a {kw}`let`-statement that defines a name using {lit}`←` is considered part of the surrounding block.
-The following program is accepted:
+لكن كتلة {kw}`do` الواقعة تحت تعليمة {kw}`let` تعرّف اسمًا باستعمال {lit}`←` تُعدّ جزءًا من الكتلة المحيطة.
+فالبرنامج الآتي مقبول:
 
 ```anchor letBodyArrBlock
 example : Id Unit := do
@@ -716,8 +724,8 @@ example : Id Unit := do
   pure other
 ```
 
-Similarly, {kw}`do`-blocks that occur as arguments to functions are independent of their surrounding blocks.
-The following program is not accepted:
+وبالمثل، كتل {kw}`do` الواقعة وسائطَ للدوال مستقلة عن الكتل المحيطة بها.
+فالبرنامج الآتي غير مقبول:
 ```anchor funArgNotBlock
 example : Id Unit := do
   let mut x := 0
@@ -730,8 +738,8 @@ Variable `x` cannot be mutated. Only variables declared using `let mut` can be m
       If you did not intend to mutate but define `x`, consider using `let x` instead
 ```
 
-If the {kw}`do` keyword is completely redundant, then it does not introduce a new block.
-This program is accepted, and is equivalent to the first one in this section:
+وإذا كانت الكلمة المفتاحية {kw}`do` زائدة تمامًا، فإنها لا تُدخل كتلة جديدة.
+فهذا البرنامج مقبول، ومكافئ للبرنامج الأول في هذا القسم:
 
 ```anchor collapsedBlock
 example : Id Unit := do
@@ -739,8 +747,8 @@ example : Id Unit := do
   do x := x + 1
 ```
 
-The contents of branches under a {kw}`do` (such as those introduced by {kw}`match` or {kw}`if`) are considered to be part of the surrounding block, whether or not a redundant {kw}`do` is added.
-The following programs are all accepted:
+وتُعدّ محتويات الفروع الواقعة تحت {kw}`do` (مثل التي تُدخلها {kw}`match` أو {kw}`if`) جزءًا من الكتلة المحيطة، سواء أُضيفت {kw}`do` زائدة أم لا.
+فالبرامج الآتية كلها مقبولة:
 
 ```anchor ifDoSame
 example : Id Unit := do
@@ -773,8 +781,8 @@ example : Id Unit := do
   | false => do
     x := 17
 ```
-Similarly, the {kw}`do` that occurs as part of the {kw}`for` and {kw}`unless` syntax is just part of their syntax, and does not introduce a fresh {kw}`do`-block.
-These programs are also accepted:
+وبالمثل، {kw}`do` التي تقع جزءًا من صياغة {kw}`for` و{kw}`unless` ليست إلا جزءًا من صياغتهما، ولا تُدخل كتلة {kw}`do` جديدة.
+فهذه البرامج مقبولة أيضًا:
 
 ```anchor doForSame
 example : Id Unit := do
@@ -791,21 +799,22 @@ example : Id Unit := do
 ```
 
 
-# Imperative or Functional Programming?
+# برمجة أمرية أم دالية؟
 %%%
 tag := none
 %%%
 
-The imperative features provided by Lean's {kw}`do`-notation allow many programs to very closely resemble their counterparts in languages like Rust, Java, or C#.
-This resemblance is very convenient when translating an imperative algorithm into Lean, and some tasks are just most naturally thought of imperatively.
-The introduction of monads and monad transformers enables imperative programs to be written in purely functional languages, and {kw}`do`-notation as a specialized syntax for monads (potentially locally transformed) allows functional programmers to have the best of both worlds: the strong reasoning principles afforded by immutability and a tight control over available effects through the type system are combined with syntax and libraries that allow programs that use effects to look familiar and be easy to read.
-Monads and monad transformers allow functional versus imperative programming to be a matter of perspective.
+تسمح الميزات الأمرية التي يوفّرها ترميز {kw}`do` في Lean لبرامج كثيرة بأن تشبه كثيرًا نظيراتها في لغات مثل Rust أو Java أو C#‎.
+وهذا الشبه مريح جدًا عند نقل {term "algorithm"}[خوارزمية] أمرية إلى Lean، وبعض المهام يكون التفكير فيها بطريقة أمرية هو الأكثر طبيعية.
+يتيح إدخال المونادات ومحوِّلات المونادات كتابة برامج أمرية في لغات دالية نقية، ويسمح ترميز {kw}`do`، بوصفه صياغة متخصّصة للمونادات (التي قد تُحوَّل محليًا)، للمبرمجين الداليين بالجمع بين مزيّتين: مبادئ الاستدلال القوية التي تتيحها {term "immutability"}[عدم القابلية للتغيير] والتحكّم المحكم في الآثار المتاحة عبر {term "type system"}[نظام الأنواع]، مع صياغة ومكتبات تجعل البرامج التي تستعمل الآثار مألوفة المظهر وسهلة القراءة.
+وتجعل المونادات ومحوِّلات المونادات المفاضلة بين البرمجة الدالية والبرمجة الأمرية مسألة منظور.
 
 
-# Exercises
+# تمارين
 %%%
 tag := "monad-transformer-do-exercises"
+file := "monad-transformer-do-exercises"
 %%%
 
- * Rewrite {lit}`doug` to use {kw}`for` instead of the {anchorName doList (module:=DirTree)}`doList` function.
- * Are there other opportunities to use the features introduced in this section to improve the code? If so, use them!
+ * أعِد كتابة {lit}`doug` بحيث يستعمل {kw}`for` بدلًا من الدالة {anchorName doList (module:=DirTree)}`doList`.
+ * هل هناك فرص أخرى لاستعمال الميزات المقدَّمة في هذا القسم لتحسين الشفرة؟ إن كان الأمر كذلك، فاستعملها!

@@ -10,54 +10,55 @@ open FPLean
 set_option verso.exampleProject "../examples"
 set_option verso.exampleModule "Examples.MonadTransformers"
 
-#doc (Manual) "Summary" =>
+#doc (Manual) "ملخّص" =>
 %%%
 tag := "monad-transformer-summary"
+file := "monad-transformer-summary"
 %%%
 
-# Combining Monads
-%%%
-tag := none
-%%%
-
-When writing a monad from scratch, there are design patterns that tend to describe the ways that each effect is added to the monad.
-Reader effects are added by having the monad's type be a function from the reader's environment, state effects are added by including a function from the initial state to the value paired with the final state, failure or exceptions are added by including a sum type in the return type, and logging or other output is added by including a product type in the return type.
-Existing monads can be made part of the return type as well, allowing their effects to be included in the new monad.
-
-These design patterns are made into a library of reusable software components by defining _monad transformers_, which add an effect to some base monad.
-Monad transformers take the simpler monad types as arguments, returning the enhanced monad types.
-At a minimum, a monad transformer should provide the following instances:
- 1. A {anchorName Summary}`Monad` instance that assumes the inner type is already a monad
- 2. A {anchorName Summary}`MonadLift` instance to translate an action from the inner monad to the transformed monad
-
-Monad transformers may be implemented as polymorphic structures or inductive datatypes, but they are most often implemented as functions from the underlying monad type to the enhanced monad type.
-
-# Type Classes for Effects
+# تركيب {term "monad"}[المونادات]
 %%%
 tag := none
 %%%
 
-A common design pattern is to implement a particular effect by defining a monad that has the effect, a monad transformer that adds it to another monad, and a type class that provides a generic interface to the effect.
-This allows programs to be written that merely specify which effects they need, so the caller can provide any monad that has the right effects.
+عند كتابة {term "monad"}[موناد] من الصفر، هناك أنماط تصميم تصف عادةً الطرق التي يُضاف بها كل {term "effect"}[أثر] إلى الموناد.
+تُضاف آثار القارئ بجعل نوع الموناد دالة من {term "environment"}[بيئة] القارئ، وتُضاف آثار {term "state"}[الحالة] بتضمين دالة من الحالة الابتدائية إلى القيمة مقرونةً بالحالة النهائية، ويُضاف الفشل أو {term "exception"}[الاستثناءات] بتضمين {term "sum type"}[نوع مجموع] في {term "return type"}[نوع الإرجاع]، ويُضاف {term "logging"}[التسجيل] أو غيره من المُخرَجات بتضمين {term "product type"}[نوع جداء] في نوع الإرجاع.
+ويمكن أيضًا جعل مونادات موجودة جزءًا من نوع الإرجاع، مما يسمح بتضمين آثارها في الموناد الجديد.
 
-Sometimes, auxiliary type information (e.g. the state's type in a monad that provides state, or the exception's type in a monad that provides exceptions) is an output parameter, and sometimes it is not.
-The output parameter is most useful for simple programs that use each kind of effect only once, but it risks having the type checker commit to a the wrong type too early when multiple instances of the same effect are used in a given program.
-Thus, both versions are typically provided, with the ordinary-parameter version of the type class having a name that ends in {lit}`-Of`.
+وتُجعل أنماط التصميم هذه {term "library"}[مكتبة] من المكوّنات البرمجية القابلة لإعادة الاستعمال بتعريف _{term "monad transformer"}[محوِّلات المونادات]_، التي تضيف أثرًا إلى موناد أساسي ما.
+تأخذ محوِّلات المونادات أنواع المونادات الأبسط وسائطَ، وتُرجع أنواع المونادات المعزَّزة.
+وينبغي أن يوفّر محوِّل المونادات المثيلين الآتيين على الأقل:
+ 1. مثيل {anchorName Summary}`Monad` يفترض أن النوع الداخلي موناد أصلًا
+ 2. مثيل {anchorName Summary}`MonadLift` لنقل إجراء من الموناد الداخلي إلى الموناد المحوَّل
 
-# Monad Transformers Don't Commute
+ويمكن تنفيذ محوِّلات المونادات {term "structure"}[بنى] متعددة الأشكال أو {term "inductive datatype"}[أنواع بيانات استقرائية]، لكنها تُنفَّذ في أغلب الأحيان دوالَّ من نوع الموناد الأساسي إلى نوع الموناد المعزَّز.
+
+# {term "type class"}[فئات أنواع] للآثار
 %%%
 tag := none
 %%%
 
-It is important to note that changing the order of transformers in a monad can change the meaning of programs that use the monad.
-For instance, re-ordering {anchorName Summary}`StateT` and {anchorTerm Summary}`ExceptT` can result either in programs that lose state modifications when exceptions are thrown or programs that keep changes.
-While most imperative languages provide only the latter, the increased flexibility provided by monad transformers demands thought and attention to choose the correct variety for the task at hand.
+من أنماط التصميم الشائعة تنفيذ أثر معيّن بتعريف موناد له هذا الأثر، ومحوِّل مونادات يضيفه إلى موناد آخر، و{term "type class"}[فئة أنواع] توفّر {term "interface"}[واجهة] عامة لهذا الأثر.
+وهذا يسمح بكتابة برامج تكتفي بتحديد الآثار التي تحتاج إليها، فيستطيع {term "caller"}[المستدعي] توفير أي موناد له الآثار المناسبة.
 
-# {kw}`do`-Notation for Monad Transformers
+وأحيانًا تكون معلومات النوع المساعدة (مثل نوع الحالة في موناد يوفّر الحالة، أو نوع الاستثناء في موناد يوفّر الاستثناءات) {term "output parameter"}[معامل خرج]، وأحيانًا لا تكون كذلك.
+ومعامل الخرج أكثر فائدة للبرامج البسيطة التي تستعمل كل نوع من الآثار مرة واحدة فقط، لكن فيه خطر أن يلتزم {term "type checker"}[فاحص الأنواع] بالنوع الخطأ قبل الأوان حين تُستعمل مثيلات متعددة من الأثر نفسه في برنامج معيّن.
+لذلك، تُوفَّر عادةً النسختان كلتاهما، وينتهي اسم نسخة فئة الأنواع ذات المعامل العادي بـ {lit}`-Of`.
+
+# محوِّلات المونادات لا تتبادل
 %%%
 tag := none
 %%%
 
-Lean's {kw}`do`-blocks support early return, in which the block is terminated with some value, locally mutable variables, {kw}`for`-loops with {kw}`break` and {kw}`continue`, and single-branched {kw}`if`-statements.
-While this may seem to be introducing imperative features that would get in the way of using Lean to write proofs, it is in fact nothing more than a more convenient syntax for certain common uses of monad transformers.
-Behind the scenes, whatever monad the {kw}`do`-block is written in is transformed by appropriate uses of {anchorName Summary}`ExceptT` and {anchorName Summary}`StateT` to support these additional effects.
+من المهم ملاحظة أن تغيير ترتيب المحوِّلات في موناد قد يغيّر معنى البرامج التي تستعمل هذا الموناد.
+فمثلًا، قد يؤدّي تغيير ترتيب {anchorName Summary}`StateT` و{anchorTerm Summary}`ExceptT` إما إلى برامج تفقد تعديلات الحالة عند رمي الاستثناءات، وإما إلى برامج تحتفظ بالتغييرات.
+ومع أن معظم {term "imperative language"}[اللغات الأمرية] لا توفّر إلا النوع الثاني، فإن المرونة الأكبر التي توفّرها محوِّلات المونادات تتطلّب التفكير والانتباه لاختيار النوع الصحيح للمهمّة المطروحة.
+
+# {term "do notation"}[ترميز] {kw}`do` لمحوِّلات المونادات
+%%%
+tag := none
+%%%
+
+تدعم {term "do block"}[كتل] {kw}`do` في Lean {term "early return"}[الإرجاع المبكر]، الذي تنتهي فيه الكتلة بقيمة ما، و{term "mutable variable"}[المتغيّرات المحلية القابلة للتغيير]، وحلقات {kw}`for` مع {kw}`break` و{kw}`continue`، وتعليمات {kw}`if` ذات الفرع الواحد.
+ومع أن هذا قد يبدو إدخالًا لميزات أمرية تعيق استعمال Lean لكتابة {term "proof"}[البراهين]، فإنه في الواقع ليس أكثر من {term "syntax"}[صياغة] أيسر لاستعمالات شائعة معيّنة لمحوِّلات المونادات.
+وخلف الكواليس، يُحوَّل الموناد الذي كُتبت فيه كتلة {kw}`do` أيًا كان باستعمالات مناسبة لـ {anchorName Summary}`ExceptT` و{anchorName Summary}`StateT` لدعم هذه الآثار الإضافية.
