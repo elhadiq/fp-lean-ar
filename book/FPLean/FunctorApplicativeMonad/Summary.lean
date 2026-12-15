@@ -10,73 +10,74 @@ open FPLean
 set_option verso.exampleProject "../examples"
 set_option verso.exampleModule "Examples.FunctorApplicativeMonad.ActualDefs"
 
-#doc (Manual) "Summary" =>
+#doc (Manual) "ملخّص" =>
 %%%
 tag := "structure-applicative-monad-summary"
+file := "structure-applicative-monad-summary"
 %%%
 
-# Type Classes and Structures
-%%%
-tag := none
-%%%
-
-Behind the scenes, type classes are represented by structures.
-Defining a class defines a structure, and additionally creates an empty table of instances.
-Defining an instance creates a value that either has the structure as its type or is a function that can return the structure, and additionally adds an entry to the table.
-Instance search consists of constructing an instance by consulting the instance tables.
-Both structures and classes may provide default values for fields (which are default implementations of methods).
-
-# Structures and Inheritance
+# {term "type class"}[فئات الأنواع] و{term "structure"}[البنى]
 %%%
 tag := none
 %%%
 
-Structures may inherit from other structures.
-Behind the scenes, a structure that inherits from another structure contains an instance of the original structure as a field.
-In other words, inheritance is implemented with composition.
-When multiple inheritance is used, only the unique fields from the additional parent structures are used to avoid a diamond problem, and the functions that would normally extract the parent value are instead organized to construct one.
-Record dot notation takes structure inheritance into account.
+خلف الكواليس، تُمثَّل {term "type class"}[فئات الأنواع] {term "structure"}[ببنى].
+فتعريف فئة يعرّف بنية، ويُنشئ إضافةً إلى ذلك جدولًا فارغًا من {term "instance"}[المثيلات].
+وتعريف مثيل يُنشئ قيمة نوعها البنية أو دالةً يمكنها إرجاع البنية، ويضيف إضافةً إلى ذلك مُدخَلًا إلى الجدول.
+ويتمثّل {term "instance search"}[البحث عن المثيلات] في بناء مثيل بالرجوع إلى جداول المثيلات.
+ويمكن للبنى والفئات على السواء توفير {term "default value"}[قيم افتراضية] {term "field"}[للحقول] (وهي التنفيذات الافتراضية {term "method"}[للطرائق]).
 
-Because type classes are just structures with some additional automation applied, all of these features are available in type classes.
-Together with default methods, this can be used to create a fine-grained hierarchy of interfaces that nonetheless does not impose a large burden on clients, because the small classes that the large classes inherit from can be automatically implemented.
-
-# Applicative Functors
+# {term "structure"}[البنى] و{term "inheritance"}[الوراثة]
 %%%
 tag := none
 %%%
 
-An applicative functor is a functor with two additional operations:
- * {anchorName Applicative}`pure`, which is the same operator as that for {anchorName Monad}`Monad`
- * {anchorName Seq}`seq`, which allows a function to be applied in the context of the functor.
+يمكن للبنى أن ترث من بنى أخرى.
+وخلف الكواليس، البنية التي ترث من بنية أخرى تحتوي على مثيل من البنية الأصلية حقلًا فيها.
+وبعبارة أخرى، تُنفَّذ {term "inheritance"}[الوراثة] بالتركيب.
+وعند استعمال {term "multiple inheritance"}[الوراثة المتعددة]، لا تُستعمل إلا الحقول الفريدة من البنى الأب الإضافية لتجنّب {term "diamond problem"}[مشكلة الماسة]، أما الدوال التي كانت ستستخرج قيمة الأب عادةً فتُنظَّم بحيث تبني هذه القيمة.
+ويأخذ {term "dot notation"}[ترميز النقطة] للسجلات وراثة البنى في الحسبان.
 
-While monads can represent arbitrary programs with control flow, applicative functors can only run function arguments from left to right.
-Because they are less powerful, they provide less control to programs written against the interface, while the implementor of the method has a greater degree of freedom.
-Some useful types can implement {anchorName Applicative}`Applicative` but not {anchorName Monad}`Monad`.
+ولأن فئات الأنواع ليست إلا بنى طُبِّق عليها بعض {term "automation"}[الأتمتة] الإضافية، فإن كل هذه الميزات متاحة في فئات الأنواع.
+ويمكن استعمال ذلك، مع الطرائق الافتراضية، لإنشاء {term "hierarchy"}[هرمية] دقيقة التقسيم من {term "interface"}[الواجهات] لا تفرض مع ذلك عبئًا كبيرًا على مستعمليها، لأن الفئات الصغيرة التي ترث منها الفئات الكبيرة يمكن تنفيذها تلقائيًا.
 
-In fact, the type classes {anchorName HonestFunctor}`Functor`, {anchorName Applicative}`Applicative`, and {anchorName Monad}`Monad` form a hierarchy of power.
-Moving up the hierarchy, from {anchorName HonestFunctor}`Functor` towards {anchorName Monad}`Monad`, allows more powerful programs to be written, but fewer types implement the more powerful classes.
-Polymorphic programs should be written to use as weak of an abstraction as possible, while datatypes should be given instances that are as powerful as possible.
-This maximizes code re-use.
-The more powerful type classes extend the less powerful ones, which means that an implementation of {anchorName Monad}`Monad` provides implementations of {anchorName HonestFunctor}`Functor` and {anchorName Applicative}`Applicative` for free.
-
-Each class has a set of methods to be implemented and a corresponding contract that specifies additional rules for the methods.
-Programs that are written against these interfaces expect that the additional rules are followed, and may be buggy if they are not.
-The default implementations of {anchorName HonestFunctor}`Functor`'s methods in terms of {anchorName Applicative}`Applicative`'s, and of {anchorName Applicative}`Applicative`'s in terms of {anchorName Monad}`Monad`'s, will obey these rules.
-
-# Universes
+# {term "applicative functor"}[الداليات التطبيقية]
 %%%
 tag := none
 %%%
 
-To allow Lean to be used as both a programming language and a theorem prover, some restrictions on the language are necessary.
-This includes restrictions on recursive functions that ensure that they all either terminate or are marked as {kw}`partial` and written to return types that are not uninhabited.
-Additionally, it must be impossible to represent certain kinds of logical paradoxes as types.
+{term "applicative functor"}[الدالي التطبيقي] {term "functor"}[دالي] له عمليتان إضافيتان:
+ * {anchorName Applicative}`pure`، وهو المؤثِّر نفسه الخاص بـ {anchorName Monad}`Monad`
+ * {anchorName Seq}`seq`، التي تسمح بتطبيق دالة في سياق الدالي.
 
-One of the restrictions that rules out certain paradoxes is that every type is assigned to a _universe_.
-Universes are types such as {anchorTerm extras}`Prop`, {anchorTerm extras}`Type`, {anchorTerm extras}`Type 1`, {anchorTerm extras}`Type 2`, and so forth.
-These types describe other types—just as {anchorTerm extras}`0` and {anchorTerm extras}`17` are described by {anchorName extras}`Nat`, {anchorName extras}`Nat` is itself described by {anchorTerm extras}`Type`, and {anchorTerm extras}`Type` is described by {anchorTerm extras}`Type 1`.
-The type of functions that take a type as an argument must be a larger universe than the argument's universe.
+بينما تستطيع {term "monad"}[المونادات] تمثيل برامج اعتباطية لها {term "control flow"}[مجرى تحكّم]، لا تستطيع الداليات التطبيقية إلا تشغيل وسائط الدوال من اليسار إلى اليمين.
+ولأنها أقل قوة، فإنها توفّر تحكّمًا أقل للبرامج المكتوبة اعتمادًا على الواجهة، بينما يتمتّع منفّذ الطريقة بقدر أكبر من الحرية.
+وبعض الأنواع المفيدة يمكنها تنفيذ {anchorName Applicative}`Applicative` دون {anchorName Monad}`Monad`.
 
-Because each declared datatype has a universe, writing code that uses types like data would quickly become annoying, requiring each polymorphic type to be copy-pasted to take arguments from {anchorTerm extras}`Type 1`.
-A feature called _universe polymorphism_ allows Lean programs and datatypes to take universe levels as arguments, just as ordinary polymorphism allows programs to take types as arguments.
-Generally speaking, Lean libraries should use universe polymorphism when implementing libraries of polymorphic operations.
+في الواقع، تشكّل فئات الأنواع {anchorName HonestFunctor}`Functor` و{anchorName Applicative}`Applicative` و{anchorName Monad}`Monad` هرمية من القوة.
+فالصعود في الهرمية، من {anchorName HonestFunctor}`Functor` نحو {anchorName Monad}`Monad`، يسمح بكتابة برامج أقوى، لكن عدد الأنواع التي تنفّذ الفئات الأقوى أقل.
+وينبغي كتابة البرامج متعددة الأشكال بحيث تستعمل أضعف {term "abstraction"}[تجريد] ممكن، بينما ينبغي إعطاء {term "datatype"}[أنواع البيانات] أقوى مثيلات ممكنة.
+وهذا يزيد إعادة استعمال الشفرة إلى أقصى حدّ.
+وتوسّع فئات الأنواع الأقوى الفئات الأقل قوة، مما يعني أن تنفيذ {anchorName Monad}`Monad` يوفّر تنفيذَي {anchorName HonestFunctor}`Functor` و{anchorName Applicative}`Applicative` مجانًا.
+
+لكل فئة مجموعة من الطرائق المطلوب تنفيذها، وعقد مقابل يحدّد قواعد إضافية لهذه الطرائق.
+والبرامج المكتوبة اعتمادًا على هذه الواجهات تتوقّع اتّباع القواعد الإضافية، وقد تقع فيها {term "bug"}[أخطاء برمجية] إن لم تُتَّبع.
+والتنفيذات الافتراضية لطرائق {anchorName HonestFunctor}`Functor` بدلالة طرائق {anchorName Applicative}`Applicative`، ولطرائق {anchorName Applicative}`Applicative` بدلالة طرائق {anchorName Monad}`Monad`، تلتزم بهذه القواعد.
+
+# {term "universe"}[الأكوان]
+%%%
+tag := none
+%%%
+
+كي يمكن استعمال Lean {term "programming language"}[لغةَ برمجة] و{term "theorem prover"}[مُثبِتًا للمبرهنات] معًا، تلزم بعض القيود على اللغة.
+ويشمل ذلك قيودًا على {term "recursive function"}[الدوال العودية] تضمن أنها كلها إما تنتهي، وإما موسومة بـ {kw}`partial` ومكتوبة بحيث تُرجع أنواعًا غير خالية من القيم.
+وإضافة إلى ذلك، يجب أن يستحيل تمثيل أنواع معيّنة من {term "paradox"}[المفارقات] المنطقية على صورة أنواع.
+
+ومن القيود التي تستبعد مفارقات معيّنة أن كل نوع يُسنَد إلى _{term "universe"}[كون]_.
+والأكوان أنواع مثل {anchorTerm extras}`Prop` و{anchorTerm extras}`Type` و{anchorTerm extras}`Type 1` و{anchorTerm extras}`Type 2` وهكذا.
+وهذه الأنواع تصف أنواعًا أخرى؛ فكما أن {anchorTerm extras}`0` و{anchorTerm extras}`17` يصفهما {anchorName extras}`Nat`، فإن {anchorName extras}`Nat` نفسه يصفه {anchorTerm extras}`Type`، و{anchorTerm extras}`Type` يصفه {anchorTerm extras}`Type 1`.
+ونوع الدوال التي تأخذ نوعًا وسيطًا يجب أن يكون في كون أكبر من كون الوسيط.
+
+ولأن لكل نوع بيانات مصرَّح به كونًا، فإن كتابة شفرة تستعمل الأنواع كالبيانات ستصبح مزعجة بسرعة، إذ تتطلّب نسخ كل {term "polymorphic type"}[نوع متعدد الأشكال] ولصقه ليأخذ وسائط من {anchorTerm extras}`Type 1`.
+وتسمح ميزة تُسمّى _{term "universe polymorphism"}[تعددية الأكوان]_ لبرامج Lean وأنواع بياناته بأن تأخذ {term "universe level"}[مستويات الكون] وسائط، كما يسمح {term "polymorphism"}[تعدد الأشكال] العادي للبرامج بأن تأخذ الأنواع وسائط.
+وعمومًا، ينبغي أن تستعمل مكتبات Lean تعددية الأكوان عند تنفيذ مكتبات من العمليات متعددة الأشكال.

@@ -10,28 +10,29 @@ open FPLean
 set_option verso.exampleProject "../examples"
 set_option verso.exampleModule "Examples.FunctorApplicativeMonad"
 
-#doc (Manual) "The Applicative Contract" =>
+#doc (Manual) "عقد {term \"applicative functor\"}[الدالي التطبيقي]" =>
 %%%
 tag := "applicative-laws"
+file := "applicative-laws"
 %%%
 
-Just like {anchorName ApplicativeLaws}`Functor`, {anchorName ApplicativeLaws}`Monad`, and types that implement {anchorName SizedCreature}`BEq` and {anchorName MonstrousAssistantMore}`Hashable`, {anchorName ApplicativeLaws}`Applicative` has a set of rules that all instances should adhere to.
+تمامًا مثل {anchorName ApplicativeLaws}`Functor` و{anchorName ApplicativeLaws}`Monad` والأنواع التي تنفّذ {anchorName SizedCreature}`BEq` و{anchorName MonstrousAssistantMore}`Hashable`، لـ {anchorName ApplicativeLaws}`Applicative` مجموعة من القواعد التي ينبغي أن تلتزم بها كل {term "instance"}[المثيلات].
 
-There are four rules that an applicative functor should follow:
-1. It should respect identity, so {anchorTerm ApplicativeLaws}`pure id <*> v = v`
-2. It should respect function composition, so {anchorTerm ApplicativeLaws}`pure (· ∘ ·) <*> u <*> v <*> w = u <*> (v <*> w)`
-3. Sequencing pure operations should be a no-op, so {anchorTerm ApplicativeLaws}`pure f <*> pure x`{lit}` = `{anchorTerm ApplicativeLaws}`pure (f x)`
-4. The ordering of pure operations doesn't matter, so {anchorTerm ApplicativeLaws}`u <*> pure x = pure (fun f => f x) <*> u`
+هناك أربع قواعد ينبغي أن يتّبعها الدالي التطبيقي:
+1. أن يحترم المطابقة، أي {anchorTerm ApplicativeLaws}`pure id <*> v = v`
+2. أن يحترم {term "function composition"}[تركيب الدوال]، أي {anchorTerm ApplicativeLaws}`pure (· ∘ ·) <*> u <*> v <*> w = u <*> (v <*> w)`
+3. أن يكون تسلسل العمليات النقية عملية بلا أثر، أي {anchorTerm ApplicativeLaws}`pure f <*> pure x`{lit}` = `{anchorTerm ApplicativeLaws}`pure (f x)`
+4. ألا يهمّ ترتيب العمليات النقية، أي {anchorTerm ApplicativeLaws}`u <*> pure x = pure (fun f => f x) <*> u`
 
-To check these for the {anchorTerm ApplicativeOption}`Applicative Option` instance, start by expanding {anchorName ApplicativeLaws}`pure` into {anchorName ApplicativeOption}`some`.
+للتحقّق من هذه القواعد من أجل المثيل {anchorTerm ApplicativeOption}`Applicative Option`، ابدأ بتوسيع {anchorName ApplicativeLaws}`pure` إلى {anchorName ApplicativeOption}`some`.
 
-The first rule states that {anchorTerm ApplicativeOptionLaws1}`some id <*> v = v`.
-The definition of {anchorName fakeSeq}`seq` for {anchorName ApplicativeOption}`Option` states that this is the same as {anchorTerm ApplicativeOptionLaws1}`id <$> v = v`, which is one of the {anchorName ApplicativeLaws}`Functor` rules that have already been checked.
+تنصّ القاعدة الأولى على أن {anchorTerm ApplicativeOptionLaws1}`some id <*> v = v`.
+وينصّ تعريف {anchorName fakeSeq}`seq` من أجل {anchorName ApplicativeOption}`Option` على أن هذا مثل {anchorTerm ApplicativeOptionLaws1}`id <$> v = v`، وهو إحدى قواعد {anchorName ApplicativeLaws}`Functor` التي سبق التحقّق منها.
 
-The second rule states that {anchorTerm ApplicativeOptionLaws2}`some (· ∘ ·) <*> u <*> v <*> w = u <*> (v <*> w)`.
-If any of {anchorName ApplicativeOptionLaws2}`u`, {anchorName ApplicativeOptionLaws2}`v`, or {anchorName ApplicativeOptionLaws2}`w` is {anchorName ApplicativeOption}`none`, then both sides are {anchorName ApplicativeOption}`none`, so the property holds.
-Assuming that {anchorName ApplicativeOptionLaws2}`u` is {anchorTerm OptionHomomorphism1}`some f`, that {anchorName ApplicativeOptionLaws2}`v` is {anchorTerm OptionHomomorphism1}`some g`, and that {anchorName ApplicativeOptionLaws2}`w` is {anchorTerm OptionHomomorphism1}`some x`, then this is equivalent to saying that {anchorTerm OptionHomomorphism}`some (· ∘ ·) <*> some f <*> some g <*> some x = some f <*> (some g <*> some x)`.
-Evaluating the two sides yields the same result:
+وتنصّ القاعدة الثانية على أن {anchorTerm ApplicativeOptionLaws2}`some (· ∘ ·) <*> u <*> v <*> w = u <*> (v <*> w)`.
+إذا كان أيٌّ من {anchorName ApplicativeOptionLaws2}`u` أو {anchorName ApplicativeOptionLaws2}`v` أو {anchorName ApplicativeOptionLaws2}`w` هو {anchorName ApplicativeOption}`none`، فكلا الطرفين {anchorName ApplicativeOption}`none`، فالخاصية محقَّقة.
+وبافتراض أن {anchorName ApplicativeOptionLaws2}`u` هو {anchorTerm OptionHomomorphism1}`some f`، وأن {anchorName ApplicativeOptionLaws2}`v` هو {anchorTerm OptionHomomorphism1}`some g`، وأن {anchorName ApplicativeOptionLaws2}`w` هو {anchorTerm OptionHomomorphism1}`some x`، فإن هذا يكافئ القول إن {anchorTerm OptionHomomorphism}`some (· ∘ ·) <*> some f <*> some g <*> some x = some f <*> (some g <*> some x)`.
+وتقييم الطرفين ينتج النتيجة نفسها:
 ```anchorEvalSteps OptionHomomorphism1
 some (· ∘ ·) <*> some f <*> some g <*> some x
 ===>
@@ -51,7 +52,7 @@ some f <*> (some (g x))
 some (f (g x))
 ```
 
-The third rule follows directly from the definition of {anchorName fakeSeq}`seq`:
+وتنتج القاعدة الثالثة مباشرةً من تعريف {anchorName fakeSeq}`seq`:
 ```anchorEvalSteps OptionPureSeq
 some f <*> some x
 ===>
@@ -60,30 +61,31 @@ f <$> some x
 some (f x)
 ```
 
-In the fourth case, assume that {anchorName ApplicativeLaws}`u` is {anchorTerm OptionPureSeq}`some f`, because if it's {anchorName AlternativeOption}`none`, both sides of the equation are {anchorName AlternativeOption}`none`.
-{anchorTerm OptionPureSeq}`some f <*> some x` evaluates directly to {anchorTerm OptionPureSeq}`some (f x)`, as does {anchorTerm OptionPureSeq2}`some (fun g => g x) <*> some f`.
+وفي الحالة الرابعة، افترض أن {anchorName ApplicativeLaws}`u` هو {anchorTerm OptionPureSeq}`some f`، لأنه إذا كان {anchorName AlternativeOption}`none`، فكلا طرفَي المساواة {anchorName AlternativeOption}`none`.
+يُقيَّم {anchorTerm OptionPureSeq}`some f <*> some x` مباشرةً إلى {anchorTerm OptionPureSeq}`some (f x)`، وكذلك {anchorTerm OptionPureSeq2}`some (fun g => g x) <*> some f`.
 
 
-# All Applicatives are Functors
+# كل الداليات التطبيقية {term "functor"}[داليات]
 %%%
 tag := "applicatives-are-functors"
+file := "applicatives-are-functors"
 %%%
 
-The two operators for {anchorName ApplicativeMap}`Applicative` are enough to define {anchorName ApplicativeMap}`map`:
+مؤثِّرا {anchorName ApplicativeMap}`Applicative` كافيان لتعريف {anchorName ApplicativeMap}`map`:
 
 ```anchor ApplicativeMap
 def map [Applicative f] (g : α → β) (x : f α) : f β :=
   pure g <*> x
 ```
 
-This can only be used to implement {anchorName ApplicativeLaws}`Functor` if the contract for {anchorName ApplicativeLaws}`Applicative` guarantees the contract for {anchorName ApplicativeLaws}`Functor`, however.
-The first rule of {anchorName ApplicativeLaws}`Functor` is that {anchorTerm AppToFunTerms}`id <$> x = x`, which follows directly from the first rule for {anchorName ApplicativeLaws}`Applicative`.
-The second rule of {anchorName ApplicativeLaws}`Functor` is that {anchorTerm AppToFunTerms}`map (f ∘ g) x = map f (map g x)`.
-Unfolding the definition of {anchorName AppToFunTerms}`map` here results in {anchorTerm AppToFunTerms}`pure (f ∘ g) <*> x = pure f <*> (pure g <*> x)`.
-Using the rule that sequencing pure operations is a no-op, the left side can be rewritten to {anchorTerm AppToFunTerms}`pure (· ∘ ·) <*> pure f <*> pure g <*> x`.
-This is an instance of the rule that states that applicative functors respect function composition.
+لكن لا يمكن استعمال هذا لتنفيذ {anchorName ApplicativeLaws}`Functor` إلا إذا كان عقد {anchorName ApplicativeLaws}`Applicative` يضمن عقد {anchorName ApplicativeLaws}`Functor`.
+القاعدة الأولى لـ {anchorName ApplicativeLaws}`Functor` هي أن {anchorTerm AppToFunTerms}`id <$> x = x`، وهي تنتج مباشرةً من القاعدة الأولى لـ {anchorName ApplicativeLaws}`Applicative`.
+والقاعدة الثانية لـ {anchorName ApplicativeLaws}`Functor` هي أن {anchorTerm AppToFunTerms}`map (f ∘ g) x = map f (map g x)`.
+و{term "unfolding"}[بسط] تعريف {anchorName AppToFunTerms}`map` هنا ينتج {anchorTerm AppToFunTerms}`pure (f ∘ g) <*> x = pure f <*> (pure g <*> x)`.
+وباستعمال القاعدة القائلة إن تسلسل العمليات النقية عملية بلا أثر، يمكن {term "rewriting"}[إعادة كتابة] الطرف الأيسر إلى {anchorTerm AppToFunTerms}`pure (· ∘ ·) <*> pure f <*> pure g <*> x`.
+وهذه حالة خاصة من القاعدة التي تنصّ على أن الداليات التطبيقية تحترم تركيب الدوال.
 
-This justifies a definition of {anchorName ApplicativeMap}`Applicative` that extends {anchorName ApplicativeLaws}`Functor`, with a default definition of {anchorTerm ApplicativeExtendsFunctorOne}`map` given in terms of {anchorName ApplicativeExtendsFunctorOne}`pure` and {anchorName ApplicativeExtendsFunctorOne}`seq`:
+وهذا يسوّغ تعريفًا لـ {anchorName ApplicativeMap}`Applicative` يوسّع {anchorName ApplicativeLaws}`Functor`، مع تعريف افتراضي لـ {anchorTerm ApplicativeExtendsFunctorOne}`map` بدلالة {anchorName ApplicativeExtendsFunctorOne}`pure` و{anchorName ApplicativeExtendsFunctorOne}`seq`:
 
 ```anchor ApplicativeExtendsFunctorOne
 class Applicative (f : Type → Type) extends Functor f where
@@ -92,13 +94,14 @@ class Applicative (f : Type → Type) extends Functor f where
   map g x := seq (pure g) (fun () => x)
 ```
 
-# All Monads are Applicative Functors
+# كل {term "monad"}[المونادات] {term "applicative functor"}[داليات تطبيقية]
 %%%
 tag :="monads-are-applicative"
+file := "monads-are-applicative"
 %%%
 
-An instance of {anchorName MonadExtends}`Monad` already requires an implementation of {anchorName MonadSeq}`pure`.
-Together with {anchorName MonadExtends}`bind`, this is enough to define {anchorName MonadSeq}`seq`:
+يتطلّب مثيل {anchorName MonadExtends}`Monad` أصلًا تنفيذًا لـ {anchorName MonadSeq}`pure`.
+ومع {anchorName MonadExtends}`bind`، يكفي هذا لتعريف {anchorName MonadSeq}`seq`:
 
 ```anchor MonadSeq
 def seq [Monad m] (f : m (α → β)) (x : Unit → m α) : m β := do
@@ -106,13 +109,13 @@ def seq [Monad m] (f : m (α → β)) (x : Unit → m α) : m β := do
   let y ← x ()
   pure (g y)
 ```
-Once again, checking that the {anchorName MonadSeq}`Monad` contract implies the {anchorName MonadExtends}`Applicative` contract will allow this to be used as a default definition for {anchorTerm MonadExtends}`seq` if {anchorName MonadSeq}`Monad` extends {anchorName MonadExtends}`Applicative`.
+مرة أخرى، التحقّق من أن عقد {anchorName MonadSeq}`Monad` يستلزم عقد {anchorName MonadExtends}`Applicative` سيسمح باستعمال هذا تعريفًا افتراضيًا لـ {anchorTerm MonadExtends}`seq` إذا كان {anchorName MonadSeq}`Monad` يوسّع {anchorName MonadExtends}`Applicative`.
 
-The rest of this section consists of an argument that this implementation of {anchorTerm MonadExtends}`seq` based on {anchorName MonadExtends}`bind` in fact satisfies the {anchorName MonadExtends}`Applicative` contract.
-One of the beautiful things about functional programming is that this kind of argument can be worked out on a piece of paper with a pencil, using the kinds of evaluation rules from {ref "evaluating"}[the initial section on evaluating expressions].
-Thinking about the meanings of the operations while reading these arguments can sometimes help with understanding.
+يتألّف باقي هذا القسم من حجّة على أن هذا التنفيذ لـ {anchorTerm MonadExtends}`seq` المبني على {anchorName MonadExtends}`bind` يحقّق فعلًا عقد {anchorName MonadExtends}`Applicative`.
+ومن محاسن {term "functional programming"}[البرمجة الدالية] أن هذا النوع من الحجج يمكن إنجازه على ورقة بقلم رصاص، باستعمال قواعد التقييم الواردة في {ref "evaluating"}[القسم الأول عن تقييم التعابير].
+وقد يساعد على الفهم أحيانًا التفكير في معاني العمليات في أثناء قراءة هذه الحجج.
 
-Replacing {kw}`do`-notation with explicit uses of {lit}`>>=` makes it easier to apply the {anchorName MonadSeqDesugar}`Monad` rules:
+واستبدال استعمالات صريحة لـ {lit}`>>=` {term "do notation"}[بترميز] {kw}`do` يسهّل تطبيق قواعد {anchorName MonadSeqDesugar}`Monad`:
 
 ```anchor MonadSeqDesugar
 def seq [Monad m] (f : m (α → β)) (x : Unit → m α) : m β :=
@@ -122,14 +125,14 @@ def seq [Monad m] (f : m (α → β)) (x : Unit → m α) : m β :=
 ```
 
 
-To check that this definition respects identity, check that {anchorTerm mSeqRespIdInit}`seq (pure id) (fun () => v) = v`.
-The left hand side is equivalent to {anchorTerm mSeqRespIdInit}`pure id >>= fun g => (fun () => v) () >>= fun y => pure (g y)`.
-The unit function in the middle can be eliminated immediately, yielding {anchorTerm mSeqRespIdInit}`pure id >>= fun g => v >>= fun y => pure (g y)`.
-Using the fact that {anchorName mSeqRespIdInit}`pure` is a left identity of {anchorTerm mSeqRespIdInit}`>>=`, this is the same as {anchorTerm mSeqRespIdInit}`v >>= fun y => pure (id y)`, which is {anchorTerm mSeqRespIdInit}`v >>= fun y => pure y`.
-Because {anchorTerm mSeqRespIdInit}`fun x => f x` is the same as {anchorName mSeqRespIdInit}`f`, this is the same as {anchorTerm mSeqRespIdInit}`v >>= pure`, and the fact that {anchorName mSeqRespIdInit}`pure` is a right identity of {anchorTerm mSeqRespIdInit}`>>=` can be used to get {anchorName mSeqRespIdInit}`v`.
+للتحقّق من أن هذا التعريف يحترم المطابقة، تحقّق من أن {anchorTerm mSeqRespIdInit}`seq (pure id) (fun () => v) = v`.
+الطرف الأيسر يكافئ {anchorTerm mSeqRespIdInit}`pure id >>= fun g => (fun () => v) () >>= fun y => pure (g y)`.
+ويمكن حذف دالة الوحدة (unit) التي في الوسط على الفور، فينتج {anchorTerm mSeqRespIdInit}`pure id >>= fun g => v >>= fun y => pure (g y)`.
+وباستعمال كون {anchorName mSeqRespIdInit}`pure` {term "identity element"}[عنصرًا محايدًا] من اليسار لـ {anchorTerm mSeqRespIdInit}`>>=`، فإن هذا مثل {anchorTerm mSeqRespIdInit}`v >>= fun y => pure (id y)`، وهو {anchorTerm mSeqRespIdInit}`v >>= fun y => pure y`.
+ولأن {anchorTerm mSeqRespIdInit}`fun x => f x` مثل {anchorName mSeqRespIdInit}`f`، فإن هذا مثل {anchorTerm mSeqRespIdInit}`v >>= pure`، ويمكن استعمال كون {anchorName mSeqRespIdInit}`pure` عنصرًا محايدًا من اليمين لـ {anchorTerm mSeqRespIdInit}`>>=` للحصول على {anchorName mSeqRespIdInit}`v`.
 
-This kind of informal reasoning can be made easier to read with a bit of reformatting.
-In the following chart, read “{lit}`EXPR1 ={ REASON }= EXPR2`” as “{lit}`EXPR1` is the same as {lit}`EXPR2` because {lit}`REASON`”:
+يمكن جعل هذا النوع من الاستدلال غير الصوري أسهل قراءةً بقليل من إعادة التنسيق.
+في المخطّط الآتي، اقرأ «{lit}`EXPR1 ={ REASON }= EXPR2`» على أنها «{lit}`EXPR1` مثل {lit}`EXPR2` لأن {lit}`REASON`»:
 
 ```anchorEqSteps mSeqRespId
 pure id >>= fun g => v >>= fun y => pure (g y)
@@ -158,9 +161,9 @@ v
 
 
 
-To check that it respects function composition, check that {anchorTerm ApplicativeLaws}`pure (· ∘ ·) <*> u <*> v <*> w = u <*> (v <*> w)`.
-The first step is to replace {lit}`<*>` with this definition of {anchorName MonadSeqDesugar}`seq`.
-After that, a (somewhat long) series of steps that use the identity and associativity rules from the {anchorName ApplicativeLaws}`Monad` contract is enough to get from one to the other:
+للتحقّق من أنه يحترم تركيب الدوال، تحقّق من أن {anchorTerm ApplicativeLaws}`pure (· ∘ ·) <*> u <*> v <*> w = u <*> (v <*> w)`.
+الخطوة الأولى هي استبدال هذا التعريف لـ {anchorName MonadSeqDesugar}`seq` بـ {lit}`<*>`.
+وبعد ذلك، تكفي سلسلة (طويلة بعض الشيء) من الخطوات التي تستعمل قاعدتَي العنصر المحايد و{term "associative property"}[التجميعية] من عقد {anchorName ApplicativeLaws}`Monad` للانتقال من أحدهما إلى الآخر:
 ```anchorEqSteps mSeqRespComp
 seq (seq (seq (pure (· ∘ ·)) (fun _ => u))
       (fun _ => v))
@@ -279,7 +282,7 @@ seq u (fun () => seq v (fun () => w))
 ```
 
 
-To check that sequencing pure operations is a no-op:
+للتحقّق من أن تسلسل العمليات النقية عملية بلا أثر:
 ```anchorEqSteps mSeqPureNoOp
 seq (pure f) (fun () => pure x)
 ={
@@ -302,7 +305,7 @@ pure (f x)
 ```
 
 
-And finally, to check that the ordering of pure operations doesn't matter:
+وأخيرًا، للتحقّق من أن ترتيب العمليات النقية لا يهمّ:
 ```anchorEqSteps mSeqPureNoOrder
 seq u (fun () => pure x)
 ={
@@ -336,7 +339,7 @@ seq (pure (fun f => f x)) (fun () => u)
 ```
 
 
-This justifies a definition of {anchorName ApplicativeLaws}`Monad` that extends {anchorName ApplicativeLaws}`Applicative`, with a default definition of {anchorTerm MonadExtends}`seq`:
+وهذا يسوّغ تعريفًا لـ {anchorName ApplicativeLaws}`Monad` يوسّع {anchorName ApplicativeLaws}`Applicative`، مع تعريف افتراضي لـ {anchorTerm MonadExtends}`seq`:
 
 ```anchor MonadExtends
 class Monad (m : Type → Type) extends Applicative m where
@@ -346,23 +349,24 @@ class Monad (m : Type → Type) extends Applicative m where
     bind (x ()) fun y =>
     pure (g y)
 ```
-{anchorName MonadExtends}`Applicative`'s own default definition of {anchorTerm ApplicativeExtendsFunctorOne}`map` means that every {anchorName MonadExtends}`Monad` instance automatically generates {anchorName MonadExtends}`Applicative` and {anchorName ApplicativeExtendsFunctorOne}`Functor` instances as well.
+والتعريف الافتراضي الخاص بـ {anchorName MonadExtends}`Applicative` نفسه لـ {anchorTerm ApplicativeExtendsFunctorOne}`map` يعني أن كل مثيل {anchorName MonadExtends}`Monad` يولّد تلقائيًا مثيلَي {anchorName MonadExtends}`Applicative` و{anchorName ApplicativeExtendsFunctorOne}`Functor` أيضًا.
 
-# Additional Stipulations
+# اشتراطات إضافية
 %%%
 tag := "additional-stipulations"
+file := "additional-stipulations"
 %%%
 
-In addition to adhering to the individual contracts associated with each type class, combined implementations {anchorName ApplicativeLaws}`Functor`, {anchorName ApplicativeLaws}`Applicative` and {anchorName ApplicativeLaws}`Monad` should work equivalently to these default implementations.
-In other words, a type that provides both {anchorName ApplicativeLaws}`Applicative` and {anchorName ApplicativeLaws}`Monad` instances should not have an implementation of {anchorTerm MonadExtends}`seq` that works differently from the version that the {anchorName MonadSeq}`Monad` instance generates as a default implementation.
-This is important because polymorphic functions may be refactored to replace a use of {lit}`>>=` with an equivalent use of {lit}`<*>`, or a use of {lit}`<*>` with an equivalent use of {lit}`>>=`.
-This refactoring should not change the meaning of programs that use this code.
+إضافة إلى الالتزام بالعقود الفردية المرتبطة بكل {term "type class"}[فئة أنواع]، ينبغي أن تعمل التنفيذات المجتمعة لـ {anchorName ApplicativeLaws}`Functor` و{anchorName ApplicativeLaws}`Applicative` و{anchorName ApplicativeLaws}`Monad` على نحو مكافئ لهذه التنفيذات الافتراضية.
+وبعبارة أخرى، النوع الذي يوفّر مثيلَي {anchorName ApplicativeLaws}`Applicative` و{anchorName ApplicativeLaws}`Monad` معًا لا ينبغي أن يكون له تنفيذ لـ {anchorTerm MonadExtends}`seq` يعمل على نحو مختلف عن النسخة التي يولّدها مثيل {anchorName MonadSeq}`Monad` تنفيذًا افتراضيًا.
+وهذا مهمّ لأن {term "polymorphic function"}[الدوال متعدّدة الأشكال] قد {term "refactoring"}[تُعاد هيكلتها] ليحلّ استعمال مكافئ لـ {lit}`<*>` محلّ استعمال لـ {lit}`>>=`، أو ليحلّ استعمال مكافئ لـ {lit}`>>=` محلّ استعمال لـ {lit}`<*>`.
+وينبغي ألا تغيّر إعادة الهيكلة هذه معنى البرامج التي تستعمل هذه الشفرة.
 
-This rule explains why {anchorName ValidateAndThen}`Validate.andThen` should not be used to implement {anchorName MonadExtends}`bind` in a {anchorName ApplicativeLaws}`Monad` instance.
-On its own, it obeys the monad contract.
-However, when it is used to implement {anchorTerm MonadExtends}`seq`, the behavior is not equivalent to {anchorTerm MonadExtends}`seq` itself.
-To see where they differ, take the example of two computations, both of which return errors.
-Start with an example of a case where two errors should be returned, one from validating a function (which could have just as well resulted from a prior argument to the function), and one from validating an argument:
+تفسّر هذه القاعدة لماذا لا ينبغي استعمال {anchorName ValidateAndThen}`Validate.andThen` لتنفيذ {anchorName MonadExtends}`bind` في مثيل {anchorName ApplicativeLaws}`Monad`.
+فهي في حدّ ذاتها تلتزم بعقد الموناد.
+لكن حين تُستعمل لتنفيذ {anchorTerm MonadExtends}`seq`، لا يكون السلوك مكافئًا لـ {anchorTerm MonadExtends}`seq` نفسها.
+ولرؤية موضع الاختلاف، خذ مثال حسابين يُرجع كلاهما أخطاء.
+ابدأ بمثال على حالة ينبغي أن يُرجع فيها خطآن، أحدهما من {term "validation"}[التحقّق] من دالة (وكان يمكن أيضًا أن ينتج عن وسيط سابق للدالة)، والآخر من التحقّق من وسيط:
 
 ```anchor counterexample
 def notFun : Validate String (Nat → String) :=
@@ -372,7 +376,7 @@ def notArg : Validate String Nat :=
   .errors { head := "Second error", tail := [] }
 ```
 
-Combining them with the version of {lit}`<*>` from {anchorName Validate}`Validate`'s {anchorName ApplicativeValidate}`Applicative` instance results in both errors being reported to the user:
+تركيبهما بنسخة {lit}`<*>` من مثيل {anchorName ApplicativeValidate}`Applicative` الخاص بـ {anchorName Validate}`Validate` يؤدّي إلى إبلاغ المستعمل بكلا الخطأين:
 ```anchorEvalSteps realSeq
 notFun <*> notArg
 ===>
@@ -399,7 +403,7 @@ match notArg with
 }
 ```
 
-Using the version of {anchorName MonadSeqDesugar}`seq` that was implemented with {lit}`>>=`, here rewritten to {anchorName fakeSeq}`andThen`, results in only the first error being available:
+أما استعمال نسخة {anchorName MonadSeqDesugar}`seq` التي نُفّذت بـ {lit}`>>=`، والمعاد كتابتها هنا إلى {anchorName fakeSeq}`andThen`، فيؤدّي إلى أن يكون الخطأ الأول وحده متاحًا:
 ```anchorEvalSteps fakeSeq
 seq notFun (fun () => notArg)
 ===>

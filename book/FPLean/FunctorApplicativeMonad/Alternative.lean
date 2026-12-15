@@ -10,30 +10,32 @@ open FPLean
 set_option verso.exampleProject "../examples"
 set_option verso.exampleModule "Examples.FunctorApplicativeMonad"
 
-#doc (Manual) "Alternatives" =>
+#doc (Manual) "البدائل" =>
 %%%
 tag := "alternative"
+file := "alternative"
 %%%
 
 
-# Recovery from Failure
+# التعافي من الفشل
 %%%
 tag := "alternative-recovery"
+file := "alternative-recovery"
 %%%
 
-{anchorName Validate}`Validate` can also be used in situations where there is more than one way for input to be acceptable.
-For the input form {anchorName RawInput}`RawInput`, an alternative set of business rules that implement conventions from a legacy system might be the following:
+يمكن أيضًا استعمال {anchorName Validate}`Validate` في المواقف التي توجد فيها أكثر من طريقة واحدة ليكون المُدخَل مقبولًا.
+فمن أجل استمارة الإدخال {anchorName RawInput}`RawInput`، قد تكون مجموعة بديلة من قواعد العمل تنفّذ أعراف نظام قديم كما يأتي:
 
- 1. All human users must provide a birth year that is four digits.
- 2. Users born prior to 1970 do not need to provide names, due to incomplete older records.
- 3. Users born after 1970 must provide names.
- 4. Companies should enter {anchorTerm checkCompany}`"FIRM"` as their year of birth and provide a company name.
+ 1. يجب على كل المستعملين من البشر تقديم سنة ميلاد من أربعة أرقام.
+ 2. لا يحتاج المستعملون المولودون قبل 1970 إلى تقديم أسمائهم، لأن السجلات الأقدم غير مكتملة.
+ 3. يجب على المستعملين المولودين بعد 1970 تقديم أسمائهم.
+ 4. ينبغي للشركات أن تُدخل {anchorTerm checkCompany}`"FIRM"` سنةَ ميلاد لها وأن تقدّم اسم شركة.
 
-No particular provision is made for users born in 1970.
-It is expected that they will either give up, lie about their year of birth, or call.
-The company considers this an acceptable cost of doing business.
+لم يُنصّ على شيء خاص بالمستعملين المولودين سنة 1970.
+والمتوقَّع أنهم إما سيستسلمون، وإما سيكذبون بشأن سنة ميلادهم، وإما سيتّصلون هاتفيًا.
+وتعدّ الشركة هذا كلفة مقبولة من كُلَف مزاولة الأعمال.
 
-The following inductive type captures the values that can be produced from these stated rules:
+يعبّر {term "inductive type"}[النوع الاستقرائي] الآتي عن القيم التي يمكن إنتاجها من هذه القواعد المذكورة:
 
 ```anchor LegacyCheckedInput
 abbrev NonEmptyString := {s : String // s ≠ ""}
@@ -53,9 +55,9 @@ inductive LegacyCheckedInput where
 deriving Repr
 ```
 
-A validator for these rules is more complicated, however, as it must address all three cases.
-While it can be written as a series of nested {kw}`if` expressions, it's easier to design the three cases independently and then combine them.
-This requires a means of recovering from failure while preserving error messages:
+لكن المتحقِّق الخاص بهذه القواعد أكثر تعقيدًا، إذ يجب أن يعالج الحالات الثلاث كلها.
+ومع أنه يمكن كتابته سلسلةً من تعابير {kw}`if` المتداخلة، فمن الأسهل تصميم الحالات الثلاث مستقلةً ثم تركيبها.
+وهذا يتطلّب وسيلة للتعافي من الفشل مع الحفاظ على {term "error message"}[رسائل الخطأ]:
 
 ```anchor ValidateorElse
 def Validate.orElse
@@ -70,26 +72,26 @@ def Validate.orElse
     | .errors errs2 => .errors (errs1 ++ errs2)
 ```
 
-This pattern of recovery from failures is common enough that Lean has built-in syntax for it, attached to a type class named {anchorName OrElse}`OrElse`:
+هذا النمط في التعافي من حالات الفشل شائع بما يكفي ليكون لدى Lean صياغة مضمَّنة له، مرتبطة {term "type class"}[بفئة أنواع] تُسمّى {anchorName OrElse}`OrElse`:
 
 ```anchor OrElse
 class OrElse (α : Type) where
   orElse : α → (Unit → α) → α
 ```
-The expression {anchorTerm OrElseSugar}`E1 <|> E2` is short for {anchorTerm OrElseSugar}`OrElse.orElse E1 (fun () => E2)`.
-An instance of {anchorName OrElse}`OrElse` for {anchorName Validate}`Validate` allows this syntax to be used for error recovery:
+التعبير {anchorTerm OrElseSugar}`E1 <|> E2` اختصار لـ {anchorTerm OrElseSugar}`OrElse.orElse E1 (fun () => E2)`.
+ومثيل {anchorName OrElse}`OrElse` من أجل {anchorName Validate}`Validate` يسمح باستعمال هذه الصياغة للتعافي من الأخطاء:
 
 ```anchor OrElseValidate
 instance : OrElse (Validate ε α) where
   orElse := Validate.orElse
 ```
 
-The validator for {anchorName LegacyCheckedInput}`LegacyCheckedInput` can be built from a validator for each constructor.
-The rules for a company state that the birth year should be the string {anchorTerm checkCompany}`"FIRM"` and that the name should be non-empty.
-The constructor {anchorName names1}`LegacyCheckedInput.company`, however, has no representation of the birth year at all, so there's no easy way to carry it out using {anchorTerm checkCompanyProv}`<*>`.
-The key is to use a function with {anchorTerm checkCompanyProv}`<*>` that ignores its argument.
+يمكن بناء المتحقِّق الخاص بـ {anchorName LegacyCheckedInput}`LegacyCheckedInput` من متحقِّق لكل {term "constructor"}[مُنشئ].
+تنصّ قواعد الشركة على أن تكون سنة الميلاد السلسلة النصية {anchorTerm checkCompany}`"FIRM"` وأن يكون الاسم غير فارغ.
+لكن ليس في المُنشئ {anchorName names1}`LegacyCheckedInput.company` أي تمثيل لسنة الميلاد على الإطلاق، لذا لا توجد طريقة سهلة لإنجاز ذلك باستعمال {anchorTerm checkCompanyProv}`<*>`.
+والحلّ هو أن تُستعمل مع {anchorTerm checkCompanyProv}`<*>` دالة تتجاهل وسيطها.
 
-Checking that a Boolean condition holds without recording any evidence of this fact in a type can be accomplished with {anchorName checkThat}`checkThat`:
+يمكن التحقّق من أن شرطًا {term "Boolean"}[منطقيًا] محقَّق دون تسجيل أي {term "evidence"}[دليل] على ذلك في نوع، وذلك باستعمال {anchorName checkThat}`checkThat`:
 
 ```anchor checkThat
 def checkThat (condition : Bool)
@@ -97,7 +99,7 @@ def checkThat (condition : Bool)
     Validate (Field × String) Unit :=
   if condition then pure () else reportError field msg
 ```
-This definition of {anchorName checkCompanyProv}`checkCompany` uses {anchorName checkCompanyProv}`checkThat`, and then throws away the resulting {anchorName checkThat}`Unit` value:
+يستعمل هذا التعريف لـ {anchorName checkCompanyProv}`checkCompany` الدالة {anchorName checkCompanyProv}`checkThat`، ثم يتخلّص من قيمة {anchorName checkThat}`Unit` الناتجة:
 
 ```anchor checkCompanyProv
 def checkCompany (input : RawInput) :
@@ -108,18 +110,18 @@ def checkCompany (input : RawInput) :
     checkName input.name
 ```
 
-However, this definition is quite noisy.
-It can be simplified in two ways.
-The first is to replace the first use of {anchorTerm checkCompanyProv}`<*>` with a specialized version that automatically ignores the value returned by the first argument, called {anchorTerm checkCompany}`*>`.
-This operator is also controlled by a type class, called {anchorName ClassSeqRight}`SeqRight`, and {anchorTerm seqRightSugar}`E1 *> E2` is syntactic sugar for {anchorTerm seqRightSugar}`SeqRight.seqRight E1 (fun () => E2)`:
+لكن هذا التعريف مزدحم جدًا.
+ويمكن تبسيطه بطريقتين.
+الأولى هي استبدال نسخة متخصّصة تتجاهل تلقائيًا القيمة التي يُرجعها الوسيط الأول، تُسمّى {anchorTerm checkCompany}`*>`، بالاستعمال الأول لـ {anchorTerm checkCompanyProv}`<*>`.
+وهذا المؤثِّر تتحكّم فيه أيضًا فئة أنواع، تُسمّى {anchorName ClassSeqRight}`SeqRight`، و{anchorTerm seqRightSugar}`E1 *> E2` {term "syntactic sugar"}[سكر نحوي] لـ {anchorTerm seqRightSugar}`SeqRight.seqRight E1 (fun () => E2)`:
 
 ```anchor ClassSeqRight
 class SeqRight (f : Type → Type) where
   seqRight : f α → (Unit → f β) → f β
 ```
-There is a default implementation of {anchorName ClassSeqRight}`seqRight` in terms of {anchorName fakeSeq}`seq`: {lit}`seqRight (a : f α) (b : Unit → f β) : f β := pure (fun _ x => x) <*> a <*> b ()`.
+ولـ {anchorName ClassSeqRight}`seqRight` تنفيذ افتراضي بدلالة {anchorName fakeSeq}`seq`: {lit}`seqRight (a : f α) (b : Unit → f β) : f β := pure (fun _ x => x) <*> a <*> b ()`.
 
-Using {anchorName ClassSeqRight}`seqRight`, {anchorName checkCompanyProv2}`checkCompany` becomes simpler:
+وباستعمال {anchorName ClassSeqRight}`seqRight`، تصبح {anchorName checkCompanyProv2}`checkCompany` أبسط:
 
 ```anchor checkCompanyProv2
 def checkCompany (input : RawInput) :
@@ -128,10 +130,10 @@ def checkCompany (input : RawInput) :
     "birth year" "FIRM if a company" *>
   pure .company <*> checkName input.name
 ```
-One more simplification is possible.
-For every {anchorName ApplicativeExcept}`Applicative`, {anchorTerm ApplicativeLaws}`pure f <*> E` is equivalent to {anchorTerm ApplicativeLaws}`f <$> E`.
-In other words, using {anchorName fakeSeq}`seq` to apply a function that was placed into the {anchorName ApplicativeExtendsFunctorOne}`Applicative` type using {anchorName ApplicativeExtendsFunctorOne}`pure` is overkill, and the function could have just been applied using {anchorName ApplicativeLaws}`Functor.map`.
-This simplification yields:
+وهناك تبسيط آخر ممكن.
+فمن أجل كل {anchorName ApplicativeExcept}`Applicative`، {anchorTerm ApplicativeLaws}`pure f <*> E` مكافئ لـ {anchorTerm ApplicativeLaws}`f <$> E`.
+وبعبارة أخرى، استعمال {anchorName fakeSeq}`seq` لتطبيق دالة وُضعت في نوع {anchorName ApplicativeExtendsFunctorOne}`Applicative` باستعمال {anchorName ApplicativeExtendsFunctorOne}`pure` أكثر مما يلزم، وكان يمكن تطبيق الدالة باستعمال {anchorName ApplicativeLaws}`Functor.map` فحسب.
+وهذا التبسيط ينتج:
 
 ```anchor checkCompany
 def checkCompany (input : RawInput) :
@@ -141,8 +143,8 @@ def checkCompany (input : RawInput) :
   .company <$> checkName input.name
 ```
 
-The remaining two constructors of {anchorName LegacyCheckedInput}`LegacyCheckedInput` use subtypes for their fields.
-A general-purpose tool for checking subtypes will make these easier to read:
+يستعمل المُنشئان المتبقّيان لـ {anchorName LegacyCheckedInput}`LegacyCheckedInput` {term "subtype"}[أنواعًا فرعية] لحقولهما.
+وستجعل أداة عامة الغرض لفحص الأنواع الفرعية قراءتهما أسهل:
 
 ```anchor checkSubtype
 def checkSubtype {α : Type} (v : α) (p : α → Prop) [Decidable (p v)]
@@ -152,11 +154,11 @@ def checkSubtype {α : Type} (v : α) (p : α → Prop) [Decidable (p v)]
   else
     .errors { head := err, tail := [] }
 ```
-In the function's argument list, it's important that the type class {anchorTerm checkSubtype}`[Decidable (p v)]` occur after the specification of the arguments {anchorName checkSubtype}`v` and {anchorName checkSubtype}`p`.
-Otherwise, it would refer to an additional set of automatic implicit arguments, rather than to the manually-provided values.
-The {anchorName checkSubtype}`Decidable` instance is what allows the proposition {anchorTerm checkSubtype}`p v` to be checked using {kw}`if`.
+في قائمة وسائط الدالة، من المهم أن تقع فئة الأنواع {anchorTerm checkSubtype}`[Decidable (p v)]` بعد تحديد الوسيطين {anchorName checkSubtype}`v` و{anchorName checkSubtype}`p`.
+وإلا فإنها ستشير إلى مجموعة إضافية من {term "implicit argument"}[الوسائط الضمنية] التلقائية، لا إلى القيم المعطاة يدويًا.
+ومثيل {anchorName checkSubtype}`Decidable` هو ما يسمح بفحص القضية {anchorTerm checkSubtype}`p v` باستعمال {kw}`if`.
 
-The two human cases do not need any additional tools:
+لا تحتاج حالتا البشر إلى أي أدوات إضافية:
 
 ```anchor checkHumanBefore1970
 def checkHumanBefore1970 (input : RawInput) :
@@ -178,7 +180,7 @@ def checkHumanAfter1970 (input : RawInput) :
       checkName input.name
 ```
 
-The validators for the three cases can be combined using {anchorTerm OrElseSugar}`<|>`:
+ويمكن تركيب المتحقِّقات الخاصة بالحالات الثلاث باستعمال {anchorTerm OrElseSugar}`<|>`:
 
 ```anchor checkLegacyInput
 def checkLegacyInput (input : RawInput) :
@@ -188,7 +190,7 @@ def checkLegacyInput (input : RawInput) :
   checkHumanAfter1970 input
 ```
 
-The successful cases return constructors of {anchorName LegacyCheckedInput}`LegacyCheckedInput`, as expected:
+تُرجع الحالات الناجحة مُنشئات {anchorName LegacyCheckedInput}`LegacyCheckedInput`، كما هو متوقَّع:
 ```anchor trollGroomers
 #eval checkLegacyInput ⟨"Johnny's Troll Groomers", "FIRM"⟩
 ```
@@ -208,7 +210,7 @@ Validate.ok (LegacyCheckedInput.humanBefore1970 1963 "Johnny")
 Validate.ok (LegacyCheckedInput.humanBefore1970 1963 "")
 ```
 
-The worst possible input returns all the possible failures:
+وأسوأ مُدخَل ممكن يُرجع كل الإخفاقات الممكنة:
 ```anchor allFailures
 #eval checkLegacyInput ⟨"", "1970"⟩
 ```
@@ -222,30 +224,31 @@ Validate.errors
 ```
 
 
-# The {lit}`Alternative` Class
+# الفئة {lit}`Alternative`
 %%%
 tag := "Alternative"
+file := "Alternative"
 %%%
 
-Many types support a notion of failure and recovery.
-The {anchorName AlternativeMany}`Many` monad from the section on {ref "nondeterministic-search"}[evaluating arithmetic expressions in a variety of monads] is one such type, as is {anchorName AlternativeOption}`Option`.
-Both support failure without providing a reason (unlike, say, {anchorName ApplicativeExcept}`Except` and {anchorName Validate}`Validate`, which require some indication of what went wrong).
+تدعم أنواع كثيرة فكرة الفشل والتعافي.
+الموناد {anchorName AlternativeMany}`Many` من القسم عن {ref "nondeterministic-search"}[تقييم التعابير الحسابية في مونادات متنوّعة] واحد من هذه الأنواع، وكذلك {anchorName AlternativeOption}`Option`.
+وكلاهما يدعم الفشل دون ذكر سبب (خلافًا لـ {anchorName ApplicativeExcept}`Except` و{anchorName Validate}`Validate` مثلًا، اللذين يتطلّبان إشارة ما إلى الخطأ الذي وقع).
 
-The {anchorName FakeAlternative}`Alternative` class describes applicative functors that have additional operators for failure and recovery:
+تصف الفئة {anchorName FakeAlternative}`Alternative` {term "applicative functor"}[الداليات التطبيقية] التي لها مؤثِّرات إضافية للفشل والتعافي:
 
 ```anchor FakeAlternative
 class Alternative (f : Type → Type) extends Applicative f where
   failure : f α
   orElse : f α → (Unit → f α) → f α
 ```
-Just as implementors of {anchorTerm misc}`Add α` get {anchorTerm misc}`HAdd α α α` instances for free, implementors of {anchorName FakeAlternative}`Alternative` get {anchorName OrElse}`OrElse` instances for free:
+وكما يحصل منفّذو {anchorTerm misc}`Add α` على مثيلات {anchorTerm misc}`HAdd α α α` مجانًا، يحصل منفّذو {anchorName FakeAlternative}`Alternative` على مثيلات {anchorName OrElse}`OrElse` مجانًا:
 
 ```anchor AltOrElse
 instance [Alternative f] : OrElse (f α) where
   orElse := Alternative.orElse
 ```
 
-The implementation of {anchorName FakeAlternative}`Alternative` for {anchorName ApplicativeOption}`Option` keeps the first non-{anchorName ApplicativeOption}`none` argument:
+يُبقي تنفيذ {anchorName FakeAlternative}`Alternative` من أجل {anchorName ApplicativeOption}`Option` الوسيط الأول الذي ليس {anchorName ApplicativeOption}`none`:
 
 ```anchor AlternativeOption
 instance : Alternative Option where
@@ -254,7 +257,7 @@ instance : Alternative Option where
     | some x, _ => some x
     | none, y => y ()
 ```
-Similarly, the implementation for {anchorName AlternativeMany}`Many` follows the general structure of {moduleName (module := Examples.Monads.Many)}`Many.union`, with minor differences due to the laziness-inducing {anchorName guard}`Unit` parameters being placed differently:
+وبالمثل، يتّبع التنفيذ من أجل {anchorName AlternativeMany}`Many` البنية العامة لـ {moduleName (module := Examples.Monads.Many)}`Many.union`، مع فروق طفيفة سببها أن معاملات {anchorName guard}`Unit` التي تُحدث {term "lazy evaluation"}[التقييم الكسول] موضوعة في مكان مختلف:
 
 ```anchor AlternativeMany
 def Many.orElse : Many α → (Unit → Many α) → Many α
@@ -266,8 +269,8 @@ instance : Alternative Many where
   orElse := Many.orElse
 ```
 
-Like other type classes, {anchorName FakeAlternative}`Alternative` enables the definition of a variety of operations that work for _any_ applicative functor that implements {anchorName FakeAlternative}`Alternative`.
-One of the most important is {anchorName guard}`guard`, which causes {anchorName guard}`failure` when a decidable proposition is false:
+ومثل فئات الأنواع الأخرى، تتيح {anchorName FakeAlternative}`Alternative` تعريف عمليات متنوّعة تعمل مع _أي_ دالي تطبيقي ينفّذ {anchorName FakeAlternative}`Alternative`.
+ومن أهمها {anchorName guard}`guard`، التي تسبّب {anchorName guard}`failure` حين تكون {term "proposition"}[قضية] {term "decidable"}[قابلة للتقرير] كاذبة:
 
 ```anchor guard
 def guard [Alternative f] (p : Prop) [Decidable p] : f Unit :=
@@ -275,8 +278,8 @@ def guard [Alternative f] (p : Prop) [Decidable p] : f Unit :=
     pure ()
   else failure
 ```
-It is very useful in monadic programs to terminate execution early.
-In {anchorName evenDivisors}`Many`, it can be used to filter out a whole branch of a search, as in the following program that computes all even divisors of a natural number:
+وهي مفيدة جدًا في البرامج المونادية لإنهاء التنفيذ مبكرًا.
+وفي {anchorName evenDivisors}`Many`، يمكن استعمالها لاستبعاد {term "branch"}[فرع] كامل من البحث، كما في البرنامج الآتي الذي يحسب كل القواسم الزوجية {term "natural numbers"}[لعدد طبيعي]:
 
 ```anchor evenDivisors
 def Many.countdown : Nat → Many Nat
@@ -289,7 +292,7 @@ def evenDivisors (n : Nat) : Many Nat := do
   guard (n % k = 0)
   pure k
 ```
-Running it on {anchorTerm evenDivisors20}`20` yields the expected results:
+وتشغيله على {anchorTerm evenDivisors20}`20` ينتج النتائج المتوقَّعة:
 ```anchor evenDivisors20
 #eval (evenDivisors 20).takeAll
 ```
@@ -298,23 +301,24 @@ Running it on {anchorTerm evenDivisors20}`20` yields the expected results:
 ```
 
 
-# Exercises
+# تمارين
 %%%
 tag := "Alternative-exercises"
+file := "Alternative-exercises"
 %%%
 
-## Improve Validation Friendliness
+## تحسين سهولة استعمال التحقّق
 %%%
 tag := none
 %%%
 
-The errors returned from {anchorName Validate}`Validate` programs that use {anchorTerm OrElseSugar}`<|>` can be difficult to read, because inclusion in the list of errors simply means that the error can be reached through _some_ code path.
-A more structured error report can be used to guide the user through the process more accurately:
+قد تصعب قراءة الأخطاء التي تُرجعها برامج {anchorName Validate}`Validate` التي تستعمل {anchorTerm OrElseSugar}`<|>`، لأن وجود خطأ في قائمة الأخطاء لا يعني إلا أنه يمكن بلوغه عبر _مسار ما_ في الشفرة.
+ويمكن استعمال تقرير أخطاء أكثر تنظيمًا لإرشاد المستعمل في العملية على نحو أدقّ:
 
- * Replace the {anchorName Validate}`NonEmptyList` in {anchorName misc}`Validate.errors` with a bare type variable, and then update the definitions of the {anchorTerm ApplicativeValidate}`Applicative (Validate ε)` and {anchorTerm OrElseValidate}`OrElse (Validate ε α)` instances to require only that there be an {anchorTerm misc}`Append ε` instance available.
- * Define a function {anchorTerm misc}`Validate.mapErrors : Validate ε α → (ε → ε') → Validate ε' α` that transforms all the errors in a validation run.
- * Using the datatype {anchorName TreeError}`TreeError` to represent errors, rewrite the legacy validation system to track its path through the three alternatives.
- * Write a function {anchorTerm misc}`report : TreeError → String` that outputs a user-friendly view of the {anchorName TreeError}`TreeError`'s accumulated warnings and errors.
+ * استبدل {term "type variable"}[متغيّرًا نوعيًا] مجردًا بـ {anchorName Validate}`NonEmptyList` في {anchorName misc}`Validate.errors`، ثم حدّث تعريفَي المثيلين {anchorTerm ApplicativeValidate}`Applicative (Validate ε)` و{anchorTerm OrElseValidate}`OrElse (Validate ε α)` بحيث لا يتطلّبان إلا توفّر مثيل {anchorTerm misc}`Append ε`.
+ * عرّف دالة {anchorTerm misc}`Validate.mapErrors : Validate ε α → (ε → ε') → Validate ε' α` تحوّل كل الأخطاء في عملية تحقّق.
+ * باستعمال {term "datatype"}[نوع البيانات] {anchorName TreeError}`TreeError` لتمثيل الأخطاء، أعِد كتابة نظام التحقّق القديم بحيث يتتبّع مساره عبر البدائل الثلاثة.
+ * اكتب دالة {anchorTerm misc}`report : TreeError → String` تُخرج عرضًا سهل القراءة للمستعمل لما تراكم في {anchorName TreeError}`TreeError` من {term "warning"}[تحذيرات] وأخطاء.
 
 ```anchor TreeError
 inductive TreeError where

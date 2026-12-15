@@ -10,19 +10,20 @@ open FPLean
 set_option verso.exampleProject "../examples"
 set_option verso.exampleModule "Examples.FunctorApplicativeMonad"
 
-#doc (Manual) "Applicative Functors" =>
+#doc (Manual) "{term \"applicative functor\"}[الداليات التطبيقية]" =>
 %%%
 tag := "applicative"
+file := "applicative"
 %%%
 
-An _applicative functor_ is a functor that has two additional operations available: {anchorName ApplicativeOption}`pure` and {anchorName ApplicativeOption}`seq`.
-{anchorName ApplicativeOption}`pure` is the same operator used in {anchorName ApplicativeLaws}`Monad`, because {anchorName ApplicativeLaws}`Monad` in fact inherits from {anchorName ApplicativeOption}`Applicative`.
-{anchorName ApplicativeOption}`seq` is much like {anchorName FunctorNames}`map`: it allows a function to be used in order to transform the contents of a datatype.
-However, with {anchorName ApplicativeOption}`seq`, the function is itself contained in the datatype: {anchorTerm seqType}`f (α → β) → (Unit → f α) → f β`.
-Having the function under the type {anchorName seqType}`f` allows the {anchorName ApplicativeOption}`Applicative` instance to control how the function is applied, while {anchorName FunctorNames}`Functor.map` unconditionally applies a function.
-The second argument has a type that begins with {anchorTerm seqType}`Unit →` to allow the definition of {anchorName ApplicativeOption}`seq` to short-circuit in cases where the function will never be applied.
+_{term "applicative functor"}[الدالي التطبيقي]_ {term "functor"}[دالي] تتاح له عمليتان إضافيتان: {anchorName ApplicativeOption}`pure` و{anchorName ApplicativeOption}`seq`.
+{anchorName ApplicativeOption}`pure` هو المؤثِّر نفسه المستعمل في {anchorName ApplicativeLaws}`Monad`، لأن {anchorName ApplicativeLaws}`Monad` في الواقع يرث من {anchorName ApplicativeOption}`Applicative`.
+و{anchorName ApplicativeOption}`seq` تشبه {anchorName FunctorNames}`map` كثيرًا: فهي تسمح باستعمال دالة لتحويل محتويات {term "datatype"}[نوع بيانات].
+لكن مع {anchorName ApplicativeOption}`seq`، تكون الدالة نفسها محتواة في نوع البيانات: {anchorTerm seqType}`f (α → β) → (Unit → f α) → f β`.
+ووجود الدالة تحت النوع {anchorName seqType}`f` يسمح لمثيل {anchorName ApplicativeOption}`Applicative` بالتحكم في كيفية تطبيق الدالة، بينما تطبّق {anchorName FunctorNames}`Functor.map` الدالة بلا شرط.
+ونوع {term "argument"}[الوسيط] الثاني يبدأ بـ {anchorTerm seqType}`Unit →` ليسمح لتعريف {anchorName ApplicativeOption}`seq` {term "short-circuiting"}[بقطع التقييم مبكرًا] في الحالات التي لن تُطبَّق فيها الدالة أبدًا.
 
-The value of this short-circuiting behavior can be seen in the instance of {anchorTerm ApplicativeOption}`Applicative Option`:
+يمكن رؤية فائدة هذا القطع المبكر في مثيل {anchorTerm ApplicativeOption}`Applicative Option`:
 
 ```anchor ApplicativeOption
 instance : Applicative Option where
@@ -32,8 +33,8 @@ instance : Applicative Option where
     | none => none
     | some g => g <$> x ()
 ```
-In this case, if there is no function for {anchorName ApplicativeOption}`seq` to apply, then there is no need to compute its argument, so {anchorName ApplicativeOption}`x` is never called.
-The same consideration informs the instance of {anchorName ApplicativeExcept}`Applicative` for {anchorName ApplicativeExcept}`Except`:
+في هذه الحالة، إذا لم تكن هناك دالة تطبّقها {anchorName ApplicativeOption}`seq`، فلا حاجة إلى حساب وسيطها، لذا لا تُستدعى {anchorName ApplicativeOption}`x` أبدًا.
+والاعتبار نفسه وراء مثيل {anchorName ApplicativeExcept}`Applicative` من أجل {anchorName ApplicativeExcept}`Except`:
 
 ```anchor ApplicativeExcept
 instance : Applicative (Except ε) where
@@ -43,50 +44,50 @@ instance : Applicative (Except ε) where
     | .error e => .error e
     | .ok g => g <$> x ()
 ```
-This short-circuiting behavior depends only on the {anchorName AlternativeOption}`Option` or {anchorName ApplicativeExcept}`Except` structures that _surround_ the function, rather than on the function itself.
+يعتمد هذا القطع المبكر فقط على بنية {anchorName AlternativeOption}`Option` أو {anchorName ApplicativeExcept}`Except` التي _تحيط_ بالدالة، لا على الدالة نفسها.
 
-Monads can be seen as a way of capturing the notion of sequentially executing statements into a pure functional language.
-The result of one statement can affect which further statements run.
-This can be seen in the type of {anchorName bindType}`bind`: {anchorTerm bindType}`m α → (α → m β) → m β`.
-The first statement's resulting value is an input into a function that computes the next statement to execute.
-Successive uses of {anchorName bindType}`bind` are like a sequence of statements in an imperative programming language, and {anchorName bindType}`bind` is powerful enough to implement control structures like conditionals and loops.
+يمكن النظر إلى {term "monad"}[المونادات] على أنها طريقة لإدخال فكرة تنفيذ {term "statement (programming)"}[التعليمات] بالتتابع في {term "pure functional language"}[لغة دالية نقية].
+فنتيجة تعليمة ما يمكن أن تؤثّر في التعليمات التي تُنفَّذ بعدها.
+ويمكن رؤية ذلك في نوع {anchorName bindType}`bind`: {anchorTerm bindType}`m α → (α → m β) → m β`.
+فالقيمة الناتجة عن التعليمة الأولى مُدخَل لدالة تحسب التعليمة التالية المطلوب تنفيذها.
+والاستعمالات المتتالية لـ {anchorName bindType}`bind` تشبه سلسلة من التعليمات في لغة برمجة {term "imperative"}[أمرية]، و{anchorName bindType}`bind` من القوة بحيث تكفي لتنفيذ {term "control structure"}[بنى تحكّم] مثل التعليمات الشرطية و{term "loop"}[الحلقات].
 
-Following this analogy, {anchorName ApplicativeId}`Applicative` captures function application in a language that has side effects.
-The arguments to a function in languages like Kotlin or C# are evaluated from left to right.
-Side effects performed by earlier arguments occur before those performed by later arguments.
-A function is not powerful enough to implement custom short-circuiting operators that depend on the specific _value_ of an argument, however.
+وباتّباع هذا التشبيه، يعبّر {anchorName ApplicativeId}`Applicative` عن {term "function application"}[تطبيق الدوال] في لغة لها {term "side effect"}[آثار جانبية].
+ففي لغات مثل Kotlin أو C#‎، تُقيَّم وسائط الدالة من اليسار إلى اليمين.
+والآثار الجانبية التي تُحدثها الوسائط الأولى تقع قبل التي تُحدثها الوسائط اللاحقة.
+لكن الدالة ليست من القوة بحيث تنفّذ مؤثِّرات مخصَّصة ذات قطع مبكر تعتمد على _قيمة_ وسيط بعينها.
 
-Typically, {anchorName ApplicativeExtendsFunctorOne}`seq` is not invoked directly.
-Instead, the operator {lit}`<*>` is used.
-This operator wraps its second argument in {lit}`fun () => ...`, simplifying the call site.
-In other words, {anchorTerm seqSugar}`E1 <*> E2` is syntactic sugar for {anchorTerm seqSugar}`Seq.seq E1 (fun () => E2)`.
+في العادة، لا تُستدعى {anchorName ApplicativeExtendsFunctorOne}`seq` مباشرةً.
+وإنما يُستعمل المؤثِّر {lit}`<*>`.
+يغلّف هذا المؤثِّر وسيطه الثاني في {lit}`fun () => ...`، مما يبسّط موضع الاستدعاء.
+وبعبارة أخرى، {anchorTerm seqSugar}`E1 <*> E2` {term "syntactic sugar"}[سكر نحوي] لـ {anchorTerm seqSugar}`Seq.seq E1 (fun () => E2)`.
 
 
-The key feature that allows {anchorName ApplicativeExtendsFunctorOne}`seq` to be used with multiple arguments is that a multiple-argument Lean function is really a single-argument function that returns another function that's waiting for the rest of the arguments.
-In other words, if the first argument to {anchorName ApplicativeExtendsFunctorOne}`seq` is awaiting multiple arguments, then the result of the {anchorName ApplicativeExtendsFunctorOne}`seq` will be awaiting the rest.
-For example, {anchorTerm somePlus}`some Plus.plus` can have the type {anchorTerm somePlus}`Option (Nat → Nat → Nat)`.
-Providing one argument, {anchorTerm somePlusFour}`some Plus.plus <*> some 4`, results in the type {anchorTerm somePlusFour}`Option (Nat → Nat)`.
-This can itself be used with {anchorName ApplicativeExtendsFunctorOne}`seq`, so {anchorTerm somePlusFourSeven}`some Plus.plus <*> some 4 <*> some 7` has the type {anchorTerm somePlusFourSeven}`Option Nat`.
+الميزة الأساسية التي تسمح باستعمال {anchorName ApplicativeExtendsFunctorOne}`seq` مع وسائط متعددة هي أن دالة Lean متعددة الوسائط هي في الحقيقة دالة بوسيط واحد تُرجع دالة أخرى تنتظر بقية الوسائط.
+وبعبارة أخرى، إذا كان الوسيط الأول لـ {anchorName ApplicativeExtendsFunctorOne}`seq` ينتظر وسائط متعددة، فإن نتيجة {anchorName ApplicativeExtendsFunctorOne}`seq` ستنتظر البقية.
+فمثلًا، يمكن أن يكون نوع {anchorTerm somePlus}`some Plus.plus` هو {anchorTerm somePlus}`Option (Nat → Nat → Nat)`.
+وتوفير وسيط واحد، {anchorTerm somePlusFour}`some Plus.plus <*> some 4`، ينتج النوع {anchorTerm somePlusFour}`Option (Nat → Nat)`.
+وهذا نفسه يمكن استعماله مع {anchorName ApplicativeExtendsFunctorOne}`seq`، لذا فإن نوع {anchorTerm somePlusFourSeven}`some Plus.plus <*> some 4 <*> some 7` هو {anchorTerm somePlusFourSeven}`Option Nat`.
 
-Not every functor is applicative.
-{anchorName Pair}`Pair` is like the built-in product type {anchorName names}`Prod`:
+ليس كل دالي تطبيقيًا.
+يشبه {anchorName Pair}`Pair` {term "product type"}[نوع الجداء] المضمَّن {anchorName names}`Prod`:
 
 ```anchor Pair
 structure Pair (α β : Type) : Type where
   first : α
   second : β
 ```
-Like {anchorName ApplicativeExcept}`Except`, {anchorTerm PairType}`Pair` has type {anchorTerm PairType}`Type → Type → Type`.
-This means that {anchorTerm FunctorPair}`Pair α` has type {anchorTerm PairType}`Type → Type`, and a {anchorName FunctorPair}`Functor` instance is possible:
+ومثل {anchorName ApplicativeExcept}`Except`، نوع {anchorTerm PairType}`Pair` هو {anchorTerm PairType}`Type → Type → Type`.
+وهذا يعني أن نوع {anchorTerm FunctorPair}`Pair α` هو {anchorTerm PairType}`Type → Type`، وأن مثيل {anchorName FunctorPair}`Functor` ممكن:
 
 ```anchor FunctorPair
 instance : Functor (Pair α) where
   map f x := ⟨x.first, f x.second⟩
 ```
-This instance obeys the {anchorName FunctorPair}`Functor` contract.
+ويلتزم هذا المثيل بعقد {anchorName FunctorPair}`Functor`.
 
-The two properties to check are that {anchorEvalStep checkPairMapId 0}`id <$> Pair.mk x y`{lit}` = `{anchorEvalStep checkPairMapId 2}`Pair.mk x y` and that {anchorEvalStep checkPairMapComp1 0}`f <$> g <$> Pair.mk x y`{lit}` = `{anchorEvalStep checkPairMapComp2 0}`(f ∘ g) <$> Pair.mk x y`.
-The first property can be checked by just stepping through the evaluation of the left side, and noticing that it evaluates to the right side:
+الخاصيتان المطلوب التحقّق منهما هما {anchorEvalStep checkPairMapId 0}`id <$> Pair.mk x y`{lit}` = `{anchorEvalStep checkPairMapId 2}`Pair.mk x y` و{anchorEvalStep checkPairMapComp1 0}`f <$> g <$> Pair.mk x y`{lit}` = `{anchorEvalStep checkPairMapComp2 0}`(f ∘ g) <$> Pair.mk x y`.
+يمكن التحقّق من الخاصية الأولى بمجرد تتبّع خطوات تقييم الطرف الأيسر، وملاحظة أنه يُقيَّم إلى الطرف الأيمن:
 ```anchorEvalSteps checkPairMapId
 id <$> Pair.mk x y
 ===>
@@ -94,7 +95,7 @@ Pair.mk x (id y)
 ===>
 Pair.mk x y
 ```
-The second can be checked by stepping through both sides, and noting that they yield the same result:
+ويمكن التحقّق من الثانية بتتبّع خطوات كلا الطرفين، وملاحظة أنهما ينتجان النتيجة نفسها:
 ```anchorEvalSteps checkPairMapComp1
 f <$> g <$> Pair.mk x y
 ===>
@@ -110,8 +111,8 @@ Pair.mk x ((f ∘ g) y)
 Pair.mk x (f (g y))
 ```
 
-Attempting to define an {anchorName ApplicativeExcept}`Applicative` instance, however, does not work so well.
-It will require a definition of {anchorName Pairpure (show := pure)}`Pair.pure`:
+لكن محاولة تعريف مثيل {anchorName ApplicativeExcept}`Applicative` لا تنجح بالقدر نفسه.
+فسيتطلّب ذلك تعريفًا لـ {anchorName Pairpure (show := pure)}`Pair.pure`:
 ```anchor Pairpure
 def Pair.pure (x : β) : Pair α β := _
 ```
@@ -122,7 +123,7 @@ context:
 x : β
 ⊢ Pair α β
 ```
-There is a value with type {anchorName Pairpure2}`β` in scope (namely {anchorName Pairpure2}`x`), and the error message from the underscore suggests that the next step is to use the constructor {anchorName Pairpure2}`Pair.mk`:
+توجد في {term "scope"}[النطاق] قيمة من النوع {anchorName Pairpure2}`β` (وهي {anchorName Pairpure2}`x`)، وتوحي رسالة الخطأ الناتجة عن الشرطة السفلية بأن الخطوة التالية استعمال {term "constructor"}[المُنشئ] {anchorName Pairpure2}`Pair.mk`:
 ```anchor Pairpure2
 def Pair.pure (x : β) : Pair α β := Pair.mk _ x
 ```
@@ -133,104 +134,107 @@ context:
 x : β
 ⊢ α
 ```
-Unfortunately, there is no {anchorName Pairpure2}`α` available.
-Because {anchorName Pairpure2 (show := pure)}`Pair.pure` would need to work for _all possible types_ {anchorName Pairpure2}`α` to define an instance of {anchorTerm ApplicativePair}`Applicative (Pair α)`, this is impossible.
-After all, a caller could choose {anchorName Pairpure2}`α` to be {anchorName ApplicativePair}`Empty`, which has no values at all.
+للأسف، لا يوجد {anchorName Pairpure2}`α` متاح.
+ولأن {anchorName Pairpure2 (show := pure)}`Pair.pure` ينبغي أن تعمل من أجل _كل الأنواع الممكنة_ {anchorName Pairpure2}`α` لتعريف مثيل {anchorTerm ApplicativePair}`Applicative (Pair α)`، فهذا مستحيل.
+ففي النهاية، يستطيع {term "caller"}[المستدعي] أن يختار لـ {anchorName Pairpure2}`α` النوع {anchorName ApplicativePair}`Empty`، الذي ليس له أي قيم على الإطلاق.
 
-# A Non-Monadic Applicative
+# دالي تطبيقي غير مونادي
 %%%
 tag := "validate"
+file := "validate"
 %%%
 
-When validating user input to a form, it's generally considered to be best to provide many errors at once, rather than one error at a time.
-This allows the user to have an overview of what is needed to please the computer, rather than feeling badgered as they correct the errors field by field.
+عند {term "validation"}[التحقّق] من صحة ما أدخله المستعمل في استمارة، يُعدّ الأفضل عمومًا تقديم أخطاء كثيرة دفعةً واحدة، بدلًا من خطأ واحد في كل مرة.
+فهذا يتيح للمستعمل نظرة شاملة على ما يلزم لإرضاء الحاسوب، بدلًا من أن يشعر بالمضايقة وهو يصحّح الأخطاء حقلًا حقلًا.
 
-Ideally, validating user input will be visible in the type of the function that's doing the validating.
-It should return a datatype that is specific—checking that a text box contains a number should return an actual numeric type, for instance.
-A validation routine could throw an exception when the input does not pass validation.
-Exceptions have a major drawback, however: they terminate the program at the first error, making it impossible to accumulate a list of errors.
+ومن الناحية المثالية، يكون التحقّق من مُدخَلات المستعمل ظاهرًا في نوع الدالة التي تُجري التحقّق.
+فينبغي أن تُرجع نوع بيانات محدّدًا؛ فالتحقّق من أن مربّع نص يحتوي على عدد ينبغي، مثلًا، أن يُرجع نوعًا عدديًا فعليًا.
+ويمكن لإجراء التحقّق أن يرمي {term "exception"}[استثناءً] حين لا يجتاز المُدخَل التحقّق.
+لكن للاستثناءات عيبًا كبيرًا: فهي تُنهي البرنامج عند أول خطأ، مما يجعل مراكمة قائمة من الأخطاء مستحيلة.
 
-On the other hand, the common design pattern of accumulating a list of errors and then failing when it is non-empty is also problematic.
-A long nested sequences of {kw}`if` statements that validate each sub-section of the input data is hard to maintain, and it's easy to lose track of an error message or two.
-Ideally, validation can be performed using an API that enables a new value to be returned yet automatically tracks and accumulates error messages.
+ومن جهة أخرى، فإن نمط التصميم الشائع القائم على مراكمة قائمة من الأخطاء ثم الفشل حين لا تكون فارغة يطرح مشكلات أيضًا.
+فسلسلة طويلة متداخلة من تعليمات {kw}`if` التي تتحقّق من كل قسم فرعي من بيانات المُدخَل صعبة الصيانة، ومن السهل أن تضيع رسالة خطأ أو اثنتان.
+ومن الناحية المثالية، يمكن إجراء التحقّق باستعمال {term "API"}[واجهة برمجة] تتيح إرجاع قيمة جديدة، ومع ذلك تتتبّع رسائل الخطأ وتراكمها تلقائيًا.
 
-An applicative functor called {anchorName Validate}`Validate` provides one way to implement this style of API.
-Like the {anchorName ApplicativeExcept}`Except` monad, {anchorName Validate}`Validate` allows a new value to be constructed that characterizes the validated data accurately.
-Unlike {anchorName ApplicativeExcept}`Except`, it allows multiple errors to be accumulated, without a risk of forgetting to check whether the list is empty.
+يوفّر دالي تطبيقي يُسمّى {anchorName Validate}`Validate` إحدى طرق تنفيذ هذا الأسلوب من واجهات البرمجة.
+ومثل الموناد {anchorName ApplicativeExcept}`Except`، يسمح {anchorName Validate}`Validate` ببناء قيمة جديدة تصف بدقة البيانات التي جرى التحقّق منها.
+وخلافًا لـ {anchorName ApplicativeExcept}`Except`، فإنه يسمح بمراكمة أخطاء متعددة، دون خطر نسيان فحص ما إذا كانت القائمة فارغة.
 
-## User Input
+## مُدخَلات المستعمل
 %%%
 tag := "user-input"
+file := "user-input"
 %%%
-As an example of user input, take the following structure:
+مثالًا على مُدخَلات المستعمل، خذ {term "structure"}[البنية] الآتية:
 
 ```anchor RawInput
 structure RawInput where
   name : String
   birthYear : String
 ```
-The business logic to be implemented is the following:
- 1. The name may not be empty
- 2. The birth year must be numeric and non-negative
- 3. The birth year must be greater than 1900, and less than or equal to the year in which the form is validated
+منطق العمل المطلوب تنفيذه هو الآتي:
+ 1. لا يجوز أن يكون الاسم فارغًا
+ 2. يجب أن تكون سنة الميلاد عددية وغير سالبة
+ 3. يجب أن تكون سنة الميلاد أكبر من 1900، وأصغر من السنة التي يجري فيها التحقّق من الاستمارة أو مساوية لها
 
-Representing these as a datatype will require a new feature, called _subtypes_.
-With this tool in hand, a validation framework can be written that uses an applicative functor to track errors, and these rules can be implemented in the framework.
+سيتطلّب تمثيل هذه الشروط بنوع بيانات ميزة جديدة تُسمّى _{term "subtype"}[الأنواع الفرعية]_.
+وبهذه الأداة، يمكن كتابة إطار للتحقّق يستعمل داليًا تطبيقيًا لتتبّع الأخطاء، ويمكن تنفيذ هذه القواعد في هذا الإطار.
 
-## Subtypes
+## {term "subtype"}[الأنواع الفرعية]
 %%%
 tag := "subtypes"
+file := "subtypes"
 %%%
 
-Representing these conditions is easiest with one additional Lean type, called {anchorName Subtype}`Subtype`:
+أسهل طريقة لتمثيل هذه الشروط تستعين بنوع إضافي من Lean يُسمّى {anchorName Subtype}`Subtype`:
 
 ```anchor Subtype
 structure Subtype {α : Type} (p : α → Prop) where
   val : α
   property : p val
 ```
-This structure has two type parameters: an implicit parameter that is the type of data {anchorName Subtype}`α`, and an explicit parameter {anchorName Subtype}`p` that is a predicate over {anchorName Subtype}`α`.
-A _predicate_ is a logical statement with a variable in it that can be replaced with a value to yield an actual statement, like the {ref "overloading-indexing"}[parameter to {moduleName}`GetElem`] that describes what it means for an index to be in bounds for a lookup.
-In the case of {anchorName Subtype}`Subtype`, the predicate slices out some subset of the values of {anchorName Subtype}`α` for which the predicate holds.
-The structure's two fields are, respectively, a value from {anchorName Subtype}`α` and evidence that the value satisfies the predicate {anchorName Subtype}`p`.
-Lean has special syntax for {anchorName Subtype}`Subtype`.
-If {anchorName Subtype}`p` has type {anchorTerm Subtype}`α → Prop`, then the type {anchorTerm subtypeSugarIn}`Subtype p` can also be written {anchorTerm subtypeSugar}`{x : α // p x}`, or even {anchorTerm subtypeSugar2}`{x // p x}` when the type {anchorName Subtype}`α` can be inferred automatically.
+لهذه البنية {term "type parameter"}[معاملان نوعيان]: معامل ضمني هو نوع البيانات {anchorName Subtype}`α`، ومعامل صريح {anchorName Subtype}`p` هو {term "predicate"}[محمول] على {anchorName Subtype}`α`.
+_المحمول_ عبارة منطقية فيها متغيّر يمكن أن تحلّ محلّه قيمة لتنتج عبارة فعلية، مثل {ref "overloading-indexing"}[معامل {moduleName}`GetElem`] الذي يصف ما يعنيه أن يكون {term "index"}[الفهرس] داخل الحدود عند البحث.
+وفي حالة {anchorName Subtype}`Subtype`، يقتطع المحمول {term "subset"}[مجموعة جزئية] من قيم {anchorName Subtype}`α` يصدق عليها المحمول.
+وحقلا البنية هما، على الترتيب، قيمة من {anchorName Subtype}`α`، و{term "evidence"}[دليل] على أن القيمة تحقّق المحمول {anchorName Subtype}`p`.
+ولدى Lean {term "syntax"}[صياغة] خاصة لـ {anchorName Subtype}`Subtype`.
+فإذا كان نوع {anchorName Subtype}`p` هو {anchorTerm Subtype}`α → Prop`، فيمكن أيضًا كتابة النوع {anchorTerm subtypeSugarIn}`Subtype p` هكذا: {anchorTerm subtypeSugar}`{x : α // p x}`، أو حتى {anchorTerm subtypeSugar2}`{x // p x}` حين يمكن استنتاج النوع {anchorName Subtype}`α` تلقائيًا.
 
-{ref "positive-numbers"}[Representing positive numbers as inductive types] is clear and easy to program with.
-However, it has a key disadvantage.
-While {anchorName names}`Nat` and {anchorName names}`Int` have the structure of ordinary inductive types from the perspective of Lean programs, the compiler treats them specially and uses fast arbitrary-precision number libraries to implement them.
-This is not the case for additional user-defined types.
-However, a subtype of {anchorName names}`Nat` that restricts it to non-zero numbers allows the new type to use the efficient representation while still ruling out zero at compile time:
+{ref "positive-numbers"}[تمثيل الأعداد الموجبة بأنواع استقرائية] واضح وسهل البرمجة به.
+لكن له عيبًا أساسيًا.
+فمع أن لـ {anchorName names}`Nat` و{anchorName names}`Int` بنية {term "inductive type"}[أنواع استقرائية] عادية من منظور برامج Lean، فإن {term "compiler"}[المترجِم] يعاملهما معاملة خاصة، ويستعمل لتنفيذهما مكتبات سريعة للأعداد {term "arbitrary precision"}[ذات الدقة الاعتباطية].
+وليس هذا حال الأنواع الإضافية التي يعرّفها المستعمل.
+لكن نوعًا فرعيًا من {anchorName names}`Nat` يقصره على الأعداد غير الصفرية يسمح للنوع الجديد باستعمال التمثيل الفعّال، مع بقاء الصفر مستبعدًا {term "compile time"}[وقت الترجمة]:
 
 ```anchor FastPos
 def FastPos : Type := {x : Nat // x > 0}
 ```
 
-The smallest fast positive number is still one.
-Now, instead of being a constructor of an inductive type, it's an instance of a structure that's constructed with angle brackets.
-The first argument is the underlying {anchorName FastPos}`Nat`, and the second argument is the evidence that said {anchorName FastPos}`Nat` is greater than zero:
+أصغر عدد موجب سريع هو الواحد أيضًا.
+لكنه الآن، بدلًا من أن يكون مُنشئًا لنوع استقرائي، مثيل بنية يُبنى {term "angle brackets"}[بالأقواس الزاوية].
+الوسيط الأول هو {anchorName FastPos}`Nat` الكامن، والوسيط الثاني دليل على أن {anchorName FastPos}`Nat` المذكور أكبر من الصفر:
 
 ```anchor one
 def one : FastPos := ⟨1, by decide⟩
 ```
-The proposition {anchorTerm onep}`1 > 0` is decidable, so the {tactic}`decide` tactic produces the necessary evidence.
-The {anchorName OfNatFastPos}`OfNat` instance is very much like that for {anchorName Pos (module:=Examples.Classes)}`Pos`, except it uses a short tactic proof to provide evidence that {lit}`n + 1 > 0`:
+القضية {anchorTerm onep}`1 > 0` {term "decidable"}[قابلة للتقرير]، لذا ينتج {term "tactic"}[التكتيك] {tactic}`decide` الدليل اللازم.
+ومثيل {anchorName OfNatFastPos}`OfNat` يشبه كثيرًا مثيل {anchorName Pos (module:=Examples.Classes)}`Pos`، إلا أنه يستعمل برهانًا قصيرًا بالتكتيكات لتوفير دليل على أن {lit}`n + 1 > 0`:
 
 ```anchor OfNatFastPos
 instance : OfNat FastPos (n + 1) where
   ofNat := ⟨n + 1, by simp⟩
 ```
-Here, {tactic}`simp` is needed because {tactic}`decide` requires concrete values, but the proposition in question is {anchorTerm OfNatFastPosp}`n + 1 > 0`.
+هنا، يلزم {tactic}`simp` لأن {tactic}`decide` يتطلّب قيمًا معيّنة، بينما القضية المعنيّة هي {anchorTerm OfNatFastPosp}`n + 1 > 0`.
 
-Subtypes are a two-edged sword.
-They allow efficient representation of validation rules, but they transfer the burden of maintaining these rules to the users of the library, who have to _prove_ that they are not violating important invariants.
-Generally, it's a good idea to use them internally to a library, providing an API to users that automatically ensures that all invariants are satisfied, with any necessary proofs being internal to the library.
+الأنواع الفرعية سلاح ذو حدّين.
+فهي تسمح بتمثيل فعّال لقواعد التحقّق، لكنها تنقل عبء الحفاظ على هذه القواعد إلى مستعملي {term "library"}[المكتبة]، الذين عليهم أن _يبرهنوا_ أنهم لا يخلّون {term "invariant"}[بلامتغيّرات] مهمّة.
+وعمومًا، من الجيد استعمالها داخليًا في المكتبة، مع تزويد المستعملين بواجهة برمجة تضمن تلقائيًا تحقّق كل اللامتغيّرات، وتكون أي براهين لازمة داخلية في المكتبة.
 
-Checking whether a value of type {anchorName NatFastPosRemarks}`α` is in the subtype {anchorTerm NatFastPosRemarks}`{x : α // p x}` usually requires that the proposition {anchorTerm NatFastPosRemarks}`p x` be decidable.
-The {ref "equality-and-ordering"}[section on equality and ordering classes] describes how decidable propositions can be used with {kw}`if`.
-When {kw}`if` is used with a decidable proposition, a name can be provided.
-In the {kw}`then` branch, the name is bound to evidence that the proposition is true, and in the {kw}`else` branch, it is bound to evidence that the proposition is false.
-This comes in handy when checking whether a given {anchorName NatFastPos}`Nat` is positive:
+يتطلّب فحص ما إذا كانت قيمة من النوع {anchorName NatFastPosRemarks}`α` تنتمي إلى النوع الفرعي {anchorTerm NatFastPosRemarks}`{x : α // p x}` عادةً أن تكون القضية {anchorTerm NatFastPosRemarks}`p x` قابلة للتقرير.
+ويصف {ref "equality-and-ordering"}[القسم عن فئات المساواة والترتيب] كيف يمكن استعمال القضايا القابلة للتقرير مع {kw}`if`.
+وعند استعمال {kw}`if` مع قضية قابلة للتقرير، يمكن إعطاء اسم.
+ففي {term "branch"}[فرع] {kw}`then`، يُربط الاسم بدليل على أن القضية صادقة، وفي فرع {kw}`else`، يُربط بدليل على أن القضية كاذبة.
+ويفيد هذا عند فحص ما إذا كان {anchorName NatFastPos}`Nat` معيّن موجبًا:
 
 ```anchor NatFastPos
 def Nat.asFastPos? (n : Nat) : Option FastPos :=
@@ -238,18 +242,19 @@ def Nat.asFastPos? (n : Nat) : Option FastPos :=
     some ⟨n, h⟩
   else none
 ```
-In the {kw}`then` branch, {anchorName NatFastPos}`h` is bound to evidence that {anchorTerm NatFastPos}`n > 0`, and this evidence can be used as the second argument to {anchorName Subtype}`Subtype`'s constructor.
+في فرع {kw}`then`، تُربط {anchorName NatFastPos}`h` بدليل على أن {anchorTerm NatFastPos}`n > 0`، ويمكن استعمال هذا الدليل وسيطًا ثانيًا لمُنشئ {anchorName Subtype}`Subtype`.
 
 
-## Validated Input
+## المُدخَل المتحقَّق منه
 %%%
 tag := "validated-input"
+file := "validated-input"
 %%%
 
-The validated user input is a structure that expresses the business logic using multiple techniques:
- * The structure type itself encodes the year in which it was checked for validity, so that {anchorTerm CheckedInputEx}`CheckedInput 2019` is not the same type as {anchorTerm CheckedInputEx}`CheckedInput 2020`
- * The birth year is represented as a {anchorName CheckedInput}`Nat` rather than a {anchorName CheckedInput}`String`
- * Subtypes are used to constrain the allowed values in the name and birth year fields
+المُدخَل المتحقَّق منه بنية تعبّر عن منطق العمل باستعمال تقنيات متعددة:
+ * نوع البنية نفسه يرمّز السنة التي جرى فيها التحقّق من صلاحيته، فلا يكون {anchorTerm CheckedInputEx}`CheckedInput 2019` هو النوع نفسه الذي هو {anchorTerm CheckedInputEx}`CheckedInput 2020`
+ * سنة الميلاد ممثَّلة بـ {anchorName CheckedInput}`Nat` بدلًا من {anchorName CheckedInput}`String`
+ * تُستعمل الأنواع الفرعية لتقييد القيم المسموح بها في حقلَي الاسم وسنة الميلاد
 
 ```anchor CheckedInput
 structure CheckedInput (thisYear : Nat) : Type where
@@ -258,19 +263,19 @@ structure CheckedInput (thisYear : Nat) : Type where
 ```
 
 :::paragraph
-An input validator should take the current year and a {anchorName RawInput}`RawInput` as arguments, returning either a checked input or at least one validation failure.
-This is represented by the {anchorName Validate}`Validate` type:
+ينبغي أن يأخذ المتحقِّق من المُدخَل السنة الحالية و{anchorName RawInput}`RawInput` وسيطين، وأن يُرجع إما مُدخَلًا متحقَّقًا منه وإما إخفاقًا واحدًا على الأقل في التحقّق.
+ويمثّل هذا النوع {anchorName Validate}`Validate`:
 ```anchor Validate
 inductive Validate (ε α : Type) : Type where
   | ok : α → Validate ε α
   | errors : NonEmptyList ε → Validate ε α
 ```
-It looks very much like {anchorName ApplicativeExcept}`Except`.
-The only difference is that the {anchorName Validate}`errors` constructor may contain more than one failure.
+وهو يشبه {anchorName ApplicativeExcept}`Except` كثيرًا.
+والفرق الوحيد أن المُنشئ {anchorName Validate}`errors` قد يحتوي على أكثر من إخفاق واحد.
 :::
 
-{anchorName Validate}`Validate` is a functor.
-Mapping a function over it transforms any successful value that might be present, just as in the {anchorName FunctorValidate}`Functor` instance for {anchorName ApplicativeExcept}`Except`:
+{anchorName Validate}`Validate` دالي.
+وتطبيق دالة عليه بـ map يحوّل أي قيمة ناجحة قد تكون موجودة، تمامًا كما في مثيل {anchorName FunctorValidate}`Functor` من أجل {anchorName ApplicativeExcept}`Except`:
 
 ```anchor FunctorValidate
 instance : Functor (Validate ε) where
@@ -279,7 +284,7 @@ instance : Functor (Validate ε) where
    | .errors errs => .errors errs
 ```
 
-The {anchorName ApplicativeValidate}`Applicative` instance for {anchorName ApplicativeValidate}`Validate` has an important difference from the instance for {anchorName ApplicativeExcept}`Except`: while the instance for {anchorName ApplicativeExcept}`Except` terminates at the first error encountered, the instance for {anchorName ApplicativeValidate}`Validate` is careful to accumulate all errors from _both_ the function and the argument branches:
+وبين مثيل {anchorName ApplicativeValidate}`Applicative` من أجل {anchorName ApplicativeValidate}`Validate` والمثيل من أجل {anchorName ApplicativeExcept}`Except` فرق مهمّ: فبينما ينتهي المثيل من أجل {anchorName ApplicativeExcept}`Except` عند أول خطأ يصادفه، يحرص المثيل من أجل {anchorName ApplicativeValidate}`Validate` على مراكمة كل الأخطاء من فرعَي الدالة والوسيط _كليهما_:
 
 ```anchor ApplicativeValidate
 instance : Applicative (Validate ε) where
@@ -294,9 +299,9 @@ instance : Applicative (Validate ε) where
 ```
 
 :::paragraph
-Using {anchorName ApplicativeValidate}`.errors` together with the constructor for {anchorName Validate}`NonEmptyList` is a bit verbose.
-Helpers like {anchorName reportError}`reportError` make code more readable.
-In this application, error reports will consist of field names paired with messages:
+استعمال {anchorName ApplicativeValidate}`.errors` مع مُنشئ {anchorName Validate}`NonEmptyList` فيه بعض الإسهاب.
+و{term "helper function"}[الدوال المساعدة] مثل {anchorName reportError}`reportError` تجعل الشفرة أسهل قراءةً.
+وفي هذا التطبيق، ستتألّف تقارير الأخطاء من أسماء حقول مقرونة برسائل:
 
 ```anchor Field
 def Field := String
@@ -308,9 +313,9 @@ def reportError (f : Field) (msg : String) : Validate (Field × String) α :=
 ```
 :::
 
-The {anchorName ApplicativeValidate}`Applicative` instance for {anchorName ApplicativeValidate}`Validate` allows the checking procedures for each field to be written independently and then composed.
-Checking a name consists of ensuring that a string is non-empty, then returning evidence of this fact in the form of a {anchorName Subtype}`Subtype`.
-This uses the evidence-binding version of {kw}`if`:
+يسمح مثيل {anchorName ApplicativeValidate}`Applicative` من أجل {anchorName ApplicativeValidate}`Validate` بكتابة إجراءات فحص كل حقل على حدة ثم تركيبها.
+يتمثّل فحص الاسم في التأكّد من أن السلسلة النصية غير فارغة، ثم إرجاع دليل على ذلك في صورة {anchorName Subtype}`Subtype`.
+ويستعمل هذا نسخة {kw}`if` التي تربط الدليل باسم:
 
 ```anchor checkName
 def checkName (name : String) :
@@ -319,12 +324,12 @@ def checkName (name : String) :
     reportError "name" "Required"
   else pure ⟨name, h⟩
 ```
-In the {kw}`then` branch, {anchorName checkName}`h` is bound to evidence that {anchorTerm checkName}`name = ""`, while it is bound to evidence that {lit}`¬name = ""` in the {kw}`else` branch.
+في فرع {kw}`then`، تُربط {anchorName checkName}`h` بدليل على أن {anchorTerm checkName}`name = ""`، بينما تُربط بدليل على أن {lit}`¬name = ""` في فرع {kw}`else`.
 
-It's certainly the case that some validation errors make other checks impossible.
-For example, it makes no sense to check whether the birth year field is greater than 1900 if a confused user wrote the word {anchorTerm checkDavidSyzygy}`"syzygy"` instead of a number.
-Checking the allowed range of the number is only meaningful after ensuring that the field in fact contains a number.
-This can be expressed using the function {anchorName ValidateAndThen (show := andThen)}`Validate.andThen`:
+من المؤكّد أن بعض أخطاء التحقّق تجعل فحوصًا أخرى مستحيلة.
+فمثلًا، لا معنى لفحص ما إذا كان حقل سنة الميلاد أكبر من 1900 إذا كتب مستعمل مرتبك الكلمة {anchorTerm checkDavidSyzygy}`"syzygy"` بدلًا من عدد.
+ولا معنى لفحص المجال المسموح به للعدد إلا بعد التأكّد من أن الحقل يحتوي فعلًا على عدد.
+ويمكن التعبير عن ذلك باستعمال الدالة {anchorName ValidateAndThen (show := andThen)}`Validate.andThen`:
 
 ```anchor ValidateAndThen
 def Validate.andThen (val : Validate ε α)
@@ -333,11 +338,11 @@ def Validate.andThen (val : Validate ε α)
   | .errors errs => .errors errs
   | .ok x => next x
 ```
-While this function's type signature makes it suitable to be used as {anchorName bindType}`bind` in a {anchorTerm bindType}`Monad` instance, there are good reasons not to do so.
-They are described {ref "additional-stipulations"}[in the section that describes the {anchorName ApplicativeExcept}`Applicative` contract].
+مع أن {term "type signature"}[بصمة نوع] هذه الدالة تجعلها صالحة للاستعمال بوصفها {anchorName bindType}`bind` في مثيل {anchorTerm bindType}`Monad`، فهناك أسباب وجيهة لعدم فعل ذلك.
+وهي موصوفة {ref "additional-stipulations"}[في القسم الذي يصف عقد {anchorName ApplicativeExcept}`Applicative`].
 
-To check that the birth year is a number, a built-in function called {anchorTerm CheckedInputEx}`String.Slice.toNat? : String.Slice → Option Nat` is useful.
-It's most user-friendly to eliminate leading and trailing whitespace first using {anchorName CheckedInputEx}`String.trimAscii`:
+لفحص أن سنة الميلاد عدد، تفيد دالة مضمَّنة تُسمّى {anchorTerm CheckedInputEx}`String.Slice.toNat? : String.Slice → Option Nat`.
+والأيسر للمستعمل إزالة {term "whitespace"}[الفواصل البيضاء] في البداية والنهاية أولًا باستعمال {anchorName CheckedInputEx}`String.trimAscii`:
 
 ```anchor checkYearIsNat
 def checkYearIsNat (year : String) : Validate (Field × String) Nat :=
@@ -347,7 +352,7 @@ def checkYearIsNat (year : String) : Validate (Field × String) Nat :=
 ```
 
 :::paragraph
-To check that the provided year is in the expected range, nested uses of the evidence-providing form of {kw}`if` are in order:
+وللتحقّق من أن السنة المعطاة ضمن المجال المتوقَّع، يحين وقت الاستعمالات المتداخلة لشكل {kw}`if` الذي يوفّر الدليل:
 
 ```anchor checkBirthYear
 def checkBirthYear (thisYear year : Nat) :
@@ -361,7 +366,7 @@ def checkBirthYear (thisYear year : Nat) :
 :::
 
 :::paragraph
-Finally, these three components can be combined using {anchorTerm checkInput}`<*>`:
+وأخيرًا، يمكن تركيب هذه المكوّنات الثلاثة باستعمال {anchorTerm checkInput}`<*>`:
 
 ```anchor checkInput
 def checkInput (year : Nat) (input : RawInput) :
@@ -374,7 +379,7 @@ def checkInput (year : Nat) (input : RawInput) :
 :::
 
 :::paragraph
-Testing {anchorName checkDavid1984}`checkInput` shows that it can indeed return multiple pieces of feedback:
+يُظهر اختبار {anchorName checkDavid1984}`checkInput` أنها تستطيع فعلًا إرجاع ملاحظات متعددة:
 ```anchor checkDavid1984
 #eval checkInput 2023 {name := "David", birthYear := "1984"}
 ```
@@ -395,12 +400,12 @@ Validate.errors { head := ("birth year", "Must be digits"), tail := [] }
 ```
 :::
 
-Form validation with {anchorName checkInput}`checkInput` illustrates a key advantage of {anchorName ApplicativeNames}`Applicative` over {anchorName MonadExtends}`Monad`.
-Because {lit}`>>=` provides enough power to modify the rest of the program's execution based on the value from the first step, it _must_ receive a value from the first step to pass on.
-If no value is received (e.g. because an error has occurred), then {lit}`>>=` cannot execute the rest of the program.
-{anchorName Validate}`Validate` demonstrates why it can be useful to run the rest of the program anyway: in cases where the earlier data isn't needed, running the rest of the program can yield useful information (in this case, more validation errors).
-{anchorName ApplicativeNames}`Applicative`'s {lit}`<*>` may run both of its arguments before recombining the results.
-Similarly, {lit}`>>=` forces sequential execution.
-Each step must complete before the next may run.
-This is generally useful, but it makes it impossible to have parallel execution of different threads that naturally emerges from the program's actual data dependencies.
-A more powerful abstraction like {anchorName MonadExtends}`Monad` increases the flexibility that's available to the API consumer, but it decreases the flexibility that is available to the API implementor.
+يوضّح التحقّق من الاستمارات بـ {anchorName checkInput}`checkInput` مزيّة أساسية لـ {anchorName ApplicativeNames}`Applicative` على {anchorName MonadExtends}`Monad`.
+فلأن {lit}`>>=` يوفّر من القوة ما يكفي لتعديل تنفيذ بقية البرنامج بناءً على القيمة الناتجة عن الخطوة الأولى، فإنه _يجب_ أن يتلقّى قيمة من الخطوة الأولى ليمرّرها.
+وإذا لم يتلقَّ أي قيمة (لوقوع خطأ مثلًا)، فلا يستطيع {lit}`>>=` تنفيذ بقية البرنامج.
+ويبيّن {anchorName Validate}`Validate` لماذا قد يفيد تشغيل بقية البرنامج على أي حال: ففي الحالات التي لا تكون فيها البيانات السابقة لازمة، قد ينتج تشغيل بقية البرنامج معلومات مفيدة (وهي في هذه الحالة مزيد من أخطاء التحقّق).
+فالمؤثِّر {lit}`<*>` الخاص بـ {anchorName ApplicativeNames}`Applicative` يمكنه تشغيل وسيطَيه كليهما قبل إعادة تركيب النتائج.
+وبالمثل، يفرض {lit}`>>=` التنفيذ المتتابع.
+فيجب أن تكتمل كل خطوة قبل أن تُشغَّل التالية.
+وهذا مفيد عمومًا، لكنه يجعل من المستحيل التنفيذ {term "parallelism"}[المتوازي] لخيوط مختلفة، وهو ما ينشأ طبيعيًا من تبعيات البيانات الفعلية في البرنامج.
+فالتجريد الأقوى مثل {anchorName MonadExtends}`Monad` يزيد المرونة المتاحة لمستهلك واجهة البرمجة، لكنه ينقص المرونة المتاحة لمنفّذها.
